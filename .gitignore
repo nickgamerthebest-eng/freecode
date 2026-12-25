@@ -1,0 +1,13 @@
+dist/
+preview/
+*.exe
+*.apk
+*.zip
+*.syso
+*.keystore
+*.idsig
+freecode
+node_modules/
+toolchain/
+android/build/
+.muse-github-snapshot-sync.json*

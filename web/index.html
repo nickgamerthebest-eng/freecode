@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="color-scheme" content="dark light">
+<title>FreeCode — agente de código gratuito</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="v07.css">
+<link rel="stylesheet" href="v08.css">
+<link rel="stylesheet" href="projeto2.css">
+</head>
+<body>
+<div id="bg" aria-hidden="true"><div class="bg-grid"></div><div class="bg-glow g1"></div><div class="bg-glow g2"></div></div>
+
+<!-- Setup de primeira abertura (sem login, sem campo de chave) -->
+<div id="setup" class="overlay hidden">
+  <div class="setup-card fade-in">
+    <img class="logo-full float" src="logo-full.png" alt="FreeCode">
+    <h1 class="sr-only">FreeCode</h1>
+    <div class="logo-ver"><span class="ver-pill" id="setup-version"></span></div>
+    <p class="tagline" data-i18n="welcome">Seu agente de código gratuito. Sem login, sem conta — só configurar e usar.</p>
+    <label class="field-label" data-i18n="language">Língua</label>
+    <div class="pill-row" id="lang-pills">
+      <button data-lang="pt" class="pill active">Português</button>
+      <button data-lang="en" class="pill">English</button>
+      <button data-lang="es" class="pill">Español</button>
+    </div>
+    <p class="hint" data-i18n="setupModelsHint">O modelo Pollinations já funciona sem chave. Outros modelos você conecta depois em Configurações → API Keys.</p>
+    <button id="setup-finish" class="btn-primary" data-i18n="finishSetup">Terminar configurações</button>
+  </div>
+</div>
+
+<!-- Download simulado de componentes (primeira abertura) -->
+<div id="download" class="overlay hidden">
+  <div class="setup-card fade-in">
+    <img class="logo-img pulse" src="logo.png" alt="">
+    <h1 data-i18n="downloading">Baixando componentes</h1>
+    <p class="tagline" id="download-sub"></p>
+    <div class="dl-bar"><div id="download-fill"></div></div>
+    <div class="dl-meta"><span id="download-pct">0%</span><span id="download-size"></span></div>
+    <ul id="download-list"></ul>
+    <p class="skip-hint" data-i18n="skipHint">Esc para pular</p>
+  </div>
+</div>
+
+<!-- Carregamento animado com dicas -->
+<div id="loading" class="overlay hidden">
+  <div class="loading-box fade-in">
+    <img class="logo-img pulse" src="logo.png" alt="">
+    <div class="dl-bar"><div id="loading-fill"></div></div>
+    <p id="loading-tip" class="tip"></p>
+  </div>
+</div>
+
+<!-- App principal -->
+<div id="app" class="hidden">
+  <aside id="sidebar">
+    <div class="side-head">
+      <span class="brand"><img class="logo-mini" src="logo.png" alt=""> FreeCode</span>
+      <button id="side-new" class="icon-btn" title="Nova conversa (Ctrl+K)"></button>
+    </div>
+    <button id="side-empresa" class="side-btn empresa-btn"></button>
+    <nav id="studio-nav" aria-label="Studio FreeCode">
+      <button id="side-studio-projetos" class="side-btn studio-nav" data-studio-view="projetos"></button>
+      <button id="side-studio-ide" class="side-btn studio-nav" data-studio-view="ide"></button>
+      <button id="side-studio-assistentes" class="side-btn studio-nav" data-studio-view="assistentes"></button>
+      <button id="side-studio-equipes" class="side-btn studio-nav" data-studio-view="equipes"></button>
+      <button id="side-studio-canvas" class="side-btn studio-nav" data-studio-view="canvas"></button>
+      <button id="side-studio-memoria" class="side-btn studio-nav" data-studio-view="memoria"></button>
+      <button id="side-studio-tarefas" class="side-btn studio-nav" data-studio-view="tarefas"></button>
+      <button id="side-studio-navegador" class="side-btn studio-nav" data-studio-view="navegador"></button>
+    </nav>
+    <nav id="v07-nav" aria-label="FreeCode v0.7">
+      <button id="side-v07-inbox" class="side-btn v07-nav" data-v07-view="inbox"></button>
+      <button id="side-v07-connectors" class="side-btn v07-nav" data-v07-view="connectors"></button>
+      <button id="side-v07-db" class="side-btn v07-nav" data-v07-view="db"></button>
+      <button id="side-v07-apps" class="side-btn v07-nav" data-v07-view="apps"></button>
+      <button id="side-v07-account" class="side-btn v07-nav" data-v07-view="account"></button>
+    </nav>
+    <nav id="v08-nav" aria-label="FreeCode v0.8">
+      <button id="side-v08-store" class="side-btn v08-nav" data-v08-view="store"></button>
+      <button id="side-v08-call" class="side-btn v08-nav" data-v08-view="call"></button>
+      <button id="side-v08-themes" class="side-btn v08-nav" data-v08-view="themes"></button>
+      <button id="side-v08-pro" class="side-btn v08-nav" data-v08-view="pro"></button>
+    </nav>
+    <nav id="projeto2-nav" aria-label="FreeCode v0.9">
+      <button id="side-projeto2" class="side-btn projeto2-nav"></button>
+    </nav>
+    <div class="side-label" data-i18n="sessions">Conversas</div>
+    <nav id="session-list"></nav>
+    <div class="side-foot">
+      <button id="side-settings" class="side-btn"></button>
+    </div>
+  </aside>
+
+  <div id="main-col">
+    <header id="topbar">
+      <div class="brand"><button id="sidebar-toggle" class="icon-btn" title="Conversas"></button>
+        <img class="logo-mini" src="logo.png" alt=""> FreeCode <span class="ver-pill" id="version-badge"></span></div>
+      <div class="top-actions">
+        <span id="always-badge" class="always-badge hidden" title="Modo Sempre permitir ativo: escrita, comandos e MCP executam sem pedir aprovação. Desligue em Configurações → Zona de perigo."></span>
+        <button id="empresa-toggle" class="icon-btn" title="Empresa: equipe de agentes trabalhando"></button>
+        <button id="terminal-toggle" class="icon-btn" title="Terminal integrado"></button>
+        <button id="voice-toggle" class="icon-btn" title="Resposta por voz"></button>
+        <button id="settings-btn" class="icon-btn" title="Configurações (Ctrl+,)"></button>
+      </div>
+    </header>
+
+    <main id="stage">
+      <div id="hero">
+        <img class="logo-full big float" src="logo-full.png" alt="FreeCode">
+        <h1 class="sr-only">FreeCode</h1>
+        <div class="hero-title"><span class="ver-pill" id="hero-version"></span></div>
+        <p class="hero-sub" data-i18n="heroSub">Modelo grátis pronto pra usar, sem chave. Peça, planeje com /plan e execute com /start.</p>
+      </div>
+      <div id="api-banner" class="hidden">
+        <span id="api-banner-text"></span>
+        <button id="api-banner-btn" class="btn-secondary" data-i18n="connectApi">Abrir API Keys</button>
+      </div>
+      <div id="chat"></div>
+
+      <div id="terminal-panel" class="hidden">
+        <div class="term-head"><span id="term-title"></span>
+          <span><button id="term-test" class="btn-secondary"></button>
+          <button id="term-clear" class="icon-btn" title="Limpar terminal"></button>
+          <button id="term-close" class="icon-btn" title="Fechar terminal"></button></span></div>
+        <pre id="terminal-log"></pre>
+      </div>
+      <div id="composer-wrap">
+        <div id="popovers">
+          <div id="slash-pop" class="popover small hidden"></div>
+          <div id="model-picker" class="popover hidden">
+            <div class="picker-head">
+              <span class="picker-search-icon"></span>
+              <input id="model-search" type="text" autocomplete="off">
+              <button id="picker-add" class="icon-btn" title="Configurações → API Keys"></button>
+            </div>
+            <div id="model-list"></div>
+          </div>
+          <div id="effort-picker" class="popover small hidden"></div>
+          <div id="mode-picker" class="popover small hidden"></div>
+        </div>
+        <div id="composer">
+          <div id="attach-chips" class="hidden"></div>
+          <textarea id="input" rows="1"></textarea>
+          <input id="image-input" type="file" accept="image/*" class="hidden">
+          <div class="composer-bar">
+            <button id="new-chat-btn" class="chip icon" title="Nova conversa"></button>
+            <button id="attach-btn" class="chip icon" title="Anexar imagem (ou cole/arraste)"></button>
+            <button id="mode-btn" class="chip"><span class="chip-icon" id="mode-icon"></span><span id="mode-label">Build</span><span class="chev"></span></button>
+            <button id="model-btn" class="chip"><span class="chip-icon" id="model-icon"></span><span id="model-label">Modelo</span><span class="chev"></span></button>
+            <button id="effort-btn" class="chip"><span class="chip-icon" id="effort-icon"></span><span id="effort-label">medium</span><span class="chev"></span></button>
+            <button id="custom-btn" class="chip"><span class="chip-icon" id="custom-icon"></span>Custom</button>
+            <span class="spacer"></span>
+            <button id="mic-btn" class="chip icon" title="Falar com a IA"></button>
+            <button id="send-btn" class="send" title="Enviar (Enter)"></button>
+          </div>
+        </div>
+        <div id="footer-row">
+          <span id="footer-badges"></span>
+          <button id="footer-info-btn" title="Informações: uso, pasta, atalhos, regras e skill"></button>
+        </div>
+      </div>
+    </main>
+    <!-- Empresa: equipe de agentes em 3D trabalhando de verdade -->
+    <section id="empresa" class="hidden">
+      <div id="empresa-stage">
+        <div id="empresa-canvas-wrap">
+          <div id="empresa-labels"></div>
+          <div id="empresa-fallback" class="hidden"></div>
+          <div id="empresa-hud">
+            <span class="empresa-title"></span>
+            <span id="empresa-status" class="empresa-status">Equipe pronta. Digite uma tarefa do lado e aperte Começar.</span>
+          </div>
+        </div>
+        <aside id="empresa-panel">
+          <label class="field-label" for="empresa-task">Tarefa pra equipe</label>
+          <textarea id="empresa-task" rows="3" placeholder="Ex.: faz um index.html de um site de IA, bonito e completo"></textarea>
+          <div class="empresa-controls">
+            <label class="empresa-count">Agentes
+              <select id="empresa-count">
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4" selected>4</option>
+                <option value="5">5</option>
+              </select>
+            </label>
+            <button id="empresa-start" class="btn-primary inline"></button>
+            <button id="empresa-pause" class="btn-secondary hidden"></button>
+            <button id="empresa-cancel" class="btn-secondary hidden"></button>
+          </div>
+          <p class="hint">Líder planeja, Programador constrói, Designer cuida do visual e Testador confere — modelos Free-Models em paralelo. Escrita e comandos pedem sua aprovação aqui do lado.</p>
+          <div id="empresa-approvals"></div>
+          <h3 class="empresa-h">Equipe</h3>
+          <div id="empresa-agents"></div>
+          <div id="empresa-detail" class="hidden"></div>
+          <h3 class="empresa-h">Resultado</h3>
+          <div id="empresa-result" class="empresa-result"><p class="hint">O resultado da equipe aparece aqui.</p></div>
+          <div id="empresa-files"></div>
+          <h3 class="empresa-h">Registro</h3>
+          <pre id="empresa-log"></pre>
+        </aside>
+      </div>
+    </section>
+    <!-- Studio v0.6: Projetos (conteúdo montado por studio.js) -->
+    <section id="view-projetos" class="studio-view hidden" data-studio-view="projetos" aria-label="Projetos">
+      <div class="studio-mount" id="mount-projetos"></div>
+    </section>
+    <!-- Studio v0.6: IDE (conteúdo montado por studio.js) -->
+    <section id="view-ide" class="studio-view hidden" data-studio-view="ide" aria-label="IDE">
+      <div class="studio-mount" id="mount-ide"></div>
+    </section>
+    <!-- Studio v0.6: Assistentes (conteúdo montado por studio.js) -->
+    <section id="view-assistentes" class="studio-view hidden" data-studio-view="assistentes" aria-label="Assistentes">
+      <div class="studio-mount" id="mount-assistentes"></div>
+    </section>
+    <!-- Studio v0.6: Equipes (conteúdo montado por studio.js) -->
+    <section id="view-equipes" class="studio-view hidden" data-studio-view="equipes" aria-label="Equipes">
+      <div class="studio-mount" id="mount-equipes"></div>
+    </section>
+    <!-- Studio v0.6: Canvas (conteúdo montado por studio.js) -->
+    <section id="view-canvas" class="studio-view hidden" data-studio-view="canvas" aria-label="Canvas">
+      <div class="studio-mount" id="mount-canvas"></div>
+    </section>
+    <!-- Studio v0.6: Memória (conteúdo montado por studio.js) -->
+    <section id="view-memoria" class="studio-view hidden" data-studio-view="memoria" aria-label="Memória">
+      <div class="studio-mount" id="mount-memoria"></div>
+    </section>
+    <!-- Studio v0.6: Tarefas (conteúdo montado por studio.js) -->
+    <section id="view-tarefas" class="studio-view hidden" data-studio-view="tarefas" aria-label="Tarefas">
+      <div class="studio-mount" id="mount-tarefas"></div>
+    </section>
+    <!-- Studio v0.6: Navegador (conteúdo montado por studio.js) -->
+    <section id="view-navegador" class="studio-view hidden" data-studio-view="navegador" aria-label="Navegador">
+      <div class="studio-mount" id="mount-navegador"></div>
+    </section>
+  </div>
+</div>
+
+<!-- Configurações -->
+<div id="settings" class="overlay hidden">
+  <div class="settings-card fade-in">
+    <div class="settings-head">
+      <h2 data-i18n="settings">Configurações</h2>
+      <button id="settings-close" class="icon-btn" title="Fechar"></button>
+    </div>
+    <div class="settings-body">
+      <nav id="settings-nav"></nav>
+      <div id="settings-panels">
+        <section data-panel="general">
+          <h3 data-i18n="secGeneral">Geral</h3>
+          <label class="field-label" data-i18n="language">Língua</label>
+          <div class="pill-row" id="settings-lang-pills">
+            <button data-lang="pt" class="pill">Português</button>
+            <button data-lang="en" class="pill">English</button>
+            <button data-lang="es" class="pill">Español</button>
+          </div>
+          <label class="field-label" data-i18n="projectDir">Pasta do projeto</label>
+          <input id="settings-project" type="text" autocomplete="off">
+          <p class="hint" data-i18n="projectHint">Onde o agente lê e (com aprovação) escreve arquivos.</p>
+        </section>
+
+        <section data-panel="info" class="hidden">
+          <img class="logo-full settings-logo" src="logo-full.png" alt="FreeCode">
+          <h3 data-i18n="secInfo">Informações</h3>
+          <p class="hint">Tudo que antes ficava espalhado no rodapé, reunido aqui.</p>
+          <div id="info-box"></div>
+        </section>
+
+        <section data-panel="api" class="hidden">
+          <h3 data-i18n="secApi">API Keys</h3>
+          <p class="hint" data-i18n="apiKeysHint">Único lugar de chaves e endpoints. O Pollinations funciona sem chave; os outros provedores usam a chave que você colocar aqui.</p>
+          <label class="field-label" data-i18n="provider">Provedor de IA</label>
+          <select id="settings-provider"></select>
+          <p class="hint" id="provider-desc"></p>
+          <label class="field-label">Endpoint (Base URL)</label>
+          <input id="settings-baseurl" type="text" autocomplete="off">
+          <label class="field-label" data-i18n="apiKey">API key</label>
+          <input id="settings-key" type="password" autocomplete="off">
+          <p class="hint" data-i18n="keyHint">A chave fica salva só no seu computador e só é enviada pro provedor escolhido.</p>
+          <label class="field-label" data-i18n="model">Modelo</label>
+          <input id="settings-model" type="text" autocomplete="off">
+          <div id="api-links"></div>
+          <button id="api-disconnect" class="btn-secondary hidden" style="margin-top:12px">Desconectar provedor (apaga a chave e tira do seletor)</button>
+        </section>
+
+        <section data-panel="defaults" class="hidden">
+          <h3 data-i18n="secDefaults">Padrões</h3>
+          <label class="field-label" data-i18n="defaultModel">Modelo padrão</label>
+          <select id="settings-default-model"></select>
+          <label class="field-label" data-i18n="defaultEffort">Esforço padrão</label>
+          <select id="settings-default-effort"></select>
+          <p class="hint" data-i18n="defaultsHint">Aplicado ao abrir o app e em novas conversas.</p>
+          <h3 style="margin-top:22px">Fallback automático de modelos</h3>
+          <label class="check-row"><input type="checkbox" id="settings-fallback"><span>Se o provedor falhar (limite/fora do ar), tentar o próximo da fila</span></label>
+          <p class="hint">Ordem da fila (só entra quem está configurado de verdade). Use as setas pra reordenar.</p>
+          <div id="fallback-list"></div>
+        </section>
+
+        <section data-panel="voice" class="hidden">
+          <h3 data-i18n="secVoice">Voz</h3>
+          <label class="check-row"><input type="checkbox" id="settings-voice"><span data-i18n="voiceOut">Responder por voz</span></label>
+          <label class="field-label" data-i18n="voiceRate">Velocidade da voz</label>
+          <input id="settings-voice-rate" type="range" min="0.6" max="1.6" step="0.1">
+          <div class="dl-meta"><span>0.6x</span><span id="voice-rate-val">1.0x</span><span>1.6x</span></div>
+          <button id="voice-test" class="btn-secondary" data-i18n="voiceTest">Testar voz</button>
+        </section>
+
+        <section data-panel="appearance" class="hidden">
+          <h3 data-i18n="secAppearance">Aparência</h3>
+          <label class="check-row"><input type="checkbox" id="settings-animations"><span data-i18n="animations">Animações</span></label>
+          <p class="hint" data-i18n="animationsHint">Fundo em movimento, transições e micro-interações. Desligue se preferir tudo parado.</p>
+        </section>
+
+        <section data-panel="permissions" class="hidden">
+          <h3 data-i18n="secPermissions">Permissões</h3>
+          <p class="hint" data-i18n="permissionsHint">Dentro da pasta do projeto: perguntar sempre, ou lembrar e não perguntar de novo. Fora do projeto sempre pergunta.</p>
+          <div id="permissions-list"></div>
+        </section>
+
+        <section data-panel="mcp" class="hidden">
+          <h3>MCP</h3>
+          <p class="hint" data-i18n="mcpHint">Servidores MCP via comando local (stdio). As ferramentas deles pedem sua aprovação antes de rodar.</p>
+          <div id="mcp-list"></div>
+          <div class="mcp-add">
+            <input id="mcp-name" type="text" placeholder="nome">
+            <input id="mcp-command" type="text" placeholder="comando">
+            <input id="mcp-args" type="text" placeholder="args">
+            <button id="mcp-add-btn" class="btn-secondary" data-i18n="add">Adicionar</button>
+          </div>
+          <p id="mcp-status" class="hint"></p>
+        </section>
+
+        <section data-panel="skills" class="hidden">
+          <h3>Skills</h3>
+          <p class="hint">Digite <code>/skill nome</code> no chat pra ativar instruções especializadas (tipo Claude). <code>/skill off</code> desativa. Suas skills ficam em <code>~/.freecode/skills/</code>.</p>
+          <div id="skills-list"></div>
+          <h3 style="margin-top:22px">Criar skill sua</h3>
+          <label class="field-label">Nome</label>
+          <input id="skill-new-name" type="text" placeholder="ex.: meu-jeito-de-codar" autocomplete="off">
+          <label class="field-label">Descrição curta</label>
+          <input id="skill-new-desc" type="text" placeholder="pra que ela serve" autocomplete="off">
+          <label class="field-label">Instruções pra IA</label>
+          <textarea id="skill-new-body" rows="5" placeholder="Quando esta skill estiver ativa, o modelo deve..."></textarea>
+          <button id="skill-create-btn" class="btn-secondary" style="margin-top:12px">Criar skill</button>
+          <p id="skill-status" class="hint"></p>
+        </section>
+
+
+        <section data-panel="agents" class="hidden">
+          <h3>Agentes — subagentes em paralelo</h3>
+          <p class="hint">Peça no chat "usa subagentes pra…" ou digite <code>/agents tarefa</code>, e a equipe divide o trabalho: Líder planeja, Programador constrói, Designer cuida do visual, Pesquisador busca e Testador confere — cada um com modelo próprio dos Free-Models/provedores conectados, com fallback. Na aba <b>Empresa</b> você vê a equipe trabalhando em 3D.</p>
+          <label class="field-label">Subagentes ao mesmo tempo</label>
+          <select id="settings-agent-parallel">
+            <option value="1">1 — um por vez (mais leve pro limite free)</option>
+            <option value="2">2 em paralelo</option>
+            <option value="3">3 em paralelo (padrão)</option>
+            <option value="4">4 em paralelo</option>
+            <option value="5">5 em paralelo (bate mais no limite free)</option>
+          </select>
+          <p class="hint">Modelos free têm limite de ritmo por rede: quem passar do limite espera na fila ou cai pro próximo provedor do fallback. Um subagente falhar não derruba os outros. Escrita/comando/MCP continuam pedindo aprovação ação por ação (ou Sempre permitir, se ligado); diff e checkpoint valem pra equipe.</p>
+          <button id="agents-open-empresa" class="btn-secondary" style="margin-top:12px">Abrir a aba Empresa</button>
+        </section>
+
+        <section data-panel="github" class="hidden">
+          <h3>GitHub</h3>
+          <p class="hint">Conecte sua conta pra criar repositório, commitar, criar branch, dar push e abrir pull request direto daqui — sempre com sua confirmação antes de cada ação.</p>
+          <div id="github-box"></div>
+          <div id="github-connect-box">
+            <label class="field-label">Token pessoal do GitHub</label>
+            <input id="github-token" type="password" autocomplete="off" placeholder="ghp_… ou github_pat_…">
+            <p class="hint">Gere em <b>github.com → Settings → Developer settings → Personal access tokens</b>. Escopos mínimos: <b>repo</b> e <b>workflow</b> (token clássico) — ou, no token fino, permissão de leitura/escrita em <b>Contents</b> e <b>Pull requests</b> dos seus repositórios. O token fica salvo só neste computador (arquivo 0600), nunca aparece na tela de novo e só é enviado pro GitHub.</p>
+            <button id="github-connect-btn" class="btn-secondary" style="margin-top:12px">Conectar GitHub</button>
+          </div>
+          <div id="github-actions" class="hidden">
+            <h3 style="margin-top:22px">Repositório desta pasta</h3>
+            <div id="github-state" class="hint"></div>
+            <label class="field-label">Nome do repositório novo</label>
+            <input id="github-repo-name" type="text" autocomplete="off" placeholder="nome-do-repositorio">
+            <label class="check-row"><input type="checkbox" id="github-repo-private"><span>Repositório privado</span></label>
+            <div class="github-btns">
+              <button id="github-create-btn" class="btn-secondary">Criar repositório</button>
+              <button id="github-init-btn" class="btn-secondary">Inicializar git aqui</button>
+            </div>
+            <label class="field-label">Mensagem do commit (vazia = gerada)</label>
+            <input id="github-commit-msg" type="text" autocomplete="off" placeholder="gerada a partir dos arquivos alterados">
+            <div class="github-btns">
+              <button id="github-commit-btn" class="btn-secondary">Commit</button>
+              <button id="github-push-btn" class="btn-secondary">Push</button>
+            </div>
+            <label class="field-label">Nova branch</label>
+            <input id="github-branch-name" type="text" autocomplete="off" placeholder="ex.: nova-pagina">
+            <div class="github-btns">
+              <button id="github-branch-btn" class="btn-secondary">Criar branch</button>
+            </div>
+            <label class="field-label">Pull request (título vazio = último commit)</label>
+            <input id="github-pr-title" type="text" autocomplete="off" placeholder="título do PR">
+            <div class="github-btns">
+              <button id="github-pr-btn" class="btn-secondary">Abrir pull request pra main</button>
+              <button id="github-disconnect-btn" class="btn-secondary">Desconectar (apaga o token)</button>
+            </div>
+          </div>
+          <p id="github-status" class="hint"></p>
+        </section>
+
+        <section data-panel="remote" class="hidden">
+          <h3>Remoto — celular controlando este PC</h3>
+          <p class="hint">O APK do FreeCode manda tarefas pra este computador pela rede local (mesma Wi-Fi). As aprovações continuam aqui no PC. Não exponha esta porta na internet.</p>
+          <label class="check-row"><input type="checkbox" id="remote-enabled"><span>Ligar o controle remoto neste PC</span></label>
+          <div id="remote-box" class="hidden">
+            <p class="hint">Endereço pra digitar no celular:</p>
+            <p><code id="remote-address" class="big-code"></code></p>
+            <button id="remote-pair-btn" class="btn-secondary">Gerar código de pareamento</button>
+            <div id="remote-code-box" class="hidden">
+              <p class="hint">Código (vale 10 minutos, uso único):</p>
+              <p><code id="remote-code" class="big-code"></code></p>
+            </div>
+            <h3 style="margin-top:22px">Aparelhos pareados</h3>
+            <div id="remote-sessions"></div>
+          </div>
+          <p id="remote-status" class="hint"></p>
+        </section>
+
+        <section data-panel="about" class="hidden">
+          <img class="logo-full settings-logo" src="logo-full.png" alt="FreeCode">
+          <h3>Sobre e atualizações</h3>
+          <p class="hint">Versão atual: <b id="about-version"></b></p>
+          <div id="usage-box"></div>
+          <label class="field-label">Fonte de atualização (endereço do JSON de releases)</label>
+          <input id="settings-update-url" type="text" placeholder="ainda sem releases públicas — deixe vazio por enquanto" autocomplete="off">
+          <button id="update-check-btn" class="btn-secondary" style="margin-top:12px">Verificar atualizações</button>
+          <p id="update-status" class="hint"></p>
+        </section>
+
+        <section data-panel="danger" class="hidden">
+          <h3 class="danger-title">Sempre permitir</h3>
+          <p class="hint">Quando ligado, o FreeCode <b>não pergunta mais</b>: escrita, edição, comandos e MCP executam direto, sem cartão de aprovação — inclusive tarefas vindas do celular pareado e o fluxo de rodar testes. O diff continua aparecendo no histórico e o checkpoint continua guardando pra desfazer com <code>/undo</code>. Ler fora da pasta do projeto continua perguntando, e o modo Plan continua sem executar nada.</p>
+          <div id="always-off-box">
+            <label class="field-label">Pra ativar, digite PERMITIR</label>
+            <input id="always-confirm-input" type="text" autocomplete="off" placeholder="PERMITIR">
+            <button id="always-enable-btn" class="btn-danger">Ativar Sempre permitir</button>
+          </div>
+          <div id="always-on-box" class="hidden">
+            <p class="hint" style="color:var(--danger)"><b>Sempre permitir está LIGADO.</b> Ações executam sem pedir aprovação.</p>
+            <button id="always-disable-btn" class="btn-secondary">Desativar (volta a perguntar)</button>
+          </div>
+          <p id="always-status" class="hint"></p>
+          <h3 class="danger-title" data-i18n="dangerZone">Zona de perigo</h3>
+          <p class="hint" data-i18n="factoryResetHint">Apaga todas as configurações, chave, modelos recentes e MCP. Na próxima abertura é como se nunca tivesse entrado.</p>
+          <button id="factory-reset-btn" class="btn-danger" data-i18n="factoryReset">Resetar tudo e voltar ao zero</button>
+        </section>
+      </div>
+    </div>
+    <div class="settings-foot">
+      <span id="settings-saved" class="hint"></span>
+      <button id="settings-save" class="btn-primary inline" data-i18n="save">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- v0.7: overlays próprios (inbox, conectores, banco, aplicativos, conta, paleta, bloqueio) -->
+<div id="v07-root"></div>
+
+<!-- v0.8: overlays próprios (loja, call, temas, Pro) -->
+<div id="v08-root"></div>
+
+<!-- v0.9: Modo Projeto v2 (overlay próprio) -->
+<div id="projeto2-root"></div>
+
+<script src="three.min.js"></script>
+<script src="app.js"></script>
+<script src="empresa.js"></script>
+<script src="studio.js"></script>
+<script src="v07.js"></script>
+<script src="v08.js"></script>
+<script src="projeto2.js"></script>
+</body>
+</html>
