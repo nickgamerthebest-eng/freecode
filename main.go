@@ -65,6 +65,11 @@ func main() {
 			os.Exit(2)
 		}
 	}
+	// `freecode mcp list|add <id>|remove <nome>|test <nome>` = loja de MCPs no terminal
+	if len(args) > 0 && args[0] == "mcp" {
+		attachConsole()
+		os.Exit(runMCPCommand(args[1:]))
+	}
 	if len(args) > 0 && (args[0] == "version" || args[0] == "--version" || args[0] == "-v") {
 		attachConsole()
 		fmt.Println("FreeCode", Version)

@@ -9,7 +9,7 @@ import (
 	"sync"
 )
 
-const Version = "v1.0.0-beta"
+const Version = "v1.1.0-beta"
 
 type ProviderCfg struct {
 	BaseURL string `json:"baseURL"`
@@ -24,6 +24,12 @@ type MCPServerCfg struct {
 	Name    string   `json:"name"`
 	Command string   `json:"command"`
 	Args    []string `json:"args,omitempty"`
+	// v1.1: loja de MCPs. Env pode guardar segredo (token/chave): fica só
+	// no config local 0600 e NUNCA volta pra UI (só os nomes, envKeys).
+	Env       map[string]string `json:"env,omitempty"`
+	Disabled  bool              `json:"disabled,omitempty"`  // desligado: não sobe nem entra no agente
+	CatalogID string            `json:"catalogId,omitempty"` // id na loja (vazio = manual/importado)
+	Approved  bool              `json:"approved,omitempty"`  // usuário viu o comando exato e aprovou
 }
 
 type Config struct {
@@ -76,6 +82,9 @@ type Config struct {
 	PublishNetlifyToken string `json:"publishNetlifyToken,omitempty"`
 	PublishVercelBase   string `json:"publishVercelBase,omitempty"`  // testes/mock
 	PublishNetlifyBase  string `json:"publishNetlifyBase,omitempty"` // testes/mock
+	// v1.1: escolha de MCPs da primeira instalação já feita? Reset de
+	// fábrica apaga o config inteiro, então volta a perguntar.
+	MCPSetupDone bool `json:"mcpSetupDone,omitempty"`
 
 	mu sync.Mutex `json:"-"`
 }
@@ -254,6 +263,7 @@ func loadConfig() *Config {
 	c.PublishNetlifyToken = saved.PublishNetlifyToken
 	c.PublishVercelBase = saved.PublishVercelBase
 	c.PublishNetlifyBase = saved.PublishNetlifyBase
+	c.MCPSetupDone = saved.MCPSetupDone
 	if d := os.Getenv("FREECODE_PROJECT"); d != "" {
 		c.ProjectDir = d
 	}
@@ -346,7 +356,8 @@ func (c *Config) publicState() map[string]any {
 		"defaultEffort":   c.DefaultEffort,
 		"permissions":     c.Permissions,
 		"projectDir":      c.projectDir(),
-		"mcpServers":      c.MCPServers,
+		"mcpServers":      publicMCPServers(c.MCPServers), // sem valores de env (segredo)
+		"mcpSetupDone":    c.MCPSetupDone,
 		"alwaysAllow":     c.AlwaysAllow,
 		"fallbackEnabled": c.FallbackEnabled == nil || *c.FallbackEnabled,
 		"fallbackOrder":   c.FallbackOrder,
@@ -434,8 +445,9 @@ func (c *Config) clone() *Config {
 		Recents: append([]string(nil), c.Recents...), VoiceOut: c.VoiceOut, VoiceRate: c.VoiceRate,
 		DefaultProvider: c.DefaultProvider, DefaultModel: c.DefaultModel, DefaultEffort: c.DefaultEffort,
 		Permissions: map[string]string{}, ProjectDir: c.ProjectDir,
-		MCPServers:  append([]MCPServerCfg(nil), c.MCPServers...),
-		AlwaysAllow: c.AlwaysAllow, FallbackOrder: append([]string(nil), c.FallbackOrder...),
+		MCPServers:   cloneMCPServers(c.MCPServers),
+		MCPSetupDone: c.MCPSetupDone,
+		AlwaysAllow:  c.AlwaysAllow, FallbackOrder: append([]string(nil), c.FallbackOrder...),
 		ActiveSkill: c.ActiveSkill, UpdateURL: c.UpdateURL, RemoteEnabled: c.RemoteEnabled,
 		AgentParallel: c.AgentParallel, GitHubToken: c.GitHubToken,
 		GitHubUser: c.GitHubUser, GitHubAPIBase: c.GitHubAPIBase,

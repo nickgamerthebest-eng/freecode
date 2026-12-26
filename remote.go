@@ -149,6 +149,7 @@ func (s *server) startRemote() error {
 	mux.HandleFunc("/api/remote/inbox", s.remoteInbox)
 	mux.HandleFunc("/api/remote/inbox/resolve", s.remoteInboxResolve)
 	mux.HandleFunc("/api/remote/publish", s.remotePublish)
+	mux.HandleFunc("/api/remote/mcp/catalog", s.remoteMCPCatalog)
 	ln, err := net.Listen("tcp", fmt.Sprintf("0.0.0.0:%d", remotePort()))
 	if err != nil {
 		return err

@@ -16,3 +16,9 @@ android/build/
 *.woff2
 *.png
 *.ico
+.freecode/
+config.json
+.tools/
+.gocache/
+*.tgz
+hello.txt

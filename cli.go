@@ -174,9 +174,13 @@ func runCLI(cfg *Config) {
 				fmt.Printf("  Esforço: %s — %s\n", e.ID, e.Desc)
 			case "/mcp":
 				if len(cfg.MCPServers) == 0 {
-					fmt.Println("  Nenhum servidor MCP configurado. Adicione na janela (Configurações → MCP).")
+					fmt.Println("  Nenhum servidor MCP configurado ainda.")
 				}
 				for _, srv := range cfg.MCPServers {
+					if srv.Disabled {
+						fmt.Printf("  %s: desativado (ative na loja de MCPs)\n", srv.Name)
+						continue
+					}
 					client, err := getMCPClient(srv)
 					if err != nil {
 						fmt.Printf("  %s: erro — %v\n", srv.Name, err)
@@ -188,6 +192,7 @@ func runCLI(cfg *Config) {
 					}
 					fmt.Printf("  %s: %s\n", srv.Name, strings.Join(names, ", "))
 				}
+				fmt.Println("  Loja de MCPs: na janela (Configurações → MCP) ou no terminal: freecode mcp list | freecode mcp add <id>")
 			case "/models":
 				fmt.Println("  Free-Models (sem chave) + provedores conectados:")
 				for _, m := range Catalog {

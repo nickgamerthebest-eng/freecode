@@ -414,7 +414,7 @@ func attachFilesContext(project string, paths []string) string {
 			b.WriteString(fmt.Sprintf("\n[arquivo @%s é binário ou ilegível, não anexado]\n", p))
 			continue
 		}
-		content := truncate(string(data), 40000)
+		content := truncate(string(data), 100000)
 		if total+len(content) > 120000 {
 			b.WriteString("\n[limite total de contexto @ atingido; arquivos restantes não anexados]\n")
 			break

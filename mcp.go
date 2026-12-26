@@ -4,7 +4,9 @@ import (
 	"bufio"
 	"encoding/json"
 	"fmt"
+	"os"
 	"os/exec"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -12,13 +14,15 @@ import (
 
 // Cliente MCP mínimo via stdio (JSON-RPC 2.0, uma mensagem por linha).
 type mcpClient struct {
-	cfg    MCPServerCfg
-	cmd    *exec.Cmd
-	stdin  *bufio.Writer
-	reader *bufio.Reader
-	mu     sync.Mutex
-	nextID int
-	tools  []mcpTool
+	cfg     MCPServerCfg
+	cmd     *exec.Cmd
+	stdin   *bufio.Writer
+	reader  *bufio.Reader
+	mu      sync.Mutex
+	nextID  int
+	tools   []mcpTool
+	done    chan struct{} // fechado quando o processo morre (Wait)
+	timeout time.Duration // por chamada; maior na subida (download do npx/uvx)
 }
 
 type mcpTool struct {
@@ -28,33 +32,186 @@ type mcpTool struct {
 }
 
 var (
-	mcpClients   = map[string]*mcpClient{}
+	mcpClients   = map[string]*mcpClient{} // rodando e inicializado
+	mcpStarting  = map[string]*mcpClient{} // subindo (initialize/tools/list)
+	mcpErrors    = map[string]string{}     // último erro de subida, por nome
+	mcpGen       = map[string]int{}        // geração: stop invalida subida em andamento
 	mcpClientsMu sync.Mutex
 )
 
-func getMCPClient(cfg MCPServerCfg) (*mcpClient, error) {
+// mcpStartTimeout: initialize/tools-list na subida. npx/uvx baixam o
+// pacote na primeira vez, então é bem maior que o timeout de chamada.
+var mcpStartTimeout = 90 * time.Second
+
+func (c *mcpClient) alive() bool {
+	if c == nil || c.cmd == nil || c.cmd.Process == nil {
+		return false
+	}
+	if c.done == nil {
+		return true
+	}
+	select {
+	case <-c.done:
+		return false
+	default:
+		return true
+	}
+}
+
+func (c *mcpClient) kill() {
+	if c != nil && c.cmd != nil && c.cmd.Process != nil {
+		_ = c.cmd.Process.Kill()
+	}
+}
+
+// sameMCPConfig: comando/args/env iguais? Se mudou, o processo antigo
+// não serve mais e precisa reiniciar com a cfg nova.
+func sameMCPConfig(a, b MCPServerCfg) bool {
+	if a.Command != b.Command || len(a.Args) != len(b.Args) || len(a.Env) != len(b.Env) {
+		return false
+	}
+	for i := range a.Args {
+		if a.Args[i] != b.Args[i] {
+			return false
+		}
+	}
+	for k, v := range a.Env {
+		if b.Env[k] != v {
+			return false
+		}
+	}
+	return true
+}
+
+func cloneMCPServers(in []MCPServerCfg) []MCPServerCfg {
+	if in == nil {
+		return nil
+	}
+	out := make([]MCPServerCfg, len(in))
+	for i, s := range in {
+		cp := s
+		cp.Args = append([]string(nil), s.Args...)
+		if s.Env != nil {
+			cp.Env = map[string]string{}
+			for k, v := range s.Env {
+				cp.Env[k] = v
+			}
+		}
+		out[i] = cp
+	}
+	return out
+}
+
+// envKeysOf: só os NOMES das variáveis (valores podem ser segredo e
+// nunca voltam pra UI), em ordem estável.
+func envKeysOf(env map[string]string) []string {
+	keys := make([]string, 0, len(env))
+	for k := range env {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	return keys
+}
+
+// publicMCPServers: versão segura pra UI — env vira só envKeys.
+func publicMCPServers(servers []MCPServerCfg) []map[string]any {
+	out := []map[string]any{}
+	for _, s := range servers {
+		args := s.Args
+		if args == nil {
+			args = []string{}
+		}
+		out = append(out, map[string]any{
+			"name":      s.Name,
+			"command":   s.Command,
+			"args":      args,
+			"envKeys":   envKeysOf(s.Env),
+			"disabled":  s.Disabled,
+			"catalogId": s.CatalogID,
+			"approved":  s.Approved,
+		})
+	}
+	return out
+}
+
+func setMCPError(name string, gen int, err error) {
 	mcpClientsMu.Lock()
 	defer mcpClientsMu.Unlock()
-	if c, ok := mcpClients[cfg.Name]; ok && c.cmd != nil && c.cmd.Process != nil {
-		return c, nil
+	if mcpGen[name] != gen {
+		return // foi parado/removido enquanto subia: não ressuscita o erro
 	}
-	c := &mcpClient{cfg: cfg, nextID: 1}
+	if err == nil {
+		delete(mcpErrors, name)
+	} else {
+		mcpErrors[name] = err.Error()
+	}
+}
+
+func getMCPClient(cfg MCPServerCfg) (*mcpClient, error) {
+	mcpClientsMu.Lock()
+	if c, ok := mcpClients[cfg.Name]; ok {
+		if c.alive() && sameMCPConfig(c.cfg, cfg) {
+			mcpClientsMu.Unlock()
+			return c, nil
+		}
+		// cfg mudou ou processo morreu: mata e sobe de novo com a cfg nova
+		delete(mcpClients, cfg.Name)
+		c.kill()
+	}
+	gen := mcpGen[cfg.Name]
+	mcpClientsMu.Unlock()
+
+	c := &mcpClient{cfg: cfg, nextID: 1, done: make(chan struct{}), timeout: mcpStartTimeout}
 	cmd := exec.Command(cfg.Command, cfg.Args...)
+	if len(cfg.Env) > 0 {
+		// Env da cfg por cima do ambiente atual (ex.: token do servidor).
+		cmd.Env = os.Environ()
+		for _, k := range envKeysOf(cfg.Env) {
+			cmd.Env = append(cmd.Env, k+"="+cfg.Env[k])
+		}
+	}
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
+		setMCPError(cfg.Name, gen, err)
 		return nil, err
 	}
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
+		setMCPError(cfg.Name, gen, err)
 		return nil, err
 	}
 	cmd.Stderr = nil
 	if err := cmd.Start(); err != nil {
-		return nil, fmt.Errorf("não consegui iniciar o servidor MCP %q: %v", cfg.Name, err)
+		err = fmt.Errorf("não consegui iniciar o servidor MCP %q: %v", cfg.Name, err)
+		setMCPError(cfg.Name, gen, err)
+		return nil, err
 	}
 	c.cmd = cmd
 	c.stdin = bufio.NewWriter(stdin)
 	c.reader = bufio.NewReader(stdout)
+	go func() {
+		_ = cmd.Wait()
+		close(c.done)
+	}()
+
+	// Registra como "subindo" pra stop/toggle conseguir matar mesmo
+	// durante o download/initialize.
+	mcpClientsMu.Lock()
+	mcpStarting[cfg.Name] = c
+	mcpClientsMu.Unlock()
+	defer func() {
+		mcpClientsMu.Lock()
+		if mcpStarting[cfg.Name] == c {
+			delete(mcpStarting, cfg.Name)
+		}
+		mcpClientsMu.Unlock()
+	}()
+
+	fail := func(err error) (*mcpClient, error) {
+		c.kill()
+		setMCPError(cfg.Name, gen, err)
+		return nil, err
+	}
 
 	// initialize + notifications/initialized + tools/list
 	if _, err := c.call("initialize", map[string]any{
@@ -62,20 +219,74 @@ func getMCPClient(cfg MCPServerCfg) (*mcpClient, error) {
 		"capabilities":    map[string]any{},
 		"clientInfo":      map[string]any{"name": "freecode", "version": Version},
 	}); err != nil {
-		return nil, fmt.Errorf("MCP %q não respondeu ao initialize: %v", cfg.Name, err)
+		return fail(fmt.Errorf("MCP %q não respondeu ao initialize: %v", cfg.Name, err))
 	}
 	c.notify("notifications/initialized")
 	res, err := c.call("tools/list", map[string]any{})
 	if err != nil {
-		return nil, fmt.Errorf("MCP %q: erro no tools/list: %v", cfg.Name, err)
+		return fail(fmt.Errorf("MCP %q: erro no tools/list: %v", cfg.Name, err))
 	}
 	var parsed struct {
 		Tools []mcpTool `json:"tools"`
 	}
 	_ = json.Unmarshal(res, &parsed)
 	c.tools = parsed.Tools
+	c.timeout = 30 * time.Second
+
+	mcpClientsMu.Lock()
+	if mcpGen[cfg.Name] != gen {
+		// Parado/removido enquanto subia: não guarda processo órfão.
+		mcpClientsMu.Unlock()
+		c.kill()
+		return nil, fmt.Errorf("MCP %q foi parado durante a inicialização", cfg.Name)
+	}
+	if old, ok := mcpClients[cfg.Name]; ok && old != c && old.alive() && sameMCPConfig(old.cfg, cfg) {
+		mcpClientsMu.Unlock()
+		c.kill() // outra subida ganhou a corrida; usa a dela
+		return old, nil
+	}
 	mcpClients[cfg.Name] = c
+	delete(mcpErrors, cfg.Name)
+	mcpClientsMu.Unlock()
 	return c, nil
+}
+
+// stopMCPClient mata o processo (rodando ou subindo) e limpa o cache.
+func stopMCPClient(name string) {
+	mcpClientsMu.Lock()
+	mcpGen[name]++
+	c := mcpClients[name]
+	s := mcpStarting[name]
+	delete(mcpClients, name)
+	delete(mcpStarting, name)
+	delete(mcpErrors, name)
+	mcpClientsMu.Unlock()
+	c.kill()
+	if s != c {
+		s.kill()
+	}
+}
+
+// mcpStatus: rodando/subindo, nomes das ferramentas e último erro.
+func mcpStatus(name string) map[string]any {
+	mcpClientsMu.Lock()
+	c := mcpClients[name]
+	_, starting := mcpStarting[name]
+	errText := mcpErrors[name]
+	mcpClientsMu.Unlock()
+	running := c.alive()
+	tools := []string{}
+	if running {
+		for _, t := range c.tools {
+			tools = append(tools, t.Name)
+		}
+	}
+	return map[string]any{
+		"running":  running,
+		"starting": starting && !running,
+		"tools":    tools,
+		"error":    errText,
+	}
 }
 
 func (c *mcpClient) send(payload map[string]any) error {
@@ -98,11 +309,32 @@ func (c *mcpClient) call(method string, params map[string]any) (json.RawMessage,
 	if err := c.send(map[string]any{"jsonrpc": "2.0", "id": id, "method": method, "params": params}); err != nil {
 		return nil, err
 	}
-	deadline := time.Now().Add(30 * time.Second)
+	timeout := c.timeout
+	if timeout <= 0 {
+		timeout = 30 * time.Second
+	}
+	deadline := time.Now().Add(timeout)
 	for time.Now().Before(deadline) {
-		line, err := c.reader.ReadBytes('\n')
-		if err != nil {
-			return nil, err
+		// Leitura com prazo de verdade: ReadBytes sozinho bloquearia
+		// pra sempre num servidor que nunca responde.
+		type lineRes struct {
+			line []byte
+			err  error
+		}
+		ch := make(chan lineRes, 1)
+		go func() {
+			line, err := c.reader.ReadBytes('\n')
+			ch <- lineRes{line, err}
+		}()
+		var line []byte
+		select {
+		case r := <-ch:
+			if r.err != nil {
+				return nil, r.err
+			}
+			line = r.line
+		case <-time.After(time.Until(deadline)):
+			return nil, fmt.Errorf("timeout esperando resposta do MCP")
 		}
 		var resp struct {
 			ID     *int            `json:"id"`
@@ -151,6 +383,9 @@ func mcpToolDefs(cfg *Config) ([]ToolDef, map[string]*mcpClient) {
 	var defs []ToolDef
 	byName := map[string]*mcpClient{}
 	for _, srv := range cfg.MCPServers {
+		if srv.Disabled {
+			continue // desligado na loja/config: nem sobe
+		}
 		client, err := getMCPClient(srv)
 		if err != nil {
 			continue // servidor quebrado não derruba o agente; erro aparece no teste de MCP

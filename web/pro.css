@@ -1,0 +1,157 @@
+/* FreeCode v1.1 — camada profissional do desktop.
+   Sem a arvorezinha (pedido do Nick): visual limpo, animações suaves e
+   discretas, branco/preto/cinza (Empresa 3D continua colorida).
+   Respeita body.no-anim e prefers-reduced-motion (style.css zera tudo). */
+:root{
+  --pro-ease:cubic-bezier(.22,.9,.26,1);
+  --pro-ease-out:cubic-bezier(.16,1,.3,1);
+  --pro-shadow:0 18px 48px rgba(0,0,0,.5),0 2px 10px rgba(0,0,0,.35);
+  --pro-shadow-sm:0 8px 24px rgba(0,0,0,.38);
+  --pro-ring:0 0 0 3px rgba(255,255,255,.14);
+}
+::selection{background:#e8e8e8;color:#000}
+html{scroll-behavior:smooth}
+body{letter-spacing:.002em;text-rendering:optimizeLegibility}
+h1,h2,h3{letter-spacing:-.018em}
+button{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,
+textarea:focus-visible,[tabindex]:focus-visible{
+  outline:2px solid #d8d8d8;outline-offset:2px;border-radius:8px}
+button:disabled{opacity:.45;cursor:not-allowed}
+
+/* entrada escalonada (cartões, mensagens, itens de lista) */
+@keyframes proEnter{from{opacity:0;transform:translateY(10px) scale(.995)}
+  to{opacity:1;transform:none}}
+.pro-enter{animation:proEnter .42s var(--pro-ease-out) both;
+  animation-delay:var(--pro-delay,0ms)}
+@keyframes proViewIn{from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:none}}
+.pro-view-in{animation:proViewIn .34s var(--pro-ease-out) both}
+
+/* fundo mais quieto e profissional */
+.bg-grid{opacity:.22;animation-duration:90s}
+.bg-glow{opacity:.75}
+
+/* sidebar: hierarquia, indicador ativo, micro-interações */
+#sidebar{background:rgba(13,13,13,.9);padding:16px 12px}
+.side-head{padding-bottom:14px;border-bottom:1px solid var(--border);margin-bottom:10px}
+.brand{font-size:15.5px;letter-spacing:-.01em}
+.side-btn,.session{position:relative;border-radius:10px;
+  transition:background-color .18s var(--pro-ease),color .18s var(--pro-ease),
+    transform .18s var(--pro-ease)}
+.side-btn:hover,.session:hover{transform:translateX(2px)}
+.side-btn:active,.session:active{transform:translateX(2px) scale(.99)}
+.side-btn.active,.session.active{background:#242424;color:#fff;font-weight:600}
+.side-btn.active::before,.session.active::before{content:"";position:absolute;
+  left:-12px;top:20%;height:60%;width:3px;border-radius:99px;background:#fff;
+  animation:proBar .3s var(--pro-ease-out) both}
+@keyframes proBar{from{transform:scaleY(0);opacity:0}to{transform:scaleY(1);opacity:1}}
+.side-label{letter-spacing:.09em;font-size:10.5px;margin-top:14px}
+.icon-btn{transition:background-color .18s var(--pro-ease),color .18s var(--pro-ease),
+  transform .15s var(--pro-ease)}
+.icon-btn:hover{transform:translateY(-1px)}
+.icon-btn:active{transform:scale(.93)}
+
+/* topo e palco */
+#topbar{padding:14px 20px;border-bottom:1px solid rgba(38,38,38,.65);
+  backdrop-filter:blur(10px)}
+#hero .hero-title{font-size:clamp(28px,4vw,40px);font-weight:700}
+#hero>*{animation:proEnter .55s var(--pro-ease-out) both}
+#hero>*:nth-child(2){animation-delay:.07s}
+#hero>*:nth-child(3){animation-delay:.14s}
+#hero>*:nth-child(4){animation-delay:.21s}
+
+/* mensagens e cartões do chat */
+.msg{animation:proEnter .38s var(--pro-ease-out) both}
+.msg.user{box-shadow:var(--pro-shadow-sm)}
+.msg.info,.msg.error,.approval,.plan-card{box-shadow:var(--pro-shadow-sm);
+  border-radius:16px}
+.tool-line{animation:proEnter .3s var(--pro-ease-out) both}
+.msg pre{border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+
+/* composer limpo (sem árvore): foco elegante, sombra suave */
+#composer{border-radius:20px;box-shadow:var(--pro-shadow);
+  transition:border-color .22s var(--pro-ease),box-shadow .22s var(--pro-ease),
+    transform .22s var(--pro-ease)}
+#composer:focus-within{border-color:#5a5a5a;transform:translateY(-1px);
+  box-shadow:0 24px 60px rgba(0,0,0,.58),var(--pro-ring)}
+#input{font-size:15.5px}
+.chip{transition:background-color .16s var(--pro-ease),color .16s var(--pro-ease),
+  border-color .16s var(--pro-ease),transform .16s var(--pro-ease)}
+.chip:hover{transform:translateY(-1px)}
+.chip:active{transform:scale(.97)}
+
+/* botões e pills */
+.btn-primary,.btn-secondary,.btn-allow,.btn-deny,.pill{
+  transition:background-color .18s var(--pro-ease),color .18s var(--pro-ease),
+    border-color .18s var(--pro-ease),transform .16s var(--pro-ease),
+    box-shadow .2s var(--pro-ease),opacity .18s var(--pro-ease)}
+.btn-primary:hover,.btn-allow:hover{transform:translateY(-1px)}
+.btn-primary:active,.btn-allow:active,.btn-secondary:active,.pill:active{
+  transform:scale(.98)}
+.btn-secondary:hover,.btn-deny:hover{transform:translateY(-1px);
+  box-shadow:var(--pro-shadow-sm)}
+
+/* painéis/modais: sobem suaves, fundo desfoca */
+.overlay{animation:proFade .24s var(--pro-ease) both}
+@keyframes proFade{from{opacity:0}to{opacity:1}}
+.setup-card,.settings-card{box-shadow:var(--pro-shadow);border-radius:22px;
+  animation:proEnter .44s var(--pro-ease-out) both}
+.v10-panel,.v11-panel,.v10-modal{animation:proEnter .4s var(--pro-ease-out) both;
+  box-shadow:var(--pro-shadow)}
+.v10-card,.v11-card{transition:border-color .2s var(--pro-ease),
+  transform .2s var(--pro-ease),box-shadow .2s var(--pro-ease)}
+.v10-card:hover,.v11-card:hover{transform:translateY(-2px);
+  border-color:#454545;box-shadow:var(--pro-shadow-sm)}
+.v11-choice{transition:border-color .2s var(--pro-ease),
+  background-color .2s var(--pro-ease),transform .18s var(--pro-ease)}
+.v11-choice:hover{transform:translateY(-1px)}
+.v11-choice[aria-checked="true"]{box-shadow:var(--pro-ring)}
+
+/* abas e navegação interna */
+#settings-nav button{transition:background-color .16s var(--pro-ease),
+  color .16s var(--pro-ease),transform .16s var(--pro-ease)}
+#settings-nav button:hover{transform:translateX(2px)}
+#settings-panels section{animation:proViewIn .32s var(--pro-ease-out) both}
+
+/* inputs */
+input[type=text],input[type=password],select,textarea{
+  transition:border-color .18s var(--pro-ease),box-shadow .18s var(--pro-ease)}
+input:focus,select:focus,textarea:focus{box-shadow:var(--pro-ring)}
+
+/* loading elegante: barra suave + skeleton discreto */
+.dl-bar{height:6px;background:#1e1e1e}
+.dl-bar>div{transition:width .35s var(--pro-ease)}
+.logo-img.pulse,.logo-full.float{animation-duration:2.6s}
+@keyframes proSkeleton{from{background-position:-320px 0}to{background-position:320px 0}}
+.pro-skeleton{border-radius:12px;color:transparent!important;
+  background:linear-gradient(90deg,#1a1a1a 25%,#262626 50%,#1a1a1a 75%);
+  background-size:640px 100%;animation:proSkeleton 1.5s linear infinite}
+
+/* toast e estados vazios */
+.v10-toast,#toast,.toast{animation:proEnter .34s var(--pro-ease-out) both;
+  box-shadow:var(--pro-shadow-sm)}
+.empty-box,.v10-empty,.studio-empty{border:1px dashed #333;border-radius:16px;
+  color:var(--muted)}
+
+/* pontinhos pensando: onda suave, sem patinha */
+.thinking .dots i,.fc-dots i{animation-timing-function:var(--pro-ease)}
+
+/* scrollbars finas e discretas */
+*{scrollbar-color:#2e2e2e transparent}
+*::-webkit-scrollbar-thumb{background:#2e2e2e}
+*::-webkit-scrollbar-thumb:hover{background:#454545}
+
+@media (prefers-reduced-motion:reduce){
+  .pro-enter,.pro-view-in,#hero>*,.msg,.tool-line,.overlay,.setup-card,
+  .settings-card,.v10-panel,.v11-panel,.pro-skeleton{animation:none!important}
+  html{scroll-behavior:auto}
+}
+body.no-anim .pro-enter,body.no-anim .pro-view-in{animation:none!important}
+
+/* texto longo: caixa rola por dentro, contador discreto */
+#input{overflow-y:auto;max-height:180px}
+#char-counter{font-size:11.5px;color:var(--faint);text-align:right;
+  padding:2px 6px 0;font-variant-numeric:tabular-nums}
+#char-counter.warn{color:#d8d8d8}
+.msg .long-note{color:var(--muted);font-size:12.5px;margin-top:6px}

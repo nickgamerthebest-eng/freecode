@@ -104,7 +104,7 @@ const I18N = {
       "/plan": "modo Plan: só planejar, sem executar", "/build": "modo Build: executar com aprovação", "/spec": "Modo Spec: spec aprovada antes de codificar", "/publicar": "publicar site em 1 clique", "/backup": "backup/exportar tudo", "/visual": "teste visual antes/depois", "/celular": "avisos e aprovações no celular",
       "/model": "trocar o modelo", "/models": "abrir o seletor de modelos",
       "/provider": "trocar o provedor", "/effort": "trocar o esforço (low…max)",
-      "/mode": "ver/trocar o modo", "/mcp": "servidores MCP nas configurações",
+      "/mode": "ver/trocar o modo", "/mcp": "servidores MCP nas configurações", "/mcps": "loja de MCPs: instalar REA, Ghidra e outros",
       "/voice": "resposta por voz liga/desliga", "/settings": "abrir configurações",
       "/clear": "limpar conversa e plano", "/reset": "limpar a conversa", "/exit": "sair (no CLI)",
       "/skill": "ativar skill especializada (/skill nome ou off)", "/skills": "listar skills",
@@ -148,7 +148,7 @@ I18N.es = { ...I18N.pt,
   planTitle: "Plan (nada ejecutado aún)", startBtn: "Empezar (/start)", secInfo: "Información",
 };
 
-const SLASH = ["/help","/start","/plan","/build","/spec","/publicar","/backup","/visual","/celular","/agents","/empresa","/github","/projetos","/ide","/assistentes","/equipes","/canvas","/memoria","/tarefas","/navegador","/goal","/stop","/grill-me","/modo","/inbox","/conectores","/banco","/apps","/conta","/paleta","/skill","/skills","/model","/models","/provider","/effort","/mode","/mcp","/voice","/settings","/rules","/compact","/usage","/undo","/test","/clear","/reset","/exit"];
+const SLASH = ["/help","/start","/plan","/build","/spec","/publicar","/backup","/visual","/celular","/agents","/empresa","/github","/projetos","/ide","/assistentes","/equipes","/canvas","/memoria","/tarefas","/navegador","/goal","/stop","/grill-me","/modo","/inbox","/conectores","/banco","/apps","/conta","/paleta","/skill","/skills","/model","/models","/provider","/effort","/mode","/mcp","/mcps","/voice","/settings","/rules","/compact","/usage","/undo","/test","/clear","/reset","/exit"];
 
 let state = null;
 let setupLang = "pt";
@@ -385,6 +385,10 @@ async function switchSession(id) {
   $("input").focus();
 }
 async function newSession() {
+  /* Nova conversa sempre volta pro chat (fecha Empresa/Studio abertos) */
+  if (typeof closeEmpresa === "function") closeEmpresa();
+  window.FCStudio?.close();
+  $("stage")?.classList.remove("hidden");
   const s = { id: Date.now(), title: t().newChat, msgs: [], plan: "" };
   sessions.unshift(s);
   // padrões configurados valem pra conversa nova
@@ -674,6 +678,11 @@ function scrollChat(smooth = false) {
   });
 }
 function addUserMsg(text, record = true) {
+  if (text.length > 600) {
+    const full = text;
+    text = text.slice(0, 600) + "\n\n… (mensagem longa de " +
+      full.length.toLocaleString("pt-BR") + " caracteres — enviada inteira)";
+  }
   $("app").classList.add("chatting");
   const div = document.createElement("div");
   div.className = "msg user";
@@ -868,6 +877,25 @@ async function sendMessage(text) {
     addInfoMsg(t().noPlan);
     return;
   }
+  /* Texto gigante (>120 mil caracteres): vira arquivo no projeto e vai
+     como anexo — enviar direto estoura o contexto do modelo grátis e
+     parecia que "não enviava". Se salvar falhar, avisa e mantém o texto. */
+  let longFile = null;
+  if (text.length > LONG_TEXT_CHARS) {
+    longFile = "texto-longo-" + new Date().toISOString().replace(/[:.]/g, "-") + ".txt";
+    try {
+      const r = await api("/api/ide/write", { path: longFile, content: text });
+      if (r && r.ok === false) throw new Error(r.error || "não consegui salvar");
+    } catch (e) {
+      addInfoMsg("Seu texto tem " + text.length.toLocaleString("pt-BR") +
+        " caracteres e não consegui salvar como arquivo pra anexar (" + e.message +
+        "). O texto continua na caixa — tente enviar em partes menores.");
+      return;
+    }
+    text = "Leia o arquivo anexado " + longFile + " (" +
+      text.length.toLocaleString("pt-BR") +
+      " caracteres, enviado como arquivo porque é longo demais pra mensagem) e responda sobre ele.";
+  }
   sending = true;
   $("send-btn").disabled = true;
   const sentAttach = { files: attachFiles, images: attachImages };
@@ -900,8 +928,14 @@ async function sendMessage(text) {
     const res = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: text, effort: state.effort, mode: state.mode, provider: state.provider, model: (state.providers[state.provider] || {}).model, attachments: sentAttach.files, images: sentAttach.images.map((i) => i.dataUrl) }),
+      body: JSON.stringify({ message: text, effort: state.effort, mode: state.mode, provider: state.provider, model: (state.providers[state.provider] || {}).model, attachments: longFile ? [...sentAttach.files, longFile] : sentAttach.files, images: sentAttach.images.map((i) => i.dataUrl) }),
     });
+    if (!res.ok || !res.body) {
+      const detail = await res.text().catch(() => "");
+      throw new Error("o FreeCode local recusou o envio (HTTP " + res.status + ")" +
+        (detail ? ": " + detail.slice(0, 200) : "") +
+        ". Seu texto foi: " + text.slice(0, 120) + (text.length > 120 ? "…" : ""));
+    }
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
     let buffer = "";
@@ -1189,6 +1223,7 @@ async function handleSlash(text) {
       break;
     }
     case "/mcp": openSettings("mcp"); break;
+    case "/mcps": window.fcV11?.open(); break;
     case "/skills": {
       const list = (state.skills || []).map((sk) =>
         `${state.activeSkill === sk.name ? "✓" : "·"} \`${sk.name}\` — ${sk.desc} (${sk.source})`).join("\n");
@@ -1294,7 +1329,23 @@ async function handleSlash(text) {
   $("input").focus();
 }
 
+const LONG_TEXT_CHARS = 120000;
+function updateCharCounter() {
+  const el = $("char-counter");
+  if (!el) return;
+  const n = $("input").value.length;
+  if (n < 2000) { el.classList.add("hidden"); return; }
+  el.classList.remove("hidden");
+  const fmt = n.toLocaleString("pt-BR");
+  el.textContent = n > LONG_TEXT_CHARS
+    ? fmt + " caracteres — vai como arquivo anexo pra não estourar o modelo"
+    : n > 60000
+      ? fmt + " caracteres — texto bem longo, o modelo grátis pode recusar; se recusar, tente em partes"
+      : fmt + " caracteres";
+  el.classList.toggle("warn", n > 60000);
+}
 function autoGrow() {
+  updateCharCounter();
   const ta = $("input");
   const prev = ta.style.height;
   ta.style.height = "auto";

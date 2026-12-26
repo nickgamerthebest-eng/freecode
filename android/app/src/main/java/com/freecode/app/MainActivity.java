@@ -200,7 +200,7 @@ public class MainActivity extends Activity {
             });
         }
         @JavascriptInterface
-        public String appVersion() { return "0.9.0-beta"; }
+        public String appVersion() { return "0.9.1-beta"; }
 
 
         // ---- Notificacao local "Precisa de voce" (v0.9.0) ----

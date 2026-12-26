@@ -7,8 +7,8 @@ Tudo que tem no Windows e no celular, agora no Linux também.
 ## Jeito rápido (sem instalar nada)
 
 ```bash
-tar xzf FreeCode-v1.0.0-beta-linux-amd64.tar.gz
-cd FreeCode-v1.0.0-beta-linux-amd64
+tar xzf FreeCode-v1.1.0-beta-linux-amd64.tar.gz
+cd FreeCode-v1.1.0-beta-linux-amd64
 ./freecode
 ```
 
@@ -28,10 +28,27 @@ Isso coloca o binário em `~/.local/bin/freecode`, o atalho **FreeCode**
 no menu de aplicativos e o ícone. Desinstalar: `./uninstall.sh`
 (seus dados em `~/.freecode` ficam; apague com `rm -rf ~/.freecode`).
 
+Se `~/.local/bin` ainda não estiver no seu PATH, o instalador avisa e
+mostra a linha exata pro seu shell (bash/zsh: `export PATH="$HOME/.local/bin:$PATH"`
+no `~/.bashrc`/`~/.zshrc`; fish: `fish_add_path ~/.local/bin`). Depois disso,
+`freecode`, `freecode cli` e `freecode version` funcionam em qualquer terminal.
+
+## Via npm (Node 18+, sem Go)
+
+```bash
+npm install -g freecode
+freecode
+```
+
+Ou sem instalar: `npx freecode`. Na primeira vez o comando baixa o binário
+oficial (~5 MB) da release no GitHub, confere o SHA-256 e guarda em
+`~/.freecode/bin/v1.1.0-beta/`; depois reaproveita o cache.
+`freecode --atualizar` baixa de novo.
+
 ## Ubuntu / Debian (.deb)
 
 ```bash
-sudo apt install ./freecode_1.0.0-beta_amd64.deb
+sudo apt install ./freecode_1.1.0-beta_amd64.deb
 ```
 
 Instala em `/usr/local/bin/freecode` com atalho no menu e ícone.

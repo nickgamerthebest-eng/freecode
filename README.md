@@ -3,11 +3,11 @@
 **Agente de código com IA grátis e praticamente infinita** — IDE, equipes de agentes, conectores e modelos free prontos, sem pagar assinatura. Para **Windows, Android e Linux**.
 
 [![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-white.svg)](LICENSE)
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-v1.0.0--beta-black.svg)](https://github.com/nickgamerthebest-eng/freecode/releases)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-v1.1.0--beta-black.svg)](https://github.com/nickgamerthebest-eng/freecode/releases)
 [![Downloads](https://img.shields.io/github/downloads/nickgamerthebest-eng/freecode/total?color=black)](https://github.com/nickgamerthebest-eng/freecode/releases)
 [![Estrelas](https://img.shields.io/github/stars/nickgamerthebest-eng/freecode?color=white)](https://github.com/nickgamerthebest-eng/freecode/stargazers)
 
-> **EN summary:** FreeCode is a free, open-source AI coding agent and IDE for Windows, Android and Linux. It ships with 20 ready-to-use free models (no API key), multi-agent teams (Empresa 3D building modeled in Blender, and Projeto v2), one-click publishing (GitHub Pages/Vercel/Netlify), phone approval alerts, Spec mode, single-file backup, visual before/after tests, a voice-call mode, 25 connectors (Gmail, Drive, Notion, Discord…), a skills store, background work and an OpenAI-compatible local gateway. Interface in Portuguese. MIT licensed.
+> **EN summary:** FreeCode is a free, open-source AI coding agent and IDE for Windows, Android and Linux. It ships with 20 ready-to-use free models (no API key), multi-agent teams (Empresa 3D building modeled in Blender, and Projeto v2), one-click publishing (GitHub Pages/Vercel/Netlify), phone approval alerts, Spec mode, single-file backup, visual before/after tests, an easy MCP store (13 servers incl. REA and GhidraMCP, first-run picker), an npm launcher (`npx freecode`, no Go needed) and a professional desktop UI, a voice-call mode, 25 connectors (Gmail, Drive, Notion, Discord…), a skills store, background work and an OpenAI-compatible local gateway. Interface in Portuguese. MIT licensed.
 
 ⭐ **Se o FreeCode te ajudou, deixa uma estrela no repositório** — é o que faz mais gente descobrir o projeto!
 
@@ -15,9 +15,19 @@
 
 Na [Release mais recente](https://github.com/nickgamerthebest-eng/freecode/releases):
 
-- **Windows:** `FreeCode-v1.0.0-beta.zip` — descompacte e abra o `FreeCode.exe` (janela própria, sem navegador). Pode aparecer aviso do SmartScreen porque o app ainda não tem assinatura digital.
+- **Terminal (Node 18+, sem Go):** `npx freecode` ou `npm install -g freecode` — na primeira vez baixa o binário oficial desta release conferindo SHA-256 (publicação no npm em andamento; pacote em [`npm/`](npm/)).
+- **Windows:** `FreeCode-v1.1.0-beta.zip` — descompacte e abra o `FreeCode.exe` (janela própria, sem navegador). Pode aparecer aviso do SmartScreen porque o app ainda não tem assinatura digital.
 - **Android:** `FreeCode-android-beta.apk` — instalação manual (sideload), Android 7+.
-- **Linux (amd64):** `FreeCode-v1.0.0-beta-linux-amd64.tar.gz` para qualquer distro (extraia e rode `./install.sh`, sem sudo, com atalho e ícone no menu) ou `freecode_1.0.0-beta_amd64.deb` para Ubuntu/Debian (`sudo apt install ./freecode_1.0.0-beta_amd64.deb`). Detalhes em [`linux/LEIAME-LINUX.md`](linux/LEIAME-LINUX.md).
+- **Linux (amd64):** `FreeCode-v1.1.0-beta-linux-amd64.tar.gz` para qualquer distro (extraia e rode `./install.sh`, sem sudo, com atalho e ícone no menu) ou `freecode_1.1.0-beta_amd64.deb` para Ubuntu/Debian (`sudo apt install ./freecode_1.1.0-beta_amd64.deb`). Detalhes em [`linux/LEIAME-LINUX.md`](linux/LEIAME-LINUX.md).
+
+## Novidades da v1.1
+
+- 🔌 **Loja de MCPs** — 13 servidores com comandos oficiais (REA, GhidraMCP, arquivos, GitHub, Playwright, Chrome DevTools, memória, pensamento sequencial, fetch, git, SQLite, Brave Search e Roblox Studio oficial): descrição em português, comando exato que vai rodar, fonte oficial, requisitos conferidos no seu PC e instalar/ativar/desativar/remover/testar em 1 clique, sempre com a sua confirmação. Personalizado: cole um comando ou JSON de outro cliente (ou importe o arquivo), com prévia validada. `/mcps` no chat, `freecode mcp list|add|remove|test` no terminal.
+- 🎁 **Primeira abertura pergunta** — "Quer já vir com algum MCP?": **Nenhum / REA / Ghidra / REA + Ghidra** e os outros do catálogo marcáveis. Se faltar requisito (Node 22+, uv, JDK 21+, Ghidra 12.1.x com a extensão), fica configurado com o guia do que falta, sem travar. Engenharia reversa só em software seu ou autorizado.
+- ⌨️ **Terminal via Node, sem Go** — pacote npm `freecode` ([`npm/`](npm/)): `npm install -g freecode` ou `npx freecode`, e digitar `freecode` abre. Na primeira vez baixa o binário certo da release oficial do GitHub conferindo SHA-256, com cache local. Os instaladores Windows/Linux também deixam `freecode` no PATH.
+- ✨ **Visual profissional no desktop** — animações suaves e discretas (transição de tela, entrada escalonada de cartões/mensagens, hover/press refinados, foco de teclado visível), respeitando o interruptor de animações e o "reduzir animações" do sistema. A arvorezinha pixelada saiu do PC e continua no celular. 🌲
+- 🐛 **Texto longo corrigido** — contador de caracteres, caixa que rola sem esconder o botão e texto gigante (mais de 120 mil caracteres) vira arquivo anexo sozinho, sem travar calado.
+- 📱 No celular, aba MCPs com o catálogo e o status dos MCPs do PC pareado (MCP de verdade roda no PC).
 
 ## Novidades da v1.0
 
@@ -41,14 +51,14 @@ Na [Release mais recente](https://github.com/nickgamerthebest-eng/freecode/relea
 - **Login local ou com Google**, perfis separados, cofre de senhas e memória do projeto com busca semântica.
 - **Segundo plano** — fechou a janela, a IA continua trabalhando; ao voltar, a caixa "Precisa de você" mostra o resultado e o que espera aprovação.
 - **Best-of-N, gateway local OpenAI-compatível, pesquisa na internet com fontes citadas**, banco de dados, aplicativos embutidos e atualização automática.
-- **Capricho visual** — interface branco/preto/cinza com fontes embutidas, pontinhos de "pensando" animados e uma arvorezinha pixelada em cima da caixa de texto que se despede quando você digita. 🌲
+- **Capricho visual** — interface branco/preto/cinza profissional, com fontes embutidas, animações suaves e pontinhos de "pensando" animados (no celular, a arvorezinha pixelada continua em cima da caixa de texto 🌲).
 - **Segurança em primeiro lugar:** escrita, comando e ação em conector pedem aprovação; diff visual e checkpoint/`/undo` em tudo; chaves só nas Configurações; Plan + `/start` pra planejar antes de executar.
 
 ## A parte honesta sobre "praticamente infinita"
 
 Os modelos free têm limites por rede (por minuto/hora/dia, dependendo do provedor). O FreeCode soma 20 modelos prontos + fallback automático + provedores com chave grátis que você conectar + Ollama local, então na prática dura muito — mas não é infinito de verdade, e a gente não finge que é. Ilimitado mesmo é modelo local no seu PC.
 
-Outros limites declarados: publicar e aviso no celular foram testados com simulações (a primeira publicação real é sua); sem servidor push, aviso fora da mesma rede sincroniza ao abrir o app; login Google usa o seu próprio Client ID gratuito do Google Cloud; Linux por enquanto só amd64; app sem assinatura digital (SmartScreen no Windows, sideload no Android).
+Outros limites declarados: publicar, aviso no celular e MCPs REA/Ghidra foram testados com simulações (o uso real no seu PC é a confirmação final); sem servidor push, aviso fora da mesma rede sincroniza ao abrir o app; o pacote npm depende da release deste repositório e a publicação no npm está em andamento; login Google usa o seu próprio Client ID gratuito do Google Cloud; Linux por enquanto só amd64; app sem assinatura digital (SmartScreen no Windows, sideload no Android).
 
 ## Compilar do fonte
 

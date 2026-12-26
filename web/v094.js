@@ -38,20 +38,28 @@
   }
   var queued = false;
   var obs = new MutationObserver(function (muts) {
+    /* entrada uma vez só: sem a trava, remover fc-enter disparava o
+       observer de novo e a animação reiniciava pra sempre (CPU/GPU). */
+    function enterOnce(el) {
+      if (el.dataset.fcEntering) return;
+      el.dataset.fcEntering = "1";
+      el.classList.add("fc-enter");
+      setTimeout(function () {
+        el.classList.remove("fc-enter");
+        setTimeout(function () { delete el.dataset.fcEntering; }, 80);
+      }, 420);
+    }
     muts.forEach(function (m) {
       m.addedNodes.forEach(function (n) {
         if (n.nodeType !== 1) return;
-        if (n.classList && (n.classList.contains("studio-view") || n.classList.contains("msg"))) {
-          n.classList.add("fc-enter");
-          setTimeout(function () { n.classList.remove("fc-enter"); }, 420);
-        }
+        if (n.classList && (n.classList.contains("studio-view") || n.classList.contains("msg")))
+          enterOnce(n);
       });
       if (m.type === "attributes" && m.target.classList &&
           m.target.classList.contains("studio-view") &&
-          !m.target.classList.contains("hidden")) {
-        m.target.classList.add("fc-enter");
-        setTimeout(function () { m.target.classList.remove("fc-enter"); }, 420);
-      }
+          !m.target.classList.contains("hidden") &&
+          (m.oldValue || "").split(/\s+/).includes("hidden"))
+        enterOnce(m.target);
     });
     if (queued) return;
     queued = true;
@@ -60,7 +68,7 @@
   function start() {
     enhance(document);
     obs.observe(document.body, { childList: true, subtree: true,
-      attributes: true, attributeFilter: ["class"] });
+      attributes: true, attributeFilter: ["class"], attributeOldValue: true });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();

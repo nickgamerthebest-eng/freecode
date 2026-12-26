@@ -191,7 +191,33 @@ func (s *server) routes() http.Handler {
 			s.cfg.VoiceOut = *in.VoiceOut
 		}
 		if in.MCPServers != nil {
-			s.cfg.MCPServers = in.MCPServers
+			// Merge: publicState não devolve valores de env; reenviar a
+			// lista (tela antiga de MCP) não pode apagar env/disabled/
+			// catalogId/approved de quem já estava configurado.
+			merged := make([]MCPServerCfg, 0, len(in.MCPServers))
+			kept := map[string]bool{}
+			for _, srv := range in.MCPServers {
+				kept[srv.Name] = true
+				for _, old := range s.cfg.MCPServers {
+					if old.Name == srv.Name {
+						if len(srv.Env) == 0 {
+							srv.Env = old.Env
+						}
+						if srv.CatalogID == "" {
+							srv.CatalogID = old.CatalogID
+						}
+						srv.Disabled = old.Disabled
+						srv.Approved = old.Approved
+					}
+				}
+				merged = append(merged, srv)
+			}
+			for _, old := range s.cfg.MCPServers {
+				if !kept[old.Name] {
+					stopMCPClient(old.Name)
+				}
+			}
+			s.cfg.MCPServers = merged
 		}
 		if in.VoiceRate > 0 {
 			s.cfg.VoiceRate = in.VoiceRate
@@ -785,6 +811,7 @@ func (s *server) routes() http.Handler {
 	registerV08Routes(mux, s)
 	registerProjeto2Routes(mux, s)
 	registerV10Routes(mux, s) // v1.0: publicar, celular, spec, backup, visual
+	registerV11Routes(mux, s) // v1.1: loja de MCPs + setup de MCPs
 
 	mux.HandleFunc("/api/reset", func(w http.ResponseWriter, r *http.Request) {
 		s.historyMu.Lock()

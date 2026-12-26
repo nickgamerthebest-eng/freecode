@@ -9,7 +9,7 @@ AJAR="$PWD/toolchain/sdk/platforms/android-35/android.jar"
 OUT=build; rm -rf "$OUT"; mkdir -p "$OUT/classes" "$OUT/dex"
 "$BT/aapt2" compile --dir app/src/main/res -o "$OUT/res.zip"
 "$BT/aapt2" link -o "$OUT/unsigned.apk" -I "$AJAR" --manifest app/src/main/AndroidManifest.xml \
-  --min-sdk-version 24 --target-sdk-version 35 --version-code 19 --version-name "0.9.0-beta" \
+  --min-sdk-version 24 --target-sdk-version 35 --version-code 20 --version-name "0.9.1-beta" \
   -A app/src/main/assets "$OUT/res.zip"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -source 17 -target 17 -cp "$AJAR" -d "$OUT/classes" \
   app/src/main/java/com/freecode/app/MainActivity.java
