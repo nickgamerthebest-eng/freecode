@@ -25,7 +25,7 @@ let n = 0;
 const ok = (cond, msg) => { assert(cond, msg); n++; console.log('ok -', msg); };
 
 // Versao e limites do modo leve
-ok(api.APP_VERSION === '0.7.1-beta', 'versao 0.7.1-beta (monocromatico, Projeto v2 segue)');
+ok(api.APP_VERSION === '0.7.3-beta', 'versao 0.7.3-beta (Empresa colorida, Projeto v2 segue)');
 ok(api.P2_MIN_FOLDERS === 2 && api.P2_MAX_FOLDERS === 5,
    'pastas virtuais: de 2 a 5');
 ok(api.P2_MAX_PARALLEL === 3 && api.P2_MAX_HELP_CALLS === 4,
@@ -218,12 +218,12 @@ ok(painel.includes('<svg') === false && html.includes('Projeto v2</span></button
 const manifest = readFileSync(new URL('./app/src/main/AndroidManifest.xml', import.meta.url), 'utf8');
 const build = readFileSync(new URL('./build.sh', import.meta.url), 'utf8');
 const readme = readFileSync(new URL('./README.md', import.meta.url), 'utf8');
-ok(manifest.includes('android:versionCode="11"') &&
-   manifest.includes('android:versionName="0.7.1-beta"'),
-   'AndroidManifest 0.7.1-beta (versionCode 11)');
-ok(build.includes('--version-code 11 --version-name "0.7.1-beta"'),
-   'build.sh 0.7.1-beta (versionCode 11)');
-ok(readme.includes('0.7.1-beta') && readme.includes('Modo Projeto v2 leve') && readme.includes('Monocromático (v0.7.1)'),
+ok(manifest.includes('android:versionCode="13"') &&
+   manifest.includes('android:versionName="0.7.3-beta"'),
+   'AndroidManifest 0.7.3-beta (versionCode 13)');
+ok(build.includes('--version-code 13 --version-name "0.7.3-beta"'),
+   'build.sh 0.7.3-beta (versionCode 13)');
+ok(readme.includes('0.7.3-beta') && readme.includes('Modo Projeto v2 leve') && readme.includes('Monocromático (v0.7.1)') && readme.includes('Empresa como prédio leve (v0.7.2)'),
    'README anuncia a novidade');
 
 // Sintaxe de todo o JS embutido (compila, nao executa)

@@ -1,4 +1,4 @@
-// Testes da logica pura da v0.6.0 (temas monocromaticos desde a v0.7.1, loja, Modo Call, Best-of-N, atualizacao, editor).
+// Testes da logica pura da v0.6.0 (temas monocromaticos desde a v0.7.1, Empresa-predio desde a v0.7.2, loja, Modo Call, Best-of-N, atualizacao, editor).
 // Uso: node test-v6.mjs   (extrai os blocos PURE/PURE6 do index.html do APK)
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert';
@@ -24,8 +24,8 @@ parseUpdateInfo,formatLight,findNextInText};`)();
 let n = 0;
 const ok = (cond, msg) => { assert(cond, msg); n++; console.log('ok -', msg); };
 
-// Versao e temas (v0.7.1 monocromatico): Branco e Preto padrao, Claro, personalizado cinza
-ok(api.APP_VERSION === '0.7.1-beta', 'versao 0.7.1-beta (monocromatico)');
+// Versao e temas (v0.7.2 Empresa-predio, monocromatico desde a v0.7.1)
+ok(api.APP_VERSION === '0.7.3-beta', 'versao 0.7.3-beta (Empresa colorida)');
 ok(api.THEMES.length === 3, api.THEMES.length + ' temas (Branco e Preto/Claro/personalizado cinza)');
 ok(api.THEMES[0].id === 'escuro' && api.THEMES[0].name === 'Branco e Preto' && !api.THEMES[0].light,
    'Branco e Preto (escuro) e o padrao');
@@ -175,12 +175,12 @@ ok(bestNenhum.winner === -1 && bestNenhum.results.every(r => r.error),
    'best: nenhum respondendo reporta os erros');
 
 // Atualizacao: comparacao de versao e parse da fonte
-ok(api.compareVersions('0.7.1-beta', '0.7.0-beta') > 0, 'update: 0.7.1 > 0.7.0');
+ok(api.compareVersions('0.7.2-beta', '0.7.1-beta') > 0, 'update: 0.7.2 > 0.7.1');
 ok(api.compareVersions('0.6.0', '0.6.0-beta') === 0, 'update: mesma versao empata');
 ok(api.compareVersions('1.0.0', '0.9.9') > 0 && api.compareVersions('0.5.9', '0.6.0') < 0,
    'update: comparacao numerica por partes');
-const info = api.parseUpdateInfo({ version: '0.7.1-beta', apkUrl: 'https://exemplo.com/app.apk', notes: 'novidades' });
-ok(info && info.version === '0.7.1-beta' && info.apkUrl.endsWith('.apk'), 'update: fonte valida');
+const info = api.parseUpdateInfo({ version: '0.7.2-beta', apkUrl: 'https://exemplo.com/app.apk', notes: 'novidades' });
+ok(info && info.version === '0.7.2-beta' && info.apkUrl.endsWith('.apk'), 'update: fonte valida');
 ok(api.parseUpdateInfo({ version: '0.7.0' }) === null, 'update: sem link do APK e invalido');
 ok(api.parseUpdateInfo({ version: '0.7.0', apkUrl: 'javascript:alert(1)' }) === null,
    'update: link perigoso e recusado');

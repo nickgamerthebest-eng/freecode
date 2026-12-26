@@ -18,8 +18,16 @@ const colorsXml = read('./app/src/main/res/values/colors.xml');
 let n = 0;
 const ok = (cond, msg) => { assert(cond, msg); n++; console.log('ok -', msg); };
 
-// ---------- varredura estatica: nenhuma cor com matiz no index.html ----------
-const hexes = [...html.matchAll(/#([0-9a-fA-F]{3,8})\b/g)].map((m) => m[0]);
+// ---------- varredura estatica: nenhuma cor com matiz FORA da Empresa
+// (v0.7.3: o predio da Empresa e o entorno tem cor normal) ----------
+const cssEmp71 = html.slice(html.indexOf('/* ---- v0.7.2: Empresa leve'),
+                            html.indexOf('</style>'));
+const pure72_71 = html.slice(html.indexOf('/*PURE72-START*/'),
+                             html.indexOf('/*PURE72-END*/'));
+const roles71 = html.slice(html.indexOf('const EMP_ROLES='),
+                           html.indexOf('const EMP_TEAMS='));
+const htmlForaEmpresa = html.replace(cssEmp71, '').replace(pure72_71, '').replace(roles71, '');
+const hexes = [...htmlForaEmpresa.matchAll(/#([0-9a-fA-F]{3,8})\b/g)].map((m) => m[0]);
 ok(hexes.length > 100, hexes.length + ' cores hex no index.html pra varrer');
 const hueHex = hexes.filter((h) => {
   const x = h.slice(1);
@@ -29,18 +37,18 @@ const hueHex = hexes.filter((h) => {
   else return true; // tamanho estranho: reprova pra investigar
   return !(r === g && g === b);
 });
-ok(hueHex.length === 0, 'todos os hex sao cinza (r=g=b)' +
+ok(hueHex.length === 0, 'todos os hex fora da Empresa sao cinza (r=g=b)' +
   (hueHex.length ? ' — com matiz: ' + [...new Set(hueHex)].join(' ') : ''));
 
-const rgbs = [...html.matchAll(/\brgba?\(([^)]+)\)/g)];
+const rgbs = [...htmlForaEmpresa.matchAll(/\brgba?\(([^)]+)\)/g)];
 ok(rgbs.length > 0, rgbs.length + ' rgb()/rgba() no index.html pra varrer');
 const hueRgb = rgbs.filter((m) => {
   const p = m[1].split(',').slice(0, 3).map((v) => v.trim());
   return !(p[0] === p[1] && p[1] === p[2]);
 });
-ok(hueRgb.length === 0, 'todos os rgb()/rgba() sao cinza (canais iguais)' +
+ok(hueRgb.length === 0, 'todos os rgb()/rgba() fora da Empresa sao cinza (canais iguais)' +
   (hueRgb.length ? ' — com matiz: ' + hueRgb.map((m) => m[0]).join(' ') : ''));
-ok(!/\bhsla?\s*\(/i.test(html), 'nenhum hsl()/hsla() no index.html');
+ok(!/\bhsla?\s*\(/i.test(htmlForaEmpresa), 'nenhum hsl()/hsla() fora da Empresa');
 
 const css = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
 const hueNames = ['red', 'green', 'blue', 'purple', 'violet', 'orange', 'yellow',
@@ -80,7 +88,7 @@ return {APP_VERSION,THEMES,LEGACY_THEME_MAP,migrateThemeId,toGrayHex,isGrayHex,
 grayCustomTheme,themeById,relLuminance,contrastRatio,bestTextOn,customThemeVars,
 AVATAR_COLORS,colorForName};`)();
 
-ok(api.APP_VERSION === '0.7.1-beta', 'APP_VERSION 0.7.1-beta');
+ok(api.APP_VERSION === '0.7.3-beta', 'APP_VERSION 0.7.3-beta (Empresa colorida)');
 ok(api.THEMES.map((t) => t.id).join() === 'escuro,claro,personalizado',
    'so 3 temas: escuro, claro, personalizado');
 ok(api.THEMES[0].name === 'Branco e Preto' && !api.THEMES[0].light,
@@ -160,9 +168,9 @@ ok(new Set(api.AVATAR_COLORS).size === api.AVATAR_COLORS.length,
 ok(api.AVATAR_COLORS.includes(api.colorForName('Nick')), 'colorForName cai num tom da paleta');
 const roleColors = [...html.matchAll(/\{name:'(?:Líder|Programador|Designer|Pesquisador|Testador)',color:'(#[0-9a-fA-F]{6})'/g)]
   .map((m) => m[1]);
-ok(roleColors.length === 5 && roleColors.every((c) => api.isGrayHex(c)) &&
+ok(roleColors.length === 5 && roleColors.every((c) => !api.isGrayHex(c)) &&
    new Set(roleColors).size === 5,
-   '5 papeis da Empresa em 5 tons de cinza distintos: ' + roleColors.join(' '));
+   '5 papeis da Empresa em 5 cores distintas (v0.7.3): ' + roleColors.join(' '));
 for (const cls of ['p2tone0', 'p2tone1', 'p2tone2', 'p2tone3', 'p2tone4', 'p2tonechip'])
   ok(html.includes(cls), 'Projeto v2: classe de tom/padrao por pasta .' + cls);
 ok(html.includes('pasta ') && html.includes('tom ') && html.includes("P'+(tone+1)"),
@@ -188,19 +196,21 @@ ok(html.includes('Novidade da 0.7.1-beta: visual monocromatico'),
    'aviso de novidade monocromatica da 0.7.1-beta');
 
 // ---------- versao em todos os lugares do android ----------
-ok((html.match(/0\.7\.1-beta/g) || []).length >= 5,
-   '0.7.1-beta nas telas/APP_VERSION/novidade do index.html');
-ok(!html.includes('<span class="ver">0.7.0-beta</span>'),
+ok((html.match(/0\.7\.3-beta/g) || []).length >= 5,
+   '0.7.3-beta nas telas/APP_VERSION/novidade do index.html');
+ok(!html.includes('<span class="ver">0.7.1-beta</span>') &&
+   !html.includes('<span class="ver">0.7.0-beta</span>'),
    'nenhum selo de versao antigo nas telas');
-ok(manifest.includes('android:versionCode="11"') &&
-   manifest.includes('android:versionName="0.7.1-beta"'),
-   'AndroidManifest 0.7.1-beta (versionCode 11)');
-ok(build.includes('--version-code 11 --version-name "0.7.1-beta"'),
-   'build.sh 0.7.1-beta (versionCode 11)');
-ok(readme.includes('`0.7.1-beta` (versionCode 11)') &&
+ok(manifest.includes('android:versionCode="13"') &&
+   manifest.includes('android:versionName="0.7.3-beta"'),
+   'AndroidManifest 0.7.3-beta (versionCode 13)');
+ok(build.includes('--version-code 13 --version-name "0.7.3-beta"'),
+   'build.sh 0.7.3-beta (versionCode 13)');
+ok(readme.includes('`0.7.3-beta` (versionCode 13)') &&
    readme.includes('Monocromático (v0.7.1)') &&
+   readme.includes('Empresa como prédio leve (v0.7.2)') &&
    readme.includes('Branco e Preto Claro'),
-   'README android na 0.7.1-beta com a novidade monocromatica');
+   'README android na 0.7.3-beta com monocromatico + Empresa colorida');
 
 // ---------- Projeto v2: varios modelos na mesma pasta virtual ----------
 const src7 = block('/*PURE7-START*/', '/*PURE7-END*/');

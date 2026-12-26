@@ -1,0 +1,20 @@
+# FreeCode em segundo plano no Linux (opcional, sem sudo).
+# Instalação:
+#   mkdir -p ~/.config/systemd/user
+#   cp freecode-daemon.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now freecode-daemon
+# Ajuste o ExecStart se o binário não estiver em ~/.local/bin.
+# Sem systemd também dá: o app já tem autostart próprio em
+# Configurações (cria ~/.config/autostart/freecode-daemon.desktop).
+[Unit]
+Description=FreeCode daemon (trabalhos em segundo plano)
+After=network.target
+
+[Service]
+ExecStart=%h/.local/bin/freecode daemon
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

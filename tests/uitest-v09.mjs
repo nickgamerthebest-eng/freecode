@@ -75,7 +75,7 @@ if (await evalJs(`!document.getElementById('setup').classList.contains('hidden')
   await evalJs(`document.getElementById('setup-finish').click()`);
 }
 await waitFor(`!document.getElementById('app').classList.contains('hidden')`, "app", 30000);
-check("app abriu na v0.9.1", await evalJs(`document.getElementById('version-badge').textContent.includes('0.9.1')`));
+check("app abriu na v0.9.3", await evalJs(`document.getElementById('version-badge').textContent.includes('0.9.3')`));
 check("sidebar tem Projeto v2", await evalJs(`!!document.getElementById('side-projeto2')`));
 
 const state = await api("/api/projeto2/state");

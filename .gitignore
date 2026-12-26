@@ -11,3 +11,8 @@ node_modules/
 toolchain/
 android/build/
 .muse-github-snapshot-sync.json*
+*.glb
+*.blend
+*.woff2
+*.png
+*.ico

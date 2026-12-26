@@ -1,0 +1,87 @@
+/* FreeCode v0.9.7 — arvorezinha PIXELADA em cima da textbox.
+   Exceção colorida da interface branco/preto, igual à Empresa. */
+#composer{position:relative;overflow:visible}
+#composer-wrap{overflow:visible}
+/* sentada na borda superior da caixa, plantada em cima do textbox */
+.fc-tree{position:absolute;top:-52px;right:26px;width:64px;height:54px;
+  pointer-events:none;z-index:5;transform-origin:50% 100%;
+  transition:opacity .38s var(--ease),transform .42s cubic-bezier(.34,1.56,.64,1)}
+.fc-tree svg{width:100%;height:100%;display:block;overflow:visible;
+  image-rendering:pixelated;shape-rendering:crispEdges;
+  transform-origin:50% 100%;animation:fcTreeSway 1.8s steps(4,end) infinite}
+@keyframes fcTreeSway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+.fc-tree.fc-tree-hide{opacity:0;transform:scale(.1) translateY(18px) rotate(-8deg);
+  transition:opacity .3s var(--ease),transform .34s cubic-bezier(.55,-.2,.7,.4)}
+.fc-tree .fc-bird{animation:fcBirdBob 1.2s steps(2,end) infinite}
+@keyframes fcBirdBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
+.fc-tree .fc-fall-leaf{animation:fcLeafFall 3.2s steps(8,end) infinite}
+@keyframes fcLeafFall{
+  0%,40%{opacity:0;transform:translate(0,0)}
+  50%{opacity:1}
+  85%{opacity:1;transform:translate(-3px,8px)}
+  100%{opacity:0;transform:translate(-2px,10px)}}
+/* folhinhas PIXELADAS voando quando ela some */
+.fc-tree .fc-burst i{position:absolute;left:50%;top:30%;width:6px;height:6px;
+  border-radius:0;opacity:0;pointer-events:none;image-rendering:pixelated}
+.fc-tree .fc-burst i:nth-child(1){background:#43b75d}
+.fc-tree .fc-burst i:nth-child(2){background:#f59e0b}
+.fc-tree .fc-burst i:nth-child(3){background:#e5484d}
+.fc-tree .fc-burst i:nth-child(4){background:#67cc7a}
+.fc-tree.fc-tree-hide .fc-burst i{animation:fcLeafBurst .55s steps(6,end) both}
+.fc-tree.fc-tree-hide .fc-burst i:nth-child(2){animation-delay:.05s}
+.fc-tree.fc-tree-hide .fc-burst i:nth-child(3){animation-delay:.1s}
+.fc-tree.fc-tree-hide .fc-burst i:nth-child(4){animation-delay:.15s}
+@keyframes fcLeafBurst{
+  0%{opacity:0;transform:translate(0,0) scale(.6)}
+  25%{opacity:1}
+  100%{opacity:0;transform:translate(var(--bx,14px),var(--by,-16px)) scale(1)}}
+.fc-tree .fc-burst i:nth-child(1){--bx:-20px;--by:-14px}
+.fc-tree .fc-burst i:nth-child(2){--bx:18px;--by:-20px}
+.fc-tree .fc-burst i:nth-child(3){--bx:4px;--by:-28px}
+.fc-tree .fc-burst i:nth-child(4){--bx:-8px;--by:-24px}
+body.no-anim .fc-tree,body.no-anim .fc-tree svg,body.no-anim .fc-tree .fc-bird,
+body.no-anim .fc-tree .fc-fall-leaf,body.no-anim .fc-tree .fc-burst i
+  {animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){
+  .fc-tree,.fc-tree svg,.fc-tree .fc-bird,.fc-tree .fc-fall-leaf,
+  .fc-tree .fc-burst i{animation:none!important;transition:none!important}}
+@media (max-width:560px){.fc-tree{right:14px;width:56px;height:48px;top:-46px}}
+
+/* v0.9.7 — nome do modelo SEMPRE visível e inteiro (pedido do Nick) */
+.composer-bar{flex-wrap:wrap;row-gap:6px}
+#model-btn{flex:0 0 auto;max-width:100%;border-color:var(--border2);background:var(--panel2)}
+#model-label{overflow:visible;text-overflow:clip;max-width:none;font-weight:700;color:var(--text,#fff)}
+.model-provider{color:var(--muted);font-size:12px;white-space:nowrap}
+.footer-badge.model-badge{font-weight:650}
+@media(max-width:560px){
+  #model-label{max-width:none}
+  .model-provider{display:none}
+  #model-btn{order:5}
+}
+/* v0.9.7 — despedida da árvore: animação de verdade ao ir embora */
+.fc-tree.fc-tree-leaving{animation:fcTreeLeave .85s steps(10,end) both}
+@keyframes fcTreeLeave{
+  0%{opacity:1;transform:scale(1) translateY(0) rotate(0)}
+  18%{opacity:1;transform:scale(1.06) translateY(-3px) rotate(-5deg)}
+  36%{opacity:1;transform:scale(1.02) translateY(0) rotate(5deg)}
+  55%{opacity:.95;transform:scale(.78) translateY(10px) rotate(-4deg)}
+  75%{opacity:.6;transform:scale(.45) translateY(24px) rotate(3deg)}
+  100%{opacity:0;transform:scale(.08) translateY(42px) rotate(0)}}
+.fc-tree.fc-tree-leaving .fc-bird{animation:fcBirdFly .8s steps(8,end) both}
+@keyframes fcBirdFly{
+  0%{transform:translate(0,0)}
+  30%{transform:translate(3px,-3px)}
+  100%{transform:translate(14px,-11px);opacity:0}}
+.fc-tree.fc-tree-returning{animation:fcTreeReturn .8s steps(10,end) both}
+@keyframes fcTreeReturn{
+  0%{opacity:0;transform:scale(.08) translateY(42px)}
+  45%{opacity:1;transform:scale(.7) translateY(8px) rotate(-3deg)}
+  70%{transform:scale(1.12) translateY(-4px) rotate(3deg)}
+  88%{transform:scale(.97) translateY(1px) rotate(-1deg)}
+  100%{opacity:1;transform:scale(1) translateY(0) rotate(0)}}
+.fc-tree.fc-tree-hide{transition:none}
+body.no-anim .fc-tree.fc-tree-leaving,body.no-anim .fc-tree.fc-tree-returning,
+body.no-anim .fc-tree.fc-tree-leaving .fc-bird{animation:none!important}
+@media (prefers-reduced-motion:reduce){
+  .fc-tree.fc-tree-leaving,.fc-tree.fc-tree-returning,
+  .fc-tree.fc-tree-leaving .fc-bird{animation:none!important}}

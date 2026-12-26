@@ -3,6 +3,82 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>FreeCode</title>
 <style>
+/* v0.7.4: pontinhos pensando animados + fontes/organizacao */
+body{font-family:"Segoe UI",Roboto,system-ui,Arial,sans-serif;letter-spacing:.002em}
+h1,h2,h3,.hero b,header b{letter-spacing:-.015em}
+.typing{align-items:flex-end;height:34px}
+.typing i{position:relative;width:8px;height:8px;background:#eee;transform-origin:50% 100%;animation:fcDotWave 1.35s cubic-bezier(.22,.8,.28,1) infinite}
+.typing i:nth-child(2){animation-delay:.16s;background:#c9c9c9}
+.typing i:nth-child(3){animation-delay:.32s;background:#9a9a9a}
+.typing i::after{content:"";position:absolute;left:50%;bottom:110%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#9a9a9a;opacity:0;animation:fcBubble 1.35s ease-out infinite}
+.typing i:nth-child(2)::after{animation-delay:.16s}
+.typing i:nth-child(3)::after{animation-delay:.32s}
+@keyframes fcDotWave{0%,100%{transform:translateY(0) scale(.72,.72);opacity:.45}30%{transform:translateY(-8px) scale(1.18,.94);opacity:1}48%{transform:translateY(0) scale(1.22,.68);opacity:.95}62%{transform:translateY(-3px) scale(.96,1.08);opacity:.8}}
+@keyframes fcBubble{0%,38%{opacity:0;transform:translateY(2px) scale(.5)}55%{opacity:.85}100%{opacity:0;transform:translateY(-13px) scale(1.25)}}
+.msg{animation:fcEnter .34s cubic-bezier(.22,.8,.28,1) both;line-height:1.62}
+@keyframes fcEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+button{transition:transform .15s ease,background-color .18s,color .18s}
+button:active{transform:scale(.965)}
+@media (prefers-reduced-motion:reduce){.typing i,.typing i::after,.msg{animation:none!important}}
+/* v0.8.3: arvorezinha PIXELADA em cima da textbox (some ao digitar) */
+/* FreeCode v0.9.7 — arvorezinha PIXELADA em cima da textbox.
+   Exceção colorida da interface branco/preto, igual à Empresa. */
+#composer .box{position:relative;overflow:visible}
+#composer{overflow:visible}
+/* sentada na borda superior da caixa, plantada em cima do textbox */
+.fc-tree{position:absolute;top:-52px;right:26px;width:64px;height:54px;
+  pointer-events:none;z-index:5;transform-origin:50% 100%;
+  transition:opacity .38s var(--ease),transform .42s cubic-bezier(.34,1.56,.64,1)}
+.fc-tree svg{width:100%;height:100%;display:block;overflow:visible;
+  image-rendering:pixelated;shape-rendering:crispEdges;
+  transform-origin:50% 100%;animation:fcTreeSway 1.8s steps(4,end) infinite}
+@keyframes fcTreeSway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+.fc-tree.fc-tree-hide{opacity:0;transform:scale(.1) translateY(18px) rotate(-8deg);
+  transition:opacity .3s var(--ease),transform .34s cubic-bezier(.55,-.2,.7,.4)}
+.fc-tree .fc-bird{animation:fcBirdBob 1.2s steps(2,end) infinite}
+@keyframes fcBirdBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
+.fc-tree .fc-fall-leaf{animation:fcLeafFall 3.2s steps(8,end) infinite}
+@keyframes fcLeafFall{
+  0%,40%{opacity:0;transform:translate(0,0)}
+  50%{opacity:1}
+  85%{opacity:1;transform:translate(-3px,8px)}
+  100%{opacity:0;transform:translate(-2px,10px)}}
+/* folhinhas PIXELADAS voando quando ela some */
+.fc-tree .fc-burst i{position:absolute;left:50%;top:30%;width:6px;height:6px;
+  border-radius:0;opacity:0;pointer-events:none;image-rendering:pixelated}
+.fc-tree .fc-burst i:nth-child(1){background:#43b75d}
+.fc-tree .fc-burst i:nth-child(2){background:#f59e0b}
+.fc-tree .fc-burst i:nth-child(3){background:#e5484d}
+.fc-tree .fc-burst i:nth-child(4){background:#67cc7a}
+.fc-tree.fc-tree-hide .fc-burst i{animation:fcLeafBurst .55s steps(6,end) both}
+.fc-tree.fc-tree-hide .fc-burst i:nth-child(2){animation-delay:.05s}
+.fc-tree.fc-tree-hide .fc-burst i:nth-child(3){animation-delay:.1s}
+.fc-tree.fc-tree-hide .fc-burst i:nth-child(4){animation-delay:.15s}
+@keyframes fcLeafBurst{
+  0%{opacity:0;transform:translate(0,0) scale(.6)}
+  25%{opacity:1}
+  100%{opacity:0;transform:translate(var(--bx,14px),var(--by,-16px)) scale(1)}}
+.fc-tree .fc-burst i:nth-child(1){--bx:-20px;--by:-14px}
+.fc-tree .fc-burst i:nth-child(2){--bx:18px;--by:-20px}
+.fc-tree .fc-burst i:nth-child(3){--bx:4px;--by:-28px}
+.fc-tree .fc-burst i:nth-child(4){--bx:-8px;--by:-24px}
+@media (prefers-reduced-motion:reduce){
+  .fc-tree,.fc-tree svg,.fc-tree .fc-bird,.fc-tree .fc-fall-leaf,
+  .fc-tree .fc-burst i{animation:none!important;transition:none!important}}
+@media (max-width:560px){.fc-tree{right:14px;width:56px;height:48px;top:-46px}}
+/* v0.8.3 — nome do modelo sempre visível + despedida animada da árvore */
+#modelChip{max-width:100%;flex:0 0 auto}
+#modelLbl{overflow:visible;text-overflow:clip;white-space:nowrap;font-weight:700}
+.fc-tree.fc-tree-leaving{animation:fcTreeLeave .85s steps(10,end) both}
+@keyframes fcTreeLeave{0%{opacity:1;transform:scale(1) translateY(0) rotate(0)}18%{opacity:1;transform:scale(1.06) translateY(-3px) rotate(-5deg)}36%{opacity:1;transform:scale(1.02) translateY(0) rotate(5deg)}55%{opacity:.95;transform:scale(.78) translateY(10px) rotate(-4deg)}75%{opacity:.6;transform:scale(.45) translateY(24px) rotate(3deg)}100%{opacity:0;transform:scale(.08) translateY(42px) rotate(0)}}
+.fc-tree.fc-tree-leaving .fc-bird{animation:fcBirdFly .8s steps(8,end) both}
+@keyframes fcBirdFly{0%{transform:translate(0,0)}30%{transform:translate(3px,-3px)}100%{transform:translate(14px,-11px);opacity:0}}
+.fc-tree.fc-tree-returning{animation:fcTreeReturn .8s steps(10,end) both}
+@keyframes fcTreeReturn{0%{opacity:0;transform:scale(.08) translateY(42px)}45%{opacity:1;transform:scale(.7) translateY(8px) rotate(-3deg)}70%{transform:scale(1.12) translateY(-4px) rotate(3deg)}88%{transform:scale(.97) translateY(1px) rotate(-1deg)}100%{opacity:1;transform:scale(1) translateY(0) rotate(0)}}
+.fc-tree.fc-tree-hide{transition:none}
+@media (prefers-reduced-motion:reduce){.fc-tree.fc-tree-leaving,.fc-tree.fc-tree-returning,.fc-tree.fc-tree-leaving .fc-bird{animation:none!important}}
+
+
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--bg:#0d0d0d;--card:#171717;--card2:#1f1f1f;--line:#2a2a2a;--txt:#f2f2f2;--mut:#9b9b9b;--ok:#c2c2c2;--acc:#fff}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Roboto,sans-serif;overflow:hidden}
@@ -391,6 +467,246 @@ a{text-decoration:underline;text-underline-offset:2px}
  background-image:repeating-linear-gradient(45deg,transparent 0 6px,var(--card2) 6px 8px)}
 .p2modeltag{border:1.5px solid var(--txt);color:var(--txt);font-weight:700}
 .p2mates{font-size:12.5px;color:var(--mut);margin-top:8px;line-height:1.5;word-break:break-word}
+
+/* ---- v0.8.0: Arquivos de verdade (explorador/editor/aprovacao) ---- */
+.wsrow{display:flex;align-items:center;gap:6px;padding:7px 8px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#wsFrame{width:100%;height:520px;border:0;display:block;background:#fff}
+.wsapp-check{accent-color:#f2f2f2;width:20px;height:20px}
+.wsrow.sel{background:var(--card2)}
+.wsname{flex:1 1 150px;min-width:0;display:flex;align-items:center;gap:9px;background:none;border:0;color:var(--fg);font:inherit;text-align:left;cursor:pointer;padding:4px 2px}
+.wsname svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.wsname span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wsname small{color:var(--mut);flex:none}
+.smallbtn{background:var(--card2);border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:6px 9px;font-size:12px;cursor:pointer;flex:none}
+#wsEditor{width:100%;min-height:260px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.5;box-sizing:border-box}
+.wsprevimg{max-width:100%;border-radius:14px;border:1px solid var(--line);margin-top:10px}
+.wspre{white-space:pre-wrap;word-break:break-word;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:12.5px;overflow:auto}
+#wsApprove{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;z-index:90;overflow:auto;padding:18px 14px;box-sizing:border-box}
+#wsApprove.on{display:block}
+.wsappbox{max-width:560px;margin:0 auto;background:var(--bg,#111);border:1px solid var(--line);border-radius:20px;padding:18px}
+.wsapp{margin:10px 0;padding:12px}
+.wsapp-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer}
+.wsapp-head small{color:var(--mut)}
+.wstag{border:1.5px solid var(--fg);border-radius:8px;padding:1px 7px;font-size:11px;font-weight:700}
+.wstag.dash{border-style:dashed}
+.wsdiff pre{white-space:pre-wrap;word-break:break-word;font-size:12px;line-height:1.45;max-height:300px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+.wsdiff .dl{display:block;padding:0 4px}
+.wsdiff .dl.add{background:var(--card2);border-left:4px solid var(--fg)}
+.wsdiff .dl.del{border-left:4px dashed var(--mut);opacity:.75;text-decoration:line-through}
+.wsdiff .dl.ctx{opacity:.65}
+/* ---- v0.7.2: Empresa leve como predio em cartoes (sem 3D/Three.js) ---- */
+.emp-building{max-width:100%;min-width:0;overflow:hidden;margin:14px 0 4px;border:2px solid var(--txt);border-radius:18px;background:var(--card);box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.emp-roof{display:flex;align-items:center;gap:9px;min-width:0;padding:10px 12px;border-bottom:6px double var(--txt);background:repeating-linear-gradient(90deg,var(--card2) 0 26px,var(--card) 26px 28px)}
+.emp-roof svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--txt);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.emp-roof b{font-size:15px;letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.emp-roof small{margin-left:auto;color:var(--mut);font-size:11.5px;text-align:right;flex:none}
+.emp-floor{min-width:0;border-bottom:6px solid var(--line);background-image:repeating-linear-gradient(90deg,transparent 0 46px,var(--card2) 46px 47px,transparent 47px 94px)}
+.emp-floor:last-child{border-bottom:0}
+.emp-floor-head{display:flex;align-items:center;gap:8px;min-width:0;padding:9px 11px 7px}
+.emp-floor-num{display:inline-grid;place-items:center;width:30px;height:30px;flex:none;border:1.5px solid var(--txt);border-radius:9px;background:var(--txt);color:var(--bg);font-size:12px;font-weight:800}
+.emp-floor-team .emp-floor-num{background:var(--card2);color:var(--txt);border-style:dashed}
+.emp-floor-ground .emp-floor-num{background:transparent;color:var(--txt);border-style:dotted}
+.emp-floor-head b{font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.emp-floor-head small{margin-left:auto;color:var(--mut);font-size:11.5px;text-align:right;min-width:0}
+.emp-floor-body{padding:2px 10px 12px;min-width:0}
+.emp-team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,152px),1fr));gap:10px;min-width:0}
+.emp-agent{display:block;min-width:0;margin:0;padding:8px;border:1.5px solid var(--line);border-radius:15px;background:var(--card);overflow:hidden}
+.emp-agent.emp-st-trabalhando{border-style:dashed;border-color:var(--txt)}
+.emp-agent.emp-st-aguardando{border-style:dotted;border-color:var(--txt)}
+.emp-agent.emp-st-pronto{border:2px solid var(--txt)}
+.emp-agent.emp-st-erro{border:3px double var(--txt);background-image:repeating-linear-gradient(45deg,transparent 0 12px,var(--card2) 12px 13px)}
+.emp-agent.emp-st-fila{opacity:.88}
+.emp-scene{display:block;width:100%;max-width:100%;height:auto;border:1px solid var(--line);border-radius:11px;background:linear-gradient(180deg,var(--card2),var(--card) 72%)}
+.emp-badge{min-width:0;margin-top:8px;border-top:1px dashed var(--line);padding-top:7px}
+.emp-badge-top{display:flex;align-items:center;gap:6px;min-width:0}
+.emp-badge-top b{font-size:13.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.emp-status-pill{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;border:1.5px solid var(--txt);border-radius:20px;padding:2px 7px;color:var(--txt);background:var(--card)}
+.emp-st-trabalhando .emp-status-pill{border-style:dashed}
+.emp-st-aguardando .emp-status-pill{border-style:dotted}
+.emp-st-pronto .emp-status-pill{background:var(--txt);color:var(--bg)}
+.emp-st-erro .emp-status-pill{border-style:double;border-width:3px}
+.emp-st-fila .emp-status-pill{border-color:var(--mut);color:var(--mut)}
+.emp-badge-model{display:block;color:var(--mut);font-size:11.5px;margin-top:3px;word-break:break-word}
+.emp-agent .st{font-size:12px;color:var(--mut);margin-top:3px;word-break:break-word;line-height:1.4}
+.emp-meeting,.emp-reception{display:flex;gap:11px;align-items:center;min-width:0}
+.emp-meeting .emp-scene,.emp-reception .emp-scene{width:132px;flex:none}
+.emp-meeting-txt,.emp-reception-txt{flex:1;min-width:0;font-size:13px;line-height:1.5;color:var(--mut);word-break:break-word}
+.emp-meeting-txt b,.emp-reception-txt b{color:var(--txt)}
+.emp-counts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.emp-count{font-size:11px;font-weight:700;border:1px solid var(--line);border-radius:20px;padding:3px 8px;color:var(--txt);background:var(--card)}
+.emp-count.solid{background:var(--txt);color:var(--bg);border-color:var(--txt)}
+.emp-count.dashed{border-style:dashed;border-color:var(--txt)}
+.emp-count.dotted{border-style:dotted;border-color:var(--txt)}
+.emp-count.double{border-style:double;border-width:3px;border-color:var(--txt)}
+@media (max-width:390px){.emp-meeting .emp-scene,.emp-reception .emp-scene{width:108px}.emp-roof small{display:none}}
+/* boneco SVG: partes, rosto, padrao por papel, mesa com PC */
+.emp-doll .doll-outline{stroke:#222222;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.emp-doll .doll-skin{fill:#e6e6e6}
+.emp-doll .doll-hair{fill:#2b2b2b}
+.emp-doll .doll-hair2{fill:#5a5a5a}
+.emp-doll .doll-dark{fill:#333333}
+.emp-doll .doll-mid{fill:#8a8a8a}
+.emp-doll .doll-light{fill:#f2f2f2}
+.emp-doll .doll-line{fill:none;stroke:#222222;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.emp-doll .doll-line-light{fill:none;stroke:#f2f2f2;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.emp-doll .doll-pattern{fill:none;stroke:#333333;stroke-width:2;stroke-linecap:round;opacity:.72}
+.emp-doll .doll-pattern-light{fill:none;stroke:#ffffff;stroke-width:2;stroke-linecap:round;opacity:.85}
+.emp-doll .doll-eye{fill:#111111}
+.emp-doll .doll-cheek{fill:#bdbdbd;opacity:.8}
+.emp-doll .doll-screen{fill:#3a3a3a}
+.emp-st-trabalhando .doll-screen{fill:#e8e8e8}
+.emp-st-pronto .doll-screen{fill:#d4d4d4}
+.emp-st-aguardando .doll-screen{fill:#9a9a9a}
+.emp-st-erro .doll-screen{fill:#555555}
+.emp-doll .doll-screen-line{stroke:#222222;stroke-width:2.4;stroke-linecap:round}
+.emp-doll .doll-desk{fill:#6f6f6f}
+.emp-doll .doll-desk-top{fill:#a6a6a6}
+.emp-doll .doll-chair{fill:#4a4a4a}
+.emp-doll .doll-leg{fill:#3d3d3d}
+.emp-doll .doll-shoe{fill:#161616}
+.emp-doll .doll-arm{fill:none;stroke:#e6e6e6;stroke-width:8;stroke-linecap:round}
+.emp-doll .doll-sleeve{fill:none;stroke:#555555;stroke-width:10;stroke-linecap:round}
+.emp-doll .doll-status-bg{fill:var(--card);stroke:var(--txt);stroke-width:1.8}
+.emp-st-pronto .doll-status-bg{fill:var(--txt)}
+.emp-st-pronto .doll-status-icon{stroke:var(--bg)}
+.emp-doll .doll-status-icon{fill:none;stroke:var(--txt);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.emp-doll .doll-head,.emp-doll .doll-arm-l,.emp-doll .doll-arm-r,.emp-doll .doll-body,.emp-doll .doll-cursor,.emp-doll .doll-screen-lines,.emp-doll .doll-wait-dots{transform-box:fill-box}
+.emp-doll .doll-head{transform-origin:50% 88%}
+.emp-doll .doll-arm-l{transform-origin:88% 12%}
+.emp-doll .doll-arm-r{transform-origin:12% 12%}
+.emp-doll .doll-body{transform-origin:50% 100%}
+.emp-st-trabalhando .doll-arm-l{animation:empType .34s ease-in-out infinite alternate}
+.emp-st-trabalhando .doll-arm-r{animation:empType .34s ease-in-out -.17s infinite alternate}
+.emp-st-trabalhando .doll-head{animation:empNod 1.15s ease-in-out infinite alternate}
+.emp-st-trabalhando .doll-screen-lines{animation:empScreen 1.1s ease-in-out infinite alternate}
+.emp-st-trabalhando .doll-cursor{animation:empBlink .72s steps(2,start) infinite}
+.emp-st-aguardando .doll-arm-r{animation:empWave .62s ease-in-out infinite alternate}
+.emp-st-aguardando .doll-head{animation:empTilt 1.2s ease-in-out infinite alternate}
+.emp-st-aguardando .doll-wait-dots{animation:empScreen .8s ease-in-out infinite alternate}
+.emp-st-pronto .doll-body{animation:empCelebrate .58s ease-in-out infinite alternate}
+.emp-st-pronto .doll-arm-l{animation:empCheerL .58s ease-in-out infinite alternate}
+.emp-st-pronto .doll-arm-r{animation:empCheerR .58s ease-in-out infinite alternate}
+.emp-st-erro .doll-head{transform:translateY(5px) rotate(7deg)}
+.emp-st-erro .doll-body{transform:translateY(2px)}
+.emp-st-fila .doll-head{transform:rotate(-3deg)}
+@keyframes empType{from{transform:translateY(0)}to{transform:translateY(2.6px)}}
+@keyframes empNod{from{transform:rotate(-1.6deg)}to{transform:rotate(1.8deg) translateY(1px)}}
+@keyframes empScreen{from{opacity:.45}to{opacity:1}}
+@keyframes empBlink{50%{opacity:0}}
+@keyframes empWave{from{transform:rotate(-9deg)}to{transform:rotate(15deg)}}
+@keyframes empTilt{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes empCelebrate{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+@keyframes empCheerL{from{transform:rotate(4deg)}to{transform:rotate(-8deg)}}
+@keyframes empCheerR{from{transform:rotate(-4deg)}to{transform:rotate(8deg)}}
+body.noanim .emp-building *,body.noanim .emp-building *::before,body.noanim .emp-building *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.emp-building *, .emp-building *::before,.emp-building *::after{animation:none!important;transition:none!important}}
+/* ---- v0.7.3: Empresa colorida (predio/entorno com cor normal) ----
+   SO dentro de .emp-building: ceu/telhado, faixa por andar, cartao e
+   boneco por papel, status com cor + icone + texto. Todo o resto do
+   app (inclusive os controles da tela da Empresa fora do predio)
+   continua branco/preto/cinza. */
+.emp-building{border-color:#334155;background:linear-gradient(180deg,#7dd3fc 0,#bae6fd 64px,#fef9c3 130px,#ffffff 220px);color:#1e293b;box-shadow:0 14px 34px rgba(15,23,42,.35)}
+.emp-roof{border-bottom:8px solid #b45309;background:radial-gradient(circle at 90% 28%,#fde047 0 13px,rgba(253,224,71,.45) 14px 20px,transparent 21px),radial-gradient(ellipse 52px 15px at 68% 30%,rgba(255,255,255,.95) 0 60%,transparent 62%),linear-gradient(180deg,#38bdf8,#bae6fd)}
+.emp-roof svg{stroke:#7c2d12}
+.emp-roof b{color:#0c2d48}
+.emp-roof small{color:#075985;font-weight:700}
+.emp-floor{background-image:none;color:#1e293b}
+.emp-floor-meeting{background:linear-gradient(180deg,#ede9fe,#f5f3ff);border-bottom:6px solid #8b5cf6}
+.emp-floor-team{background:linear-gradient(180deg,#eff6ff,#f8fafc);border-bottom:6px solid #3b82f6}
+.emp-floor-ground{background:linear-gradient(180deg,#ecfdf5 0,#f0fdf4 84%,#86efac 84%,#22c55e 100%);border-bottom:0}
+.emp-floor-head b{color:#1e293b}
+.emp-floor-head small{color:#475569;font-weight:600}
+.emp-floor-num{border-color:rgba(15,23,42,.35);color:#ffffff}
+.emp-floor-meeting .emp-floor-num{background:#7c3aed}
+.emp-floor-team .emp-floor-num{background:#2563eb;border-style:dashed}
+.emp-floor-ground .emp-floor-num{background:#059669;border-style:dotted;color:#ffffff}
+.emp-meeting-txt,.emp-reception-txt{color:#475569}
+.emp-meeting-txt b,.emp-reception-txt b{color:#1e293b}
+.emp-count{background:#ffffff;color:#334155;border-color:#cbd5e1}
+.emp-count.dashed{background:#dbeafe;color:#1d4ed8;border-color:#2563eb}
+.emp-count.dotted{background:#fef3c7;color:#92400e;border-color:#d97706}
+.emp-count.solid{background:#16a34a;color:#ffffff;border-color:#15803d}
+.emp-count.double{background:#fee2e2;color:#991b1b;border-color:#dc2626}
+.emp-agent{background:#ffffff;color:#1e293b;border-color:#cbd5e1;box-shadow:0 6px 16px rgba(15,23,42,.12)}
+.emp-agent[data-role="lider"]{background:linear-gradient(180deg,#ede9fe,#ffffff 62%);border-top:6px solid #7c3aed}
+.emp-agent[data-role="programador"]{background:linear-gradient(180deg,#dbeafe,#ffffff 62%);border-top:6px solid #2563eb}
+.emp-agent[data-role="designer"]{background:linear-gradient(180deg,#fce7f3,#ffffff 62%);border-top:6px solid #ec4899}
+.emp-agent[data-role="pesquisador"]{background:linear-gradient(180deg,#ccfbf1,#ffffff 62%);border-top:6px solid #0d9488}
+.emp-agent[data-role="testador"]{background:linear-gradient(180deg,#ffedd5,#ffffff 62%);border-top:6px solid #f97316}
+.emp-agent.emp-st-trabalhando{border-left-color:#2563eb;border-right-color:#2563eb;border-bottom-color:#2563eb}
+.emp-agent.emp-st-aguardando{border-left-color:#d97706;border-right-color:#d97706;border-bottom-color:#d97706}
+.emp-agent.emp-st-pronto{border-left-color:#16a34a;border-right-color:#16a34a;border-bottom-color:#16a34a}
+.emp-agent.emp-st-erro{border-left-color:#dc2626;border-right-color:#dc2626;border-bottom-color:#dc2626;background-image:repeating-linear-gradient(45deg,transparent 0 12px,rgba(220,38,38,.08) 12px 13px)}
+.emp-scene{border-color:#94a3b8;background:linear-gradient(180deg,#bae6fd 0,#e0f2fe 46%,#fef3c7 100%)}
+.emp-agent[data-role="lider"] .emp-scene{background:linear-gradient(180deg,#ddd6fe,#ede9fe 55%,#fef3c7)}
+.emp-agent[data-role="programador"] .emp-scene{background:linear-gradient(180deg,#bfdbfe,#dbeafe 55%,#fef3c7)}
+.emp-agent[data-role="designer"] .emp-scene{background:linear-gradient(180deg,#fbcfe8,#fce7f3 55%,#fef3c7)}
+.emp-agent[data-role="pesquisador"] .emp-scene{background:linear-gradient(180deg,#99f6e4,#ccfbf1 55%,#fef3c7)}
+.emp-agent[data-role="testador"] .emp-scene{background:linear-gradient(180deg,#fed7aa,#ffedd5 55%,#fef3c7)}
+.emp-badge{border-top-color:#cbd5e1}
+.emp-badge-top b{color:#1e293b}
+.emp-badge-model{color:#475569}
+.emp-agent .st{color:#475569}
+.emp-status-pill{background:#f1f5f9;color:#334155;border-color:#64748b}
+.emp-st-trabalhando .emp-status-pill{background:#dbeafe;color:#1d4ed8;border-color:#2563eb}
+.emp-st-aguardando .emp-status-pill{background:#fef3c7;color:#92400e;border-color:#d97706}
+.emp-st-pronto .emp-status-pill{background:#16a34a;color:#ffffff;border-color:#15803d}
+.emp-st-erro .emp-status-pill{background:#fee2e2;color:#991b1b;border-color:#dc2626}
+.emp-st-fila .emp-status-pill{background:#e2e8f0;color:#475569;border-color:#94a3b8}
+/* bonecos: pele/cabelo/acessorio vem inline por papel; aqui o entorno */
+.emp-doll .doll-outline{stroke:#334155}
+.emp-doll .doll-skin{fill:#f2c29b}
+.emp-doll .doll-dark{fill:#1e293b}
+.emp-doll .doll-mid{fill:#64748b}
+.emp-doll .doll-light{fill:#ffffff}
+.emp-doll .doll-line{stroke:#334155}
+.emp-doll .doll-pattern{stroke:#ffffff;opacity:.6}
+.emp-doll .doll-eye{fill:#1e293b}
+.emp-doll .doll-cheek{fill:#f9a8d4;opacity:.85}
+.emp-doll .doll-screen{fill:#e2e8f0}
+.emp-st-trabalhando .doll-screen{fill:#bae6fd}
+.emp-st-pronto .doll-screen{fill:#bbf7d0}
+.emp-st-aguardando .doll-screen{fill:#fde68a}
+.emp-st-erro .doll-screen{fill:#fecaca}
+.emp-st-fila .doll-screen{fill:#e2e8f0}
+.emp-doll .doll-screen-line{stroke:#0369a1}
+.emp-doll .doll-desk{fill:#0f766e}
+.emp-doll .doll-desk-top{fill:#d6a15c}
+.emp-doll .doll-chair{fill:#64748b}
+.emp-doll .doll-status-bg{fill:#f1f5f9;stroke:#64748b}
+.emp-st-trabalhando .doll-status-bg{fill:#dbeafe;stroke:#2563eb}
+.emp-st-aguardando .doll-status-bg{fill:#fef3c7;stroke:#d97706}
+.emp-st-pronto .doll-status-bg{fill:#bbf7d0;stroke:#16a34a}
+.emp-st-erro .doll-status-bg{fill:#fee2e2;stroke:#dc2626}
+.emp-st-fila .doll-status-bg{fill:#e2e8f0;stroke:#94a3b8}
+.emp-doll .doll-status-icon{stroke:#334155}
+.emp-st-trabalhando .doll-status-icon{stroke:#1d4ed8}
+.emp-st-aguardando .doll-status-icon{stroke:#92400e}
+.emp-st-pronto .doll-status-icon{stroke:#15803d}
+.emp-st-erro .doll-status-icon{stroke:#b91c1c}
+.emp-st-fila .doll-status-icon{stroke:#475569}
+
+
+
+/* ---- v0.9.0: Precisa de voce sincronizado, Spec, Backup, Publicar, Visual ---- */
+.diffbox{background:#111111;border:1px solid #3a3a3a;border-radius:12px;padding:10px 12px;font-family:ui-monospace,monospace;font-size:12px;line-height:1.55;overflow-x:auto;white-space:pre;margin-top:8px;color:#d9d9d9}
+.diffbox .dadd{background:#2e2e2e;color:#ffffff;display:block}
+.diffbox .ddel{color:#9a9a9a;text-decoration:line-through;display:block}
+.diffbox .dctx{color:#b5b5b5;display:block}
+.specsec{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:var(--card)}
+.specsec.approved{border:2px solid #c8c8c8}
+.specsec textarea{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:10px;font-size:14px;min-height:74px;outline:none}
+.checklist label{display:flex;gap:9px;align-items:flex-start;margin:8px 0;font-size:14px;color:var(--txt);cursor:pointer}
+.checklist input{accent-color:#c2c2c2;width:17px;height:17px;flex:none;margin-top:2px}
+.vsgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.vsgrid figure{margin:0}
+.vsgrid figcaption{font-size:12.5px;color:var(--mut);margin-bottom:6px;font-weight:700}
+.vsgrid iframe{width:100%;height:330px;border:1px solid var(--line);border-radius:14px;background:#ffffff}
+@media(max-width:560px){.vsgrid{grid-template-columns:1fr}.vsgrid iframe{height:300px}}
+.route{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:var(--card)}
+.route b{display:block;margin-bottom:4px}
+.route small{color:var(--mut);line-height:1.5;display:block}
+
 </style></head><body>
 <script>try{var __t=localStorage.getItem('fc_theme_global');
 var __legacy={'roxo':'escuro','oceano':'escuro','floresta':'escuro','por-do-sol':'escuro'};
@@ -408,10 +724,10 @@ if(__b){var __m=String(__b).match(/^#([0-9a-f]{6})$/i);
 <div id="bg"></div>
 
 <div class="screen" id="scr-setup"><div class="center">
-<img class="logo-full" src="logo-full.png" alt="FreeCode"><div style="margin-top:10px"><span class="ver">0.7.1-beta</span></div>
+<img class="logo-full" src="logo-full.png" alt="FreeCode"><div style="margin-top:10px"><span class="ver">0.9.0-beta</span></div>
 <p class="sub">Seu agente de código grátis, agora no celular. Conta local opcional ou convidado — já vem com modelo grátis pronto pra usar.</p>
 <button class="btn" onclick="startDownload()">Terminar configurações</button>
-<p class="sub" style="font-size:12px">No celular ele conversa, planeja e gera código na tela. Com o Conectar ao PC, você manda tarefas pro FreeCode do computador e acompanha ao vivo.</p>
+<p class="sub" style="font-size:12px">No celular ele conversa, planeja e CRIA OS ARQUIVOS de verdade no projeto (site, app, jogo, documento, imagem, som). Com o Conectar ao PC, você também manda tarefas pro computador.</p>
 </div></div>
 
 <div class="screen" id="scr-dl"><div class="center">
@@ -421,7 +737,7 @@ if(__b){var __m=String(__b).match(/^#([0-9a-f]{6})$/i);
 </div></div>
 
 <div class="screen" id="scr-app">
-<header><img src="logo.png"><b>FreeCode <span class="ver">0.7.1-beta</span></b>
+<header><img src="logo.png"><b>FreeCode <span class="ver">0.9.0-beta</span></b>
 <button class="iconbtn" onclick="openEmpresa()" title="Empresa (equipe de agentes)"><svg viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M16 9h3a1 1 0 0 1 1 1v11"/><path d="M2 21h20"/><path d="M8 7h2M8 11h2M8 15h2M12 7h0M12 11h0"/></svg></button>
 <button class="iconbtn" onclick="openRemote()" title="Conectar ao PC"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
 <button class="iconbtn" onclick="newChat()" title="Nova conversa"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -431,7 +747,7 @@ if(__b){var __m=String(__b).match(/^#([0-9a-f]{6})$/i);
 <div id="projBar">
 <button class="projchip" onclick="openHub('projetos')" title="Projeto atual — toque para trocar"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span id="projLbl">Projeto: Geral</span></button>
 <button class="projchip spec" id="specChip" style="display:none" onclick="openHub('especialistas')" title="Especialista ativo"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.2-3.2 3.8-4.8 7-4.8s5.8 1.6 7 4.8"/></svg><span id="specLbl"></span></button>
-<button class="projchip" id="inboxChip" onclick="openHub('precisa')" title="Precisa de você: aprovações, resultados e fila"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span>Precisa de você</span><span class="cntbadge" id="inboxBadge">0</span></button><button class="projchip" onclick="openHub('loja')" title="Loja leve: skills, assistentes e equipes"><svg viewBox="0 0 24 24"><path d="M4 7h16l-1.5 9.5a2 2 0 0 1-2 1.5h-9a2 2 0 0 1-2-1.5z"/><path d="M4 7l-1-3M9 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM18 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/></svg><span>Loja</span></button><button class="projchip" onclick="openHub('call')" title="Modo Call: ligação por voz com a IA"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span>Ligação</span></button><button class="projchip" onclick="openHub('best')" title="Best-of-N: modelos grátis competem"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/></svg><span>Best-of-N</span></button><button class="projchip" onclick="openHub('projeto2')" title="Projeto v2: pastas virtuais, um modelo por pasta ou vários dividindo a mesma pasta, e chat da equipe"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="9" cy="13" r="1.6"/><circle cx="15" cy="13" r="1.6"/><path d="M6.5 17c.6-1.4 1.5-2 2.5-2s1.9.6 2.5 2M12.5 17c.6-1.4 1.5-2 2.5-2s1.9.6 2.5 2"/></svg><span>Projeto v2</span></button><button class="projchip pal" onclick="openPalette()" title="Paleta de comandos: buscar tela ou ação"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><span>Paleta</span></button><button class="projchip more" onclick="openHub('projetos')" title="Projetos, especialistas, equipes, memória, canvas, preview, conectores, banco e aplicativos"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span>Mais</span></button>
+<button class="projchip" id="inboxChip" onclick="openHub('precisa')" title="Precisa de você: aprovações, resultados e fila"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span>Precisa de você</span><span class="cntbadge" id="inboxBadge">0</span></button><button class="projchip" onclick="openHub('loja')" title="Loja leve: skills, assistentes e equipes"><svg viewBox="0 0 24 24"><path d="M4 7h16l-1.5 9.5a2 2 0 0 1-2 1.5h-9a2 2 0 0 1-2-1.5z"/><path d="M4 7l-1-3M9 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM18 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/></svg><span>Loja</span></button><button class="projchip" onclick="openHub('call')" title="Modo Call: ligação por voz com a IA"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span>Ligação</span></button><button class="projchip" onclick="openHub('best')" title="Best-of-N: modelos grátis competem"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/></svg><span>Best-of-N</span></button><button class="projchip" onclick="openHub('projeto2')" title="Projeto v2: pastas virtuais, um modelo por pasta ou vários dividindo a mesma pasta, e chat da equipe"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="9" cy="13" r="1.6"/><circle cx="15" cy="13" r="1.6"/><path d="M6.5 17c.6-1.4 1.5-2 2.5-2s1.9.6 2.5 2M12.5 17c.6-1.4 1.5-2 2.5-2s1.9.6 2.5 2"/></svg><span>Projeto v2</span></button><button class="projchip" onclick="openHub('arquivos')" title="Arquivos do projeto: a IA cria os arquivos de verdade aqui"><svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg><span>Arquivos</span></button><button class="projchip pal" onclick="openPalette()" title="Paleta de comandos: buscar tela ou ação"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><span>Paleta</span></button><button class="projchip more" onclick="openHub('projetos')" title="Projetos, especialistas, equipes, memória, canvas, preview, conectores, banco e aplicativos"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span>Mais</span></button>
 </div>
 <div id="chat"></div>
 <div id="composer"><div class="box">
@@ -439,7 +755,7 @@ if(__b){var __m=String(__b).match(/^#([0-9a-f]{6})$/i);
 <textarea id="prompt" rows="1" placeholder="Me explique… ou digite / para comandos"></textarea>
 <div class="controls">
 <button class="chip" id="modeChip" onclick="togglePop('popMode')"><svg viewBox="0 0 24 24"><path d="m14.5 12.5-8.2 8.2a2.05 2.05 0 0 1-2.9-2.9l8.2-8.2"/><path d="M17.4 3.6a4.3 4.3 0 0 0-5.9 5.3l2.4 2.4 2.3-2.3a4.3 4.3 0 0 0 1.2-5.4Z"/><path d="m13.4 7.6 3 3"/></svg><span id="modeLbl">Build</span><svg class="chev" viewBox="0 0 24 24"><path d="m7 9.5 5 5 5-5"/></svg></button>
-<button class="chip" onclick="togglePop('popModels')"><svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/><rect x="10" y="10" width="4" height="4" rx="1"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/></svg><span id="modelLbl">Nemotron Lightning</span><svg class="chev" viewBox="0 0 24 24"><path d="m7 9.5 5 5 5-5"/></svg></button>
+<button class="chip" id="modelChip" onclick="togglePop('popModels')" title="Modelo atual — toque pra trocar"><svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/><rect x="10" y="10" width="4" height="4" rx="1"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/></svg><span id="modelLbl">Nemotron Lightning</span><svg class="chev" viewBox="0 0 24 24"><path d="m7 9.5 5 5 5-5"/></svg></button>
 <button class="chip" onclick="togglePop('popEffort')"><svg viewBox="0 0 24 24"><path d="m12 14.5 3.8-3.8"/><circle cx="12" cy="14.5" r="1.4"/><path d="M4.2 19.5a9.5 9.5 0 1 1 15.6 0"/></svg><span id="effLbl">medium</span><svg class="chev" viewBox="0 0 24 24"><path d="m7 9.5 5 5 5-5"/></svg></button>
 <button class="chip skill" id="skillChip" style="display:none" onclick="runCommand('/skill off')" title="Skill ativa — toque para desativar"><span id="skillLbl"></span><span aria-hidden="true">×</span></button>
 <button class="chip icon" onclick="document.getElementById('imgInput').click()" title="Anexar imagem da galeria"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.7"/><path d="m5 17.5 4.2-4.2a1.6 1.6 0 0 1 2.3 0l2 2 2.8-2.8a1.6 1.6 0 0 1 2.3 0l.9.9"/></svg></button>
@@ -447,7 +763,7 @@ if(__b){var __m=String(__b).match(/^#([0-9a-f]{6})$/i);
 <button class="chip icon" id="wandBtn" onclick="improvePrompt()" title="Varinha: melhorar o prompt com o modelo atual"><svg viewBox="0 0 24 24"><path d="m6 21 9.5-9.5"/><path d="M15 4l.7 1.8L17.5 6.5l-1.8.7L15 9l-.7-1.8L12.5 6.5l1.8-.7z"/><path d="M19 11l.5 1.2 1.2.5-1.2.5L19 14.5l-.5-1.3-1.2-.5 1.2-.5z"/><path d="M10 2l.5 1.2 1.2.5-1.2.5L10 5.5 9.5 4.2 8.3 3.7l1.2-.5z"/></svg></button><button class="chip icon" onclick="listen()" title="Falar"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="10.5" rx="3"/><path d="M5.8 11.2a6.2 6.2 0 0 0 12.4 0"/><path d="M12 17.4V20.5M9 20.5h6"/></svg></button>
 <button id="send" onclick="send()"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 </div></div>
-<div class="note">Celular: conversa, conta local e fila ao reabrir · arquivos/comandos via PC</div>
+<div class="note">Celular: a IA cria os arquivos de verdade no projeto (Mais → Arquivos) · compilar/servidor é no PC</div>
 </div></div>
 
 <div class="pop" id="popMode"></div>
@@ -486,7 +802,7 @@ if(__b){var __m=String(__b).match(/^#([0-9a-f]{6})$/i);
 <div class="btnrow"><button class="btn" onclick="saveUpdateUrl()">Salvar fonte</button><button class="btn btn2" onclick="checkUpdate(true)">Verificar agora</button></div>
 <div id="updateStatus" class="countline"></div>
 <div id="updateAction"></div>
-<div class="honest"><b>Gateway local e editor avançado:</b> o gateway (servidor local que outros programas chamam) é do <b>FreeCode do PC</b> — no celular o WebView não abre servidor pra rede, então aqui o caminho é o <b>Conectar ao PC</b>. O editor do celular ganhou formatar e buscar no Preview; editor avançado com abas e arquivos continua no PC.</div>
+<div class="honest"><b>Gateway local e editor avançado:</b> o gateway (servidor local que outros programas chamam) é do <b>FreeCode do PC</b> — no celular o WebView não abre servidor pra rede, então aqui o caminho é o <b>Conectar ao PC</b>. O editor de arquivos do celular fica em Mais → Arquivos (explorador, editor, preview, zip); editor avançado com LSP continua no PC.</div>
 <h3 style="margin:22px 0 4px">API Keys</h3>
 <p class="sub" style="text-align:left">Único lugar pra configurar chaves. Fica só neste aparelho. Sem chave, o seletor mostra só os <b>Free-Models</b> (prontos pra usar). Conecte um provedor aqui com a chave grátis dele e os modelos dele aparecem no seletor.</p>
 <label>Provedor</label><select id="cfgProvider" onchange="fillProvider()"></select>
@@ -517,14 +833,14 @@ if(__b){var __m=String(__b).match(/^#([0-9a-f]{6})$/i);
 <div id="ghStatus" class="sub" style="text-align:left;margin-top:10px"></div>
 <h3 style="margin:22px 0 4px">Informações</h3>
 <div id="infoBox"></div>
-<p class="sub" style="text-align:left;margin-top:18px">FreeCode 0.7.1-beta para Android. Visual monocromático (só branco, preto e tons de cinza; temas Branco e Preto, Branco e Preto Claro e personalizado em cinza), Modo Projeto v2 leve (pastas virtuais com um modelo por pasta ou vários dividindo a mesma pasta, chat da equipe e integração com prévia), temas, Loja leve, Modo Call, Best-of-N, conta, conectores, banco, aplicativos e fila vivem só neste aparelho (por conta), sem sincronizar com o PC. As pastas do Projeto v2 são virtuais, sem acesso a pastas reais do aparelho. A Loja é um catálogo embutido, sem servidor central. Na ligação não se grava áudio, só transcrição local. Gateway, MCP, arquivos e comandos: fase PC (pelo celular, via Conectar ao PC).</p>
+<p class="sub" style="text-align:left;margin-top:18px">FreeCode 0.9.0-beta para Android. NOVO: Precisa de você sincronizado com o PC pareado (aprovar/recusar do celular, diff resumido, notificação local; sem push — fora da Wi-Fi/app fechado sincroniza ao abrir), Modo Spec (/spec), Backup do aparelho (/backup), Publicar (/publicar) e Teste visual (/visual). Antes, na 0.8.3: arvorezinha pixelada em cima da caixa de texto. Na 0.8.0: a IA gera os ARQUIVOS de verdade no celular — workspace por projeto no armazenamento interno do app (Mais → Arquivos ou /arquivos): explorador em árvore, editor com salvar de verdade, preview ao vivo (HTML com CSS/JS do projeto, imagem, áudio, CSV, JSON), cartão de aprovação com diff antes de gravar, checkpoint/desfazer, importar do celular, compartilhar arquivo, salvar em Downloads (seletor do Android), zip do projeto e Enviar pro PC pelo pareamento existente. Chat em Build, Empresa e Projeto v2 gravam arquivos (código, .md/.txt, .json/.csv, SVG/PNG, som .wav simples); Plan só planeja e /start executa criando os arquivos. Honesto: o celular não compila exe/APK nem roda servidor — exporte o zip ou use o PC. Empresa leve como prédio colorido em cartões e o resto do app monocromático (branco, preto e cinza fora do prédio), pontinhos pensando animados, fontes/organização da 0.7.4, temas, Loja leve, Modo Call, Best-of-N, conta, conectores, banco, aplicativos e fila só neste aparelho (por conta), sem sincronizar automaticamente com o PC.</p>
 </div></div>
 
 
 <div class="sheet" id="empresa">
 <header><button class="iconbtn" onclick="closeSheet('empresa')"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>Empresa — equipe de agentes</b></header>
 <div class="body">
-<p class="sub" style="text-align:left;max-width:none">Vários modelos trabalhando <b>ao mesmo tempo</b>, cada um com um papel. No celular eles entregam o resultado pra copiar; criar arquivos de verdade é no PC (ou via Conectar ao PC, onde a Empresa é 3D).</p>
+<p class="sub" style="text-align:left;max-width:none">Vários modelos trabalhando <b>ao mesmo tempo</b>, cada um com um papel, no <b>prédio leve e colorido da Empresa</b>: céu e telhado, sala de reunião/integração, sala da equipe com um boneco colorido por papel em cada mesa e recepção no térreo com grama. Só o prédio e o entorno têm cor — o resto do app continua branco, preto e cinza. No celular é cartão desenhado, sem 3D, pra não pesar; eles entregam arquivos de verdade no projeto do celular (com sua aprovação e diff, em Mais → Arquivos); no PC a Empresa é 3D.</p>
 <label>Tarefa pra equipe</label><textarea class="remtask" id="empTask" placeholder="Ex.: faz um index.html de um site de IA, bonito e completo"></textarea>
 <label>Quantos agentes</label><select id="empCount"><option value="2">2 agentes</option><option value="3">3 agentes</option><option value="4" selected>4 agentes</option><option value="5">5 agentes</option></select>
 <div id="empTeamInfo" class="countline"></div>
@@ -543,7 +859,7 @@ if(__b){var __m=String(__b).match(/^#([0-9a-f]{6})$/i);
 <label>Nome deste aparelho</label><input type="text" id="remDevice" placeholder="Celular Android">
 <div class="btnrow"><button class="btn" id="remPairBtn" onclick="pairRemote()">Conectar</button><button class="btn btn2" id="remDiscBtn" onclick="disconnectRemote()" style="display:none">Desconectar</button></div>
 <button class="btn btn2" id="remStatusBtn" onclick="checkRemoteStatus(true)" style="margin-top:10px;display:none">Atualizar status</button>
-<p class="sub" style="text-align:left;max-width:none;margin-top:14px">O token do pareamento fica guardado só neste aparelho; Desconectar apaga ele daqui. <b>As aprovações continuam no PC</b>: quando a tarefa precisar de permissão, ela espera você aprovar lá — a menos que você ligue o modo Sempre permitir no PC.</p>
+<p class="sub" style="text-align:left;max-width:none;margin-top:14px">O token do pareamento fica guardado só neste aparelho; Desconectar apaga ele daqui. <b>Aprovações:</b> com o FreeCode do PC atualizado, você aprova/recusa do celular em <b>Mais → Precisa de você</b> (sincroniza na mesma Wi-Fi, sem push). Com PC antigo, a tarefa espera você aprovar lá — ou ligue o modo Sempre permitir no PC.</p>
 <label>Tarefa para o PC</label><textarea class="remtask" id="remTask" placeholder="Ex.: crie um site simples de portfólio na pasta do projeto"></textarea>
 <div style="height:12px"></div><button class="btn" id="remSendBtn" onclick="sendRemoteTask()">Enviar tarefa ao PC</button>
 <div id="remLog"></div>
@@ -553,6 +869,7 @@ if(__b){var __m=String(__b).match(/^#([0-9a-f]{6})$/i);
 <header><button class="iconbtn" onclick="closeSheet('hub')"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="hubTitle">Mais</b></header>
 <div class="hubtabs" id="hubTabs">
 <button class="hubtab" data-tab="projetos" onclick="openHubTab('projetos')">Projetos</button>
+<button class="hubtab" data-tab="arquivos" onclick="openHubTab('arquivos')">Arquivos</button>
 <button class="hubtab" data-tab="especialistas" onclick="openHubTab('especialistas')">Especialistas</button>
 <button class="hubtab" data-tab="equipes" onclick="openHubTab('equipes')">Equipes</button>
 <button class="hubtab" data-tab="memoria" onclick="openHubTab('memoria')">Memória</button>
@@ -566,6 +883,10 @@ if(__b){var __m=String(__b).match(/^#([0-9a-f]{6})$/i);
 <button class="hubtab" data-tab="conectores" onclick="openHubTab('conectores')">Conectores</button>
 <button class="hubtab" data-tab="banco" onclick="openHubTab('banco')">Banco</button>
 <button class="hubtab" data-tab="apps" onclick="openHubTab('apps')">Aplicativos</button>
+<button class="hubtab" data-tab="spec" onclick="openHubTab('spec')">Spec</button>
+<button class="hubtab" data-tab="backup" onclick="openHubTab('backup')">Backup</button>
+<button class="hubtab" data-tab="publicar" onclick="openHubTab('publicar')">Publicar</button>
+<button class="hubtab" data-tab="visual" onclick="openHubTab('visual')">Visual</button>
 </div>
 <div class="body">
 <div class="panel" id="panel-projetos">
@@ -575,6 +896,28 @@ if(__b){var __m=String(__b).match(/^#([0-9a-f]{6})$/i);
 <div style="height:12px"></div><button class="btn" onclick="createProject()">Criar projeto</button>
 <h3 class="hubh">Seus projetos</h3><div id="projList"></div>
 <h3 class="hubh">Conversas do projeto atual</h3><div id="projSessions"></div>
+</div>
+
+<div class="panel" id="panel-arquivos">
+<p class="sub" style="text-align:left;max-width:none">Arquivos do projeto <b id="wsProjName">Geral</b>. <span id="wsWhere"></span> Peça no chat (modo Build) <b>"faz um site/app/jogo/documento de ..."</b> e a IA cria os arquivos aqui, com <b>cartão de aprovação e diff</b> antes de gravar e <b>desfazer</b> depois.</p>
+<div class="honest"><b>Limites honestos:</b> o celular gera código, documentos (.md/.txt), dados (.json/.csv), imagem (SVG e PNG convertido), som simples (.wav) e o <b>zip do projeto</b>. Ele <b>não compila exe/APK nem roda servidor</b> — pra isso, exporte o zip ou use <b>Enviar pro PC</b> (aprovações no PC, sem sincronização automática). Arquivo até 8 MB.</div>
+<div class="countline" id="wsCount"></div>
+<div class="btnrow"><button class="btn" onclick="wsNewFile()">Novo arquivo</button><button class="btn btn2" onclick="wsNewFolder()">Nova pasta</button></div>
+<div class="btnrow"><button class="btn btn2" onclick="document.getElementById('wsImport').click()">Importar do celular</button><button class="btn btn2" onclick="wsUndoLast()">Desfazer (checkpoint)</button></div>
+<input type="file" id="wsImport" multiple style="display:none" onchange="wsImportFiles(this)">
+<div class="btnrow"><button class="btn" onclick="wsExportZip()">Compartilhar zip do projeto</button><button class="btn btn2" onclick="wsSaveZipDownloads()">Salvar zip em Downloads</button></div>
+<div class="btnrow"><button class="btn btn2" onclick="wsSendToPC()">Enviar projeto pro PC</button><button class="btn btn2" onclick="wsMakeWavUI()">Gerar som .wav</button></div>
+<div id="wsMsg" class="countline"></div>
+<h3 class="hubh">Explorador</h3>
+<div id="wsTree"></div>
+<div id="wsEditorBox" style="display:none">
+<h3 class="hubh" id="wsOpenName">Arquivo</h3>
+<textarea id="wsEditor" spellcheck="false" oninput="wsEditorInput()" placeholder="Conteúdo do arquivo"></textarea>
+<div class="btnrow"><button class="btn" onclick="wsSave()">Salvar</button><button class="btn btn2" onclick="wsPreview()">Preview ao vivo</button></div>
+<div class="btnrow"><button class="btn btn2" onclick="wsShare(wsOpenPath)">Compartilhar</button><button class="btn btn2" onclick="wsSaveDownloads(wsOpenPath)">Salvar em Downloads</button></div>
+<div class="btnrow"><button class="btn btn2" onclick="wsOpenBrowser(wsOpenPath)">Abrir no navegador/app</button><button class="btn btn2" onclick="wsMakePngFromOpen()">Gerar PNG do SVG aberto</button></div>
+<div id="wsPreviewBox"></div>
+</div>
 </div>
 <div class="panel" id="panel-especialistas">
 <p class="sub" style="text-align:left;max-width:none">Ative um especialista e as instruções dele entram em todas as respostas (chat, equipes e canvas), junto com a skill se houver. O selo do ativo fica no topo do chat.</p>
@@ -671,8 +1014,8 @@ if(__b){var __m=String(__b).match(/^#([0-9a-f]{6})$/i);
 <div id="bestResult"></div>
 </div>
 <div class="panel" id="panel-projeto2">
-<p class="sub" style="text-align:left;max-width:none"><b>Modo Projeto v2 leve:</b> monte pelo menos <b>2 modelos</b> em <b>pastas virtuais</b> — um modelo por pasta (ex.: Gemma 4 na Pasta 1, outro modelo na Pasta 2) <b>ou vários modelos dividindo a mesma pasta</b> (botão "Adicionar modelo nesta pasta" no cartão, cada um com papel próprio; o mesmo modelo também pode estar em várias pastas). Quem divide a pasta coordena pelo <b>chat da equipe</b> e a trava faz eles trabalharem um de cada vez nela, pra não pisar no mesmo arquivo. O <b>líder</b> fecha com o plano de integração e no fim você confere a prévia e aplica os arquivos no <b>projeto principal virtual</b>, com desfazer.</p>
-<div class="honest"><b>Limites honestos no celular:</b> as pastas são <b>virtuais</b> — os arquivos ficam guardados dentro do app (localStorage, por conta), <b>sem acesso a pastas reais do aparelho</b> e sem sincronizar com o PC. <b>Não roda em segundo plano de verdade:</b> se fechar o app no meio, a execução fica salva e você <b>retoma ao reabrir</b> (botão Continuar ou Precisa de você). Até 5 modelos no total (o teto é de modelos, não de pastas; eles podem dividir a mesma pasta virtual), até 3 modelos chamando ao mesmo tempo — colegas da mesma pasta esperam a vez pela trava — e no máximo 4 respostas de ajuda por execução (teto anti-loop). Só entram modelos <b>Free-Models prontos ou de provedor conectado</b> em Configurações → API Keys; limite de modelo grátis pode fazer um modelo falhar — o erro aparece no cartão dele e você pode trocar o modelo e continuar. Cada arquivo virtual tem teto de tamanho pra caber no armazenamento do aparelho.</div>
+<p class="sub" style="text-align:left;max-width:none"><b>Modo Projeto v2 leve:</b> monte pelo menos <b>2 modelos</b> em <b>pastas do projeto</b> — um modelo por pasta (ex.: Gemma 4 na Pasta 1, outro modelo na Pasta 2) <b>ou vários modelos dividindo a mesma pasta</b> (botão "Adicionar modelo nesta pasta" no cartão, cada um com papel próprio; o mesmo modelo também pode estar em várias pastas). Quem divide a pasta coordena pelo <b>chat da equipe</b> e a trava faz eles trabalharem um de cada vez nela, pra não pisar no mesmo arquivo. O <b>líder</b> fecha com o plano de integração e no fim você confere a prévia e aplica os arquivos no <b>projeto principal</b> e grava de verdade na raiz do projeto (com aprovação), com desfazer.</p>
+<div class="honest"><b>Arquivos de verdade:</b> ao terminar, as pastas da equipe gravam em <b>projeto-v2/&lt;pasta&gt;/</b> dentro do projeto (armazenamento interno do app) e a integração grava na raiz — sempre com <b>cartão de aprovação + diff</b> e checkpoint/desfazer. Sem sincronizar com o PC automaticamente (use Enviar pro PC ou o zip). <b>Não roda em segundo plano de verdade:</b> se fechar o app no meio, a execução fica salva e você <b>retoma ao reabrir</b> (botão Continuar ou Precisa de você). Até 5 modelos no total (o teto é de modelos, não de pastas; eles podem dividir a mesma pasta virtual), até 3 modelos chamando ao mesmo tempo — colegas da mesma pasta esperam a vez pela trava — e no máximo 4 respostas de ajuda por execução (teto anti-loop). Só entram modelos <b>Free-Models prontos ou de provedor conectado</b> em Configurações → API Keys; limite de modelo grátis pode fazer um modelo falhar — o erro aparece no cartão dele e você pode trocar o modelo e continuar. Cada arquivo virtual tem teto de tamanho pra caber no armazenamento do aparelho.</div>
 <h3 class="hubh" style="margin-top:6px">1. Montar os modelos e as pastas</h3>
 <div id="p2Folders"></div>
 <div class="p2btns"><button class="btn btn2" onclick="p2AddFolder()">Adicionar pasta virtual (novo modelo)</button></div>
@@ -719,7 +1062,15 @@ if(__b){var __m=String(__b).match(/^#([0-9a-f]{6})$/i);
 <div id="p2IntegMsg" class="countline"></div>
 </div>
 <div class="panel" id="panel-precisa">
-<p class="sub" style="text-align:left;max-width:none">Aprovações, resultados e erros das tarefas e equipes <b>deste celular</b>, num lugar só. O selo no topo mostra quantos itens ainda precisam de você.</p>
+<p class="sub" style="text-align:left;max-width:none">Aprovações, resultados e erros das tarefas e equipes <b>deste celular</b> — e, com o PC pareado, as <b>pendências do FreeCode do PC</b> sincronizadas aqui pra aprovar/recusar do celular. O selo no topo mostra quantos itens ainda precisam de você.</p>
+<h3 class="hubh" style="margin-top:6px">Do PC pareado</h3>
+<div id="remoteInboxState" class="countline">Confira o PC pareado para sincronizar.</div>
+<div class="btnrow"><button class="btn btn2" onclick="syncRemoteInbox(true)">Sincronizar agora</button><button class="btn btn2" onclick="openRemote()">Conectar ao PC</button></div>
+<div class="btnrow"><button class="btn btn2" id="notifBtn" onclick="requestNotifPermission()">Ativar notificações deste app</button></div>
+<div id="notifState" class="countline"></div>
+<div id="remoteInboxList"></div>
+<div class="honest"><b>Sem servidor push, sem fingir:</b> o aviso do PC chega por <b>polling a cada ~8 segundos</b> enquanto o app está aberto e na mesma Wi-Fi do PC pareado. Com o app fechado ou fora da rede, <b>não chega na hora</b> — ao abrir, sincroniza e mostra tudo. A notificação local do Android só aparece com o app aberto/em segundo plano permitido e se você autorizar as notificações; se negar, o aviso fica só dentro do app (selo + esta tela).</div>
+<h3 class="hubh">Deste celular</h3>
 <div id="inboxSummary" class="countline"></div>
 <div class="btnrow"><button class="btn btn2" onclick="inboxMarkAllRead()">Marcar tudo como lido</button><button class="btn btn2" onclick="inboxClearRead()">Limpar lidos</button></div>
 <h3 class="hubh">Fila persistida (retoma ao reabrir)</h3>
@@ -818,6 +1169,65 @@ if(__b){var __m=String(__b).match(/^#([0-9a-f]{6})$/i);
 <div id="transMsg" class="countline"></div>
 <div class="honest"><b>Transferência direta pela rede local:</b> fora no WebView sozinho — ele não abre servidor pra outro aparelho conectar sem código nativo ou um servidor no meio. Pra mandar tarefa pro computador, use <b>Conectar ao PC</b> (mesma Wi-Fi). Aqui é compartilhar/copiar, sem fingir sincronização.</div>
 </div>
+<div class="panel" id="panel-spec">
+<p class="sub" style="text-align:left;max-width:none">Descreva a ideia e o FreeCode monta uma <b>spec estruturada</b> aqui no celular (objetivo, telas, arquivos, passos, riscos e critérios). Edite e <b>aprove seção por seção</b>, salve como <b>SPEC.md</b> no projeto e só então mande codificar seguindo a spec aprovada.</p>
+<label>Sua ideia</label><textarea class="big" id="specIdea" placeholder="Ex.: um site de portfólio com página inicial, projetos e contato, visual preto e branco"></textarea>
+<div class="btnrow"><button class="btn" onclick="specGenerateUI()">Gerar spec</button><button class="btn btn2" onclick="specLoadSaved()">Recarregar salva</button></div>
+<div id="specMsg" class="countline"></div>
+<div id="specSections"></div>
+<h3 class="hubh">Checklist</h3>
+<div class="checklist" id="specChecklist"></div>
+<div class="btnrow"><button class="btn btn2" onclick="specSaveMd()">Salvar SPEC.md no projeto</button><button class="btn btn2" onclick="specApproveAll()">Aprovar tudo</button></div>
+<div class="btnrow"><button class="btn" id="specCodeBtn" onclick="specCode()">Codificar seguindo a spec aprovada</button></div>
+<div class="honest"><b>Honesto:</b> a spec é gerada por um template local a partir da sua ideia (sem gastar modelo) — ela organiza, mas quem decide é você aprovando cada seção. A codificação vai pro chat do celular no modo Build, com aprovação de arquivos como sempre.</div>
+</div>
+<div class="panel" id="panel-backup">
+<p class="sub" style="text-align:left;max-width:none">Exporte <b>um arquivo único</b> com o que você escolher deste aparelho e importe em outro FreeCode Android (ou guarde de reserva). Formato: <b>JSON único .freecode-backup</b> com os arquivos em base64 — o zip interno do app é sem compressão e a extração tem teto de arquivos, então o JSON único é o caminho confiável aqui.</p>
+<h3 class="hubh">O que entra no backup</h3>
+<div class="checklist">
+<label><input type="checkbox" id="bkProjects" checked> Projetos e arquivos do workspace</label>
+<label><input type="checkbox" id="bkMemory" checked> Memória (notas por projeto)</label>
+<label><input type="checkbox" id="bkSettings" checked> Configurações (modelo, esforço, tema, voz)</label>
+<label><input type="checkbox" id="bkSkills" checked> Skills, assistentes e equipes (instalados e suas equipes)</label>
+<label><input type="checkbox" id="bkChats" checked> Conversas deste aparelho</label>
+<label><input type="checkbox" id="bkSecrets"> Incluir segredos (chaves de API, tokens, pareamento) — exige senha abaixo e o arquivo inteiro sai <b>cifrado</b> (AES-256-GCM)</label>
+<label style="display:block;margin-top:6px">Senha do backup com segredos (mín. 6): <input type="password" id="bkPassword" autocomplete="new-password" style="width:100%;margin-top:4px"></label>
+</div>
+<div class="btnrow"><button class="btn" onclick="backupExport('share')">Exportar e compartilhar</button><button class="btn btn2" onclick="backupExport('save')">Salvar em Downloads</button></div>
+<div id="backupMsg" class="countline"></div>
+<h3 class="hubh">Importar backup</h3>
+<p class="sub" style="text-align:left;max-width:none">Escolha o arquivo .freecode-backup: você vê a <b>prévia</b> (o que tem dentro) e só importa se confirmar. Importar substitui as seções que vierem no arquivo, na conta atual deste aparelho.</p>
+<input type="file" id="backupFile" accept=".freecode-backup,.json,application/json" onchange="backupImportFile(this)" style="color:var(--mut);font-size:14px">
+<div id="backupPreview"></div>
+<div class="honest"><b>Segredos fora por padrão:</b> chaves de API, token do GitHub, tokens de conectores e token do pareamento com o PC só entram se você marcar a caixa acima e confirmar. Sem isso, o backup pode ser guardado/compartilhado sem vazar chave.</div>
+</div>
+<div class="panel" id="panel-publicar">
+<p class="sub" style="text-align:left;max-width:none">Publicar o projeto <b id="pubProjName">atual</b> na internet. No celular, o caminho garantido é o <b>zip pronto pra arrastar</b>; com o PC pareado, dá pra pedir pro FreeCode do PC publicar.</p>
+<div id="pubCheck" class="countline"></div>
+<div class="route"><b>GitHub Pages</b><small>Repositório no GitHub + Pages ligado nas configurações do repo. Pelo celular você cria o repositório em Configurações → GitHub (com seu token); subir os arquivos (commit/push) é pelo PC pareado ou arrastando o zip no site do GitHub.</small></div>
+<div class="route"><b>Vercel</b><small>Arraste a pasta/zip do projeto em vercel.com (Deploy) ou publique pelo PC. Sem token no celular, o app não finge publicar direto.</small></div>
+<div class="route"><b>Netlify</b><small>Arraste o zip do projeto em app.netlify.com (Deploys → arrastar). O zip daqui já sai pronto pra isso.</small></div>
+<h3 class="hubh">Zip pronto pra arrastar</h3>
+<div class="btnrow"><button class="btn" onclick="wsExportZip()">Compartilhar zip do projeto</button><button class="btn btn2" onclick="wsSaveZipDownloads()">Salvar zip em Downloads</button></div>
+<h3 class="hubh">Publicar pelo PC pareado</h3>
+<label>Destino</label><select id="pubProvider" onchange="renderPublish()"><option value="github-pages">GitHub Pages</option><option value="vercel">Vercel</option><option value="netlify">Netlify</option></select>
+<label>Nome do repositório/site</label><input type="text" id="pubRepo" placeholder="meu-site" autocomplete="off">
+<div class="btnrow"><button class="btn" onclick="publishViaPC()">Publicar pelo PC</button><button class="btn btn2" onclick="openRemote()">Conectar ao PC</button></div>
+<div id="pubMsg" class="countline"></div>
+<div class="honest"><b>Honesto:</b> o celular não publica direto sem token/servidor — ou você arrasta o zip no serviço, ou o PC pareado publica por você (ele precisa estar ligado, na mesma Wi-Fi, com o FreeCode atualizado). Se o PC responder que não conhece esse pedido, use o zip.</div>
+</div>
+<div class="panel" id="panel-visual">
+<p class="sub" style="text-align:left;max-width:none">Teste visual leve do preview: capture o HTML <b>antes</b> e <b>depois</b> da mudança e compare lado a lado, com o resumo de linhas que mudaram.</p>
+<label>Fonte do HTML</label><select id="visSource"><option value="projeto">index.html do projeto atual</option><option value="preview">HTML da aba Preview</option></select>
+<div class="btnrow"><button class="btn" onclick="visualCapture('antes')">Capturar antes</button><button class="btn btn2" onclick="visualCapture('depois')">Capturar depois</button></div>
+<div id="visMsg" class="countline"></div>
+<div class="vsgrid">
+<figure><figcaption>Antes <span id="visAntesInfo"></span></figcaption><iframe id="visAntes" sandbox="allow-scripts" title="Preview antes"></iframe></figure>
+<figure><figcaption>Depois <span id="visDepoisInfo"></span></figcaption><iframe id="visDepois" sandbox="allow-scripts" title="Preview depois"></iframe></figure>
+</div>
+<div id="visDiff" class="countline"></div>
+<div class="honest"><b>Limite honesto:</b> print (screenshot) de verdade do preview não sai daqui — o preview roda em sandbox isolado e o WebView não deixa desenhar esse iframe num canvas. O que guardamos é o <b>HTML antes/depois</b> pra comparar renderizado lado a lado e por linhas. As capturas ficam só nesta sessão do app.</div>
+</div>
 </div>
 </div></div>
 <div class="sheet" id="account">
@@ -880,6 +1290,14 @@ if(__b){var __m=String(__b).match(/^#([0-9a-f]{6})$/i);
 <p class="sub" style="font-size:12px">Diga “adiciona na memória …”, “tarefa: …” ou “encerra”. Sem gravar áudio: só transcrição local, apagável em Mais → Ligação.</p>
 </div></div>
 
+
+<div id="wsApprove"><div class="wsappbox">
+<h3 id="wsApproveTitle" style="margin:2px 0 6px">A IA quer gravar arquivos</h3>
+<p class="sub" style="text-align:left;max-width:none">Confira cada arquivo e o diff. Desmarque o que não quer. Nada é gravado sem você aprovar, e dá pra desfazer depois (checkpoint).</p>
+<div id="wsApproveList"></div>
+<div class="btnrow"><button class="btn" onclick="wsApproveDecide(true)">Aprovar todos</button><button class="btn btn2" onclick="wsApproveDecide(false)">Aprovar marcados</button></div>
+<div class="btnrow"><button class="btn btn2" onclick="wsApproveReject()">Recusar tudo (não grava nada)</button></div>
+</div></div>
 <div class="overlay" id="palette"><div class="palbox">
 <input type="text" id="palSearch" placeholder="Buscar tela, ação ou comando…" oninput="renderPalette()" autocomplete="off">
 <div id="pallist"></div>
@@ -949,7 +1367,7 @@ function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function fmt(s){return esc(s).replace(/```(\w*)\n?([\s\S]*?)```/g,(m,l,c)=>'<pre><code>'+c+'</code></pre><button class="copybtn" onclick="copyCode(this)">Copiar código</button>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
 function copyCode(b){const t=b.previousElementSibling.innerText;navigator.clipboard&&navigator.clipboard.writeText(t);b.textContent='Copiado!';setTimeout(()=>b.textContent='Copiar código',1500)}
 function renderChat(){const c=$('chat'),msgs=sessions[cur].msgs;
-if(!msgs.length){c.innerHTML='<div class="hero"><img src="logo-full.png" alt="FreeCode"><div style="margin-top:8px"><span class="ver">0.7.1-beta</span></div><p class="sub">Peça código, um plano ou uma explicação. Modelo grátis já pronto, sem chave.</p></div>';return}
+if(!msgs.length){c.innerHTML='<div class="hero"><img src="logo-full.png" alt="FreeCode"><div style="margin-top:8px"><span class="ver">0.9.0-beta</span></div><p class="sub">Peça um site, app, jogo ou documento: eu crio os arquivos de verdade no projeto. Modelo grátis já pronto, sem chave.</p></div>';return}
 c.innerHTML=msgs.map(m=>'<div class="msg '+(m.r==='user'?'me':'ai')+(m.err?' err':'')+'">'+(m.img?'<img class="msgimg" src="'+m.img+'" alt="Imagem enviada">':'')+fmt(m.c)+'</div>').join('');c.scrollTop=c.scrollHeight}
 function renderAll(){$('modelLbl').textContent=curModel().name;$('effLbl').textContent=S.effort;$('modeLbl').textContent=S.mode;
 $('swVoice').classList.toggle('on',S.voice);$('sessInfo').textContent=sessions.filter(s=>s.project===curProject).length+' conversa(s) no projeto atual ('+sessions.length+' no total)';renderProjBar();
@@ -1000,7 +1418,7 @@ fillProvider();renderAll();sysMsg('Desconectado: a chave foi apagada e o provedo
 function toggleVoice(){S.voice=!S.voice;store.set('voice',S.voice);renderAll();if(!S.voice&&window.AndroidBridge)AndroidBridge.stopSpeak()}
 function toggleAnim(){const on=$('swAnim').classList.toggle('on');document.body.classList.toggle('noanim',!on);store.set('anim',on)}
 function renderInfo(){const b=$('infoBox');if(!b)return;const m=curModel();
-const rows=[['Versão','0.7.1-beta (Android)'],['Modelo atual',m?m.name:S.model],['Modo',S.mode==='Plan'?'Plan (só planeja; /start executa)':'Build'],['Esforço',S.effort],['Skill ativa',S.skill||'nenhuma (ative com /skill nome)'],['Projeto atual',curProj().name],['Especialista',activeSpecName||'nenhum (ative em Mais → Especialistas)'],['Conta',curAccount()?curAccount().name+' (local neste aparelho)':'convidado'],['Objetivo (/goal)',store.get('goal','')||'nenhum (defina com /goal <objetivo>)'],['Precisa de você',inboxPendingCount(inboxItems())+' pendente(s) · '+queuePending(queueJobs()).length+' na fila'],['Conversas salvas',sessions.length+' neste aparelho'],['Atalhos','/ comandos · /conta · /precisa · /conectores · /banco · /apps · /paleta · /goal · /grill-me · /modo'],['Limites do celular','Conversa, planeja e gera código pra copiar. Conta/conectores/banco/fila só neste aparelho, sem sincronizar. Segundo plano de verdade é no PC; aqui a fila retoma ao reabrir.']];
+const rows=[['Versão','0.9.0-beta (Android)'],['Modelo atual',m?m.name:S.model],['Modo',S.mode==='Plan'?'Plan (só planeja; /start executa)':'Build'],['Esforço',S.effort],['Skill ativa',S.skill||'nenhuma (ative com /skill nome)'],['Projeto atual',curProj().name],['Especialista',activeSpecName||'nenhum (ative em Mais → Especialistas)'],['Conta',curAccount()?curAccount().name+' (local neste aparelho)':'convidado'],['Objetivo (/goal)',store.get('goal','')||'nenhum (defina com /goal <objetivo>)'],['Precisa de você',inboxPendingCount(inboxItems())+' pendente(s) · '+queuePending(queueJobs()).length+' na fila'],['Conversas salvas',sessions.length+' neste aparelho'],['Atalhos','/ comandos · /conta · /precisa · /conectores · /banco · /apps · /paleta · /goal · /grill-me · /modo'],['Limites do celular','Cria arquivos de verdade no projeto (codigo, documentos, dados, imagem, som, zip). Nao compila exe/APK nem roda servidor: isso e no PC (zip ou Conectar ao PC). Sem sincronizar automatico; segundo plano de verdade e no PC.']];
 b.innerHTML=rows.map(r=>'<div class="info-row'+(r[0]==='Skill ativa'&&S.skill?' hl':'')+'"><span class="k"></span><span class="v"></span></div>').join('');
 b.querySelectorAll('.info-row').forEach((row,i)=>{row.querySelector('.k').textContent=rows[i][0];row.querySelector('.v').textContent=rows[i][1]})}
 function spawnRipple(x,y){if(document.body.classList.contains('noanim'))return;
@@ -1067,7 +1485,7 @@ if(c==='/settings')return openSheet('settings');
 if(c==='/clear'){sessions[cur].msgs=[];saveSessions();return renderChat()}
 if(c==='/reset')return resetAll();
 if(c==='/start'){if(!S.plan)return sysMsg('Ainda não há plano. Entre no modo Plan, peça o plano e depois digite /start.');
-S.mode='Build';const plan=S.plan;S.plan=null;renderAll();return ask('Execute agora, passo a passo, este plano que você fez. Entregue o código completo de cada passo:\n\n'+plan,true)}
+S.mode='Build';const plan=S.plan;S.plan=null;renderAll();return ask('Execute agora, passo a passo, este plano que você fez, CRIANDO OS ARQUIVOS de verdade no projeto (formato [arquivo:caminho]...[/arquivo] de cada arquivo completo):\n\n'+plan,true)}
 if(c==='/conta')return openAccount();
 if(c==='/bloquear')return acctLock();
 if(c==='/sair')return acctLogout();
@@ -1100,8 +1518,10 @@ ask(v,false,img)}
 async function ask(text,internal,img){if(S.busy)return;S.busy=true;if(!img)setRunning({kind:'chat',text:String(text).slice(0,2000)});
 if(!internal)sessions[cur].msgs.push({r:'user',c:text,img:img||undefined});
 const c=$('chat');renderChat();const tp=document.createElement('div');tp.className='msg ai typing';tp.innerHTML='<i></i><i></i><i></i>';c.appendChild(tp);c.scrollTop=c.scrollHeight;
-try{const reply=await callModel(text,img);tp.remove();
-sessions[cur].msgs.push({r:'ai',c:reply});if(S.mode==='Plan')S.plan=reply;
+try{let reply=await callModel(text,img);tp.remove();
+if(S.mode==='Plan')S.plan=reply;
+reply=await wsHandleAgentReply(reply,text);
+sessions[cur].msgs.push({r:'ai',c:reply});
 saveSessions();renderChat();
 if(S.voice&&window.AndroidBridge)AndroidBridge.speak(reply);
 }catch(err){tp.remove();sessions[cur].msgs.push({r:'ai',c:err.message,err:true});saveSessions();renderChat();const __att=window.__queueAttempts||0;if((!internal||__att)&&__att<3&&(!navigator.onLine||/internet|falar com o provedor/i.test(err.message||''))){queueAdd({kind:'chat',text:text,attempts:__att});inboxPush('fila','Sem conexão: prompt guardado na fila',String(text).slice(0,220),{type:'resume-queue'})}else if(__att>=3)inboxPush('erro','Fila: desisti após 3 tentativas',String(text).slice(0,220),{type:'retry-chat',text:text})}
@@ -1110,7 +1530,7 @@ async function callModel(text,img){
 const eff=EFFORTS[S.effort];
 const sys='Você é o FreeCode, agente de código grátis no celular. Responda em português, direto e útil. '+
 (S.mode==='Plan'?'MODO PLAN: NÃO execute nada. Entregue só um plano numerado claro (passos, arquivos, comandos previstos) e termine dizendo para digitar /start.':
-'Entregue código completo em blocos com a linguagem, pronto pra copiar.')+
+wsFileProtocolNote()+' Para pergunta ou explicacao sem arquivo, responda normal em texto.')+
 (eff.r==='high'?' Pense fundo, planeje antes e revise o resultado.':'')+
 (S.skill&&SKILLS[S.skill]?' '+SKILLS[S.skill].p:'')+contextForPrompt(text);
 let histMsgs=sessions[cur].msgs.slice(-12);
@@ -1257,7 +1677,7 @@ const body=$('remLog').closest('.body');if(body)body.scrollTop=body.scrollHeight
 else if(ev.type==='tool'){streamEl=null;remLine('Ferramenta no PC: '+text,'tool')}
 else if(ev.type==='info'){streamEl=null;if(text)remLine(text,'tool')}
 else if(ev.type==='approval_wait'){streamEl=null;
-remLine('Aguardando aprovação no PC'+(text?': '+text:'')+'. Aprove lá no computador para a tarefa continuar (ou ligue o Sempre permitir no PC).','wait');
+remLine('Aguardando aprovação'+(text?': '+text:'')+'. Aprove em Mais → Precisa de você (PC atualizado) ou lá no computador para a tarefa continuar.','wait');
 renderRemote('wait','Tarefa aguardando sua aprovação no PC.');inboxPush('aprovacao','PC aguardando sua aprovação',text||'Aprove no computador pra tarefa continuar.',{type:'open-remote'})}
 else if(ev.type==='done'){sawDone=true;finalText=text||(streamEl?streamEl.textContent:'');
 streamEl=null;remLine(finalText?('Concluído no PC:\n'+finalText):'Concluído no PC.','done');inboxResolveAction('open-remote');inboxPush('resultado','Tarefa do PC concluída',(finalText||'').slice(0,400),{type:'open-remote'})}
@@ -1284,23 +1704,197 @@ S.remBusy=false;$('remSendBtn').disabled=false;$('remSendBtn').textContent='Envi
 if(store.get('setup',false)||curAccountId)enterApp();else show('scr-setup');
 /* ---- Empresa leve + subagentes (celular) ---- */
 const EMP_ROLES={
- lider:{name:'Líder',color:'#f2f2f2',task:t=>'Planeje em passos curtos como resolver: '+t},
- programador:{name:'Programador',color:'#c8c8c8',task:t=>'Entregue o código/conteúdo principal completo e pronto pra copiar de: '+t},
- designer:{name:'Designer',color:'#a8a8a8',task:t=>'Defina o visual (tons, layout, CSS pronto pra aplicar) de: '+t},
- pesquisador:{name:'Pesquisador',color:'#8c8c8c',task:t=>'Pesquise do seu conhecimento e liste fatos úteis e cuidados sobre: '+t},
- testador:{name:'Testador',color:'#737373',task:t=>'Revise criticamente e liste o que testar e possíveis erros em: '+t}};
+ lider:{name:'Líder',color:'#7c3aed',task:t=>'Planeje em passos curtos como resolver: '+t},
+ programador:{name:'Programador',color:'#2563eb',task:t=>'Entregue o código/conteúdo principal completo e pronto pra copiar de: '+t},
+ designer:{name:'Designer',color:'#ec4899',task:t=>'Defina o visual (cores, layout, CSS pronto pra aplicar) de: '+t},
+ pesquisador:{name:'Pesquisador',color:'#0d9488',task:t=>'Pesquise do seu conhecimento e liste fatos úteis e cuidados sobre: '+t},
+ testador:{name:'Testador',color:'#f97316',task:t=>'Revise criticamente e liste o que testar e possíveis erros em: '+t}};
 const EMP_TEAMS={2:['programador','testador'],3:['lider','programador','testador'],
  4:['lider','programador','designer','testador'],5:['lider','programador','designer','pesquisador','testador']};
 let empRun=null;
-function openEmpresa(){closePops();closeSheet('hub');$('empresa').classList.add('on');renderEmpTeam();if(!empRun)empRender(EMP_TEAMS[4].map(r=>({role:r,status:'na fila',detail:'esperando tarefa'})))}
+function openEmpresa(){try{closePops();closeSheet('hub');$('empresa').classList.add('on');renderEmpTeam();if(!empRun)empRender(EMP_TEAMS[4].map(r=>({role:r,status:'na fila',detail:'esperando tarefa'})))}catch(e){try{$('empresa').classList.add('on');$('empAgents').innerHTML='<div class="emp-result">A Empresa tropeçou ao abrir ('+esc(e.message||e)+'), mas o app continua normal. Feche e abra de novo.</div>'}catch(_){}}}
 function empPool(){const ready=MODELS.filter(m=>m.ready);const byProv={};
  ready.forEach(m=>{(byProv[m.prov]=byProv[m.prov]||[]).push(m)});
  const pool=[];let added=true;
  while(added){added=false;for(const p of Object.keys(byProv)){if(byProv[p].length){pool.push(byProv[p].shift());added=true}}}
  const cur=curModel();return [cur,...pool.filter(m=>m.key!==cur.key)]}
-function empRender(agents){$('empAgents').innerHTML=agents.map(a=>{
- const r=EMP_ROLES[a.role];
- return '<div class="emp-agent'+(a.status==='trabalhando'?' working':'')+'"><div class="emp-ava" style="background:'+r.color+'">'+r.name[0]+'</div><div><b>'+r.name+'</b>'+(a.model?' <small>'+esc(a.model)+'</small>':'')+'<div class="st">'+esc(a.status)+(a.detail?' · '+esc(a.detail):'')+'</div></div></div>'}).join('')}
+
+/*PURE72-START*/
+/* ---- v0.7.2: Empresa leve como predio (funcoes puras, testaveis) ----
+   v0.7.3: predio/entorno/bonecos com cor normal SO na Empresa (o resto
+   do app segue branco/preto/cinza), zero emoji, sem Three.js: andares
+   empilhados, boneco SVG por papel sentado na mesa com PC, status real
+   no rosto, nos bracos, na tela e no selo (cor + icone + texto).
+   Status internos atuais (na fila/trabalhando/pronto/erro/cancelado)
+   nao mudam; aguardando/pausado tambem mapeiam. */
+const EMP_LOOKS={
+ lider:{hair:'penteado',accessory:'gravata',pattern:'terno',hairTone:'#2f2320',skin:'#e8b08a',accent:'#f59e0b',label:'cabelo penteado e gravata dourada'},
+ programador:{hair:'espetado',accessory:'fone',pattern:'codigo',hairTone:'#232946',skin:'#f2c29b',accent:'#0ea5e9',label:'cabelo espetado e fone azul'},
+ designer:{hair:'coque',accessory:'oculos-redondo',pattern:'bolinhas',hairTone:'#7c2d12',skin:'#c68863',accent:'#7c3aed',label:'coque e óculos redondos roxos'},
+ pesquisador:{hair:'repartido',accessory:'oculos-quadrado',pattern:'listras',hairTone:'#4a3728',skin:'#8d5524',accent:'#b45309',label:'cabelo repartido e óculos quadrados'},
+ testador:{hair:'bone',accessory:'prancheta',pattern:'xadrez',hairTone:'#1e40af',skin:'#f7d7b5',accent:'#92400e',label:'boné azul e prancheta'},
+ recepcao:{hair:'preso',accessory:'headset',pattern:'listras',hairTone:'#5b3a29',skin:'#a9714b',accent:'#0f766e',label:'cabelo preso e headset'}};
+function empEsc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function empStatusKey(status){
+ const s=String(status||'').toLowerCase();
+ if(/trabalh|rodando|execut|pensando/.test(s))return 'trabalhando';
+ if(/aguard|esperando aprov|aprovacao|aprovação/.test(s))return 'aguardando';
+ if(/pronto|conclu|entregou|feito|done/.test(s))return 'pronto';
+ if(/na fila|pausado|cancelado|interrompido|parado/.test(s))return 'fila';
+ if(/erro|falh/.test(s))return 'erro';
+ return 'fila'} /* na fila, fila, pausado, cancelado, interrompido, parado */
+function empStatusMeta(key){
+ return {trabalhando:{label:'trabalhando',face:'focado',pose:'digitando'},
+  aguardando:{label:'aguardando',face:'atento',pose:'acenando'},
+  pronto:{label:'pronto',face:'feliz',pose:'comemorando'},
+  erro:{label:'erro',face:'cabeca-baixa',pose:'parado'},
+  fila:{label:'na fila / pausado',face:'descansando',pose:'parado'}}[key]||{label:key,face:'descansando',pose:'parado'}}
+function empFaceSVG(key){
+ if(key==='pronto')return '<path class="doll-line" data-face="olhos-felizes" d="M62 43q4-5 8 0M90 43q4-5 8 0"/><path class="doll-line" data-face="boca-sorriso" d="M72 53q8 7 16 0"/><circle class="doll-cheek" cx="60" cy="51" r="4"/><circle class="doll-cheek" cx="100" cy="51" r="4"/>';
+ if(key==='erro')return '<path class="doll-line" data-face="sobrancelhas-tristes" d="M60 37l11 4M100 37l-11 4"/><path class="doll-line" data-face="olhos-baixos" d="M62 45q4 3 8 0M90 45q4 3 8 0"/><path class="doll-line" data-face="boca-triste" d="M72 58q8-6 16 0"/>';
+ if(key==='aguardando')return '<path class="doll-line" data-face="sobrancelhas-levantadas" d="M60 35q5-3 11 0M89 35q5-3 11 0"/><circle class="doll-eye" data-face="olhos-abertos" cx="66" cy="43" r="3"/><circle class="doll-eye" data-face="olhos-abertos" cx="94" cy="43" r="3"/><circle class="doll-line" data-face="boca-o" cx="80" cy="54" r="3.5"/>';
+ if(key==='trabalhando')return '<path class="doll-line" data-face="sobrancelhas-focadas" d="M60 38l11 2M100 38l-11 2"/><circle class="doll-eye" data-face="olhos-focados" cx="66" cy="44" r="2.8"/><circle class="doll-eye" data-face="olhos-focados" cx="94" cy="44" r="2.8"/><path class="doll-line" data-face="boca-concentrada" d="M74 55h12"/>';
+ return '<path class="doll-line" data-face="olhos-fechados" d="M61 44q5 3 10 0M89 44q5 3 10 0"/><path class="doll-line" data-face="boca-reta" d="M75 55h10"/><text x="104" y="34" font-size="13" font-weight="800" fill="#6366f1">z</text>'}
+function empHairSVG(role,look){
+ const tone=look.hairTone;
+ if(look.hair==='coque')return '<circle cx="80" cy="15" r="9" fill="'+tone+'" class="doll-outline" data-part="cabelo-coque"/><path d="M54 42q-2-27 26-28t26 28q-8-15-26-15t-26 15z" fill="'+tone+'" data-part="cabelo"/>';
+ if(look.hair==='espetado')return '<path d="M54 40l4-17 7 9 5-15 8 12 6-13 7 13 8-8 5 19q-13-12-25-12t-25 12z" fill="'+tone+'" data-part="cabelo-espetado"/>';
+ if(look.hair==='bone')return '<path d="M53 38q3-20 27-20t27 20z" fill="'+tone+'" data-part="bone"/><path d="M48 39h64" class="doll-line" data-part="aba-bone"/><circle cx="80" cy="18" r="3" class="doll-light"/>';
+ if(look.hair==='repartido')return '<path d="M53 43q-3-28 27-29 25 0 27 25-14-13-31-10-14 2-23 14z" fill="'+tone+'" data-part="cabelo-repartido"/><path d="M80 15q-2 8-9 13" class="doll-line-light"/>';
+ if(look.hair==='preso')return '<path d="M53 44q-2-29 27-30t27 30q-7-17-27-17t-27 17z" fill="'+tone+'" data-part="cabelo-preso"/><path d="M104 28q12 14 6 34" fill="none" stroke="'+tone+'" stroke-width="9" stroke-linecap="round" data-part="rabo-cabelo"/>';
+ return '<path d="M53 43q-3-28 27-29t27 29q-5-16-20-18-18-2-34 18z" fill="'+tone+'" data-part="cabelo-penteado"/><path d="M58 30q16-10 38-4" class="doll-line-light"/>'}
+function empAccessorySVG(look){
+ if(look.accessory==='gravata')return '<path d="M80 68l-6 7 6 22 6-22z" fill="'+look.accent+'" class="doll-outline" data-part="gravata"/><path d="M68 66l12 10 12-10" class="doll-line" data-part="gola-terno"/>';
+ if(look.accessory==='fone')return '<path d="M52 42a28 28 0 0 1 56 0" fill="none" stroke="#1e293b" stroke-width="5" data-part="fone-arco"/><rect x="46" y="40" width="11" height="19" rx="5" fill="'+look.accent+'" class="doll-outline" data-part="fone"/><rect x="103" y="40" width="11" height="19" rx="5" fill="'+look.accent+'" class="doll-outline" data-part="fone"/><path d="M108 59q-3 9-15 10" class="doll-line" data-part="microfone"/>';
+ if(look.accessory==='oculos-redondo')return '<g data-part="oculos-redondos"><circle cx="66" cy="44" r="10" fill="none" stroke="'+look.accent+'" stroke-width="2.4"/><circle cx="94" cy="44" r="10" fill="none" stroke="'+look.accent+'" stroke-width="2.4"/><path d="M76 44h8M56 42l-5-3M104 42l5-3" class="doll-line"/></g>';
+ if(look.accessory==='oculos-quadrado')return '<g data-part="oculos-quadrados"><rect x="55" y="35" width="22" height="17" rx="3" fill="none" stroke="'+look.accent+'" stroke-width="2.4"/><rect x="83" y="35" width="22" height="17" rx="3" fill="none" stroke="'+look.accent+'" stroke-width="2.4"/><path d="M77 42h6" class="doll-line"/></g>';
+ if(look.accessory==='headset')return '<path d="M52 42a28 28 0 0 1 56 0" fill="none" stroke="#1e293b" stroke-width="4" data-part="headset-arco"/><rect x="46" y="40" width="10" height="17" rx="5" fill="'+look.accent+'" class="doll-outline" data-part="headset"/><path d="M51 57q3 11 18 12" class="doll-line" data-part="microfone-headset"/><circle cx="71" cy="69" r="3" fill="'+look.accent+'"/>';
+ if(look.accessory==='prancheta')return '<g data-part="prancheta"><rect x="101" y="76" width="25" height="32" rx="3" fill="'+look.accent+'" class="doll-outline"/><rect x="104" y="80" width="19" height="25" rx="2" fill="#ffffff"/><path d="M107 86l3 3 5-6M107 96l3 3 5-6" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M118 86h5M118 96h5" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/></g>';
+ return ''}
+function empPatternSVG(look,uid){
+ const clip='<clipPath id="emp-torso-'+uid+'"><path d="M58 104q0-38 22-40t22 40z"/></clipPath>';
+ let inner='';
+ if(look.pattern==='bolinhas')inner='<g fill="#ffffff" opacity=".75">'+[66,80,94].map(x=>[78,90,100].map(y=>'<circle cx="'+x+'" cy="'+y+'" r="3"/>').join('')).join('')+'</g>';
+ else if(look.pattern==='listras')inner='<path d="M54 78h52M54 88h52M54 98h52" class="doll-pattern"/>';
+ else if(look.pattern==='xadrez')inner='<path d="M64 64v42M80 62v44M96 64v42M54 80h52M54 94h52" class="doll-pattern"/>';
+ else if(look.pattern==='codigo')inner='<path d="M68 82l-9 8 9 8M92 82l9 8-9 8M84 78l-8 24" class="doll-pattern" data-part="padrao-codigo"/>';
+ else inner='<path d="M62 66l18 16 18-16M62 104l8-24M98 104l-8-24" class="doll-pattern" data-part="padrao-terno"/>';
+ return clip+'<g clip-path="url(#emp-torso-'+uid+')" data-part="padrao-'+look.pattern+'">'+inner+'</g>'}
+function empArmsSVG(key,look,tone){
+ const skin=(look&&look.skin)||'#f2c29b',sleeve='style="stroke:'+empEsc(tone||'#2563eb')+'"',arm='style="stroke:'+skin+'"';
+ if(key==='pronto')return '<g class="doll-arm-l" data-part="braco-esquerdo-comemorando"><path class="doll-sleeve" '+sleeve+' d="M61 76L42 52"/><path class="doll-arm" '+arm+' d="M48 59L40 48"/><circle cx="39" cy="46" r="5" fill="'+skin+'" class="doll-outline"/></g><g class="doll-arm-r" data-part="braco-direito-comemorando"><path class="doll-sleeve" '+sleeve+' d="M99 76l19-24"/><path class="doll-arm" '+arm+' d="M112 59l8-11"/><circle cx="121" cy="46" r="5" fill="'+skin+'" class="doll-outline"/></g>';
+ if(key==='aguardando')return '<g class="doll-arm-l" data-part="braco-esquerdo-mesa"><path class="doll-sleeve" '+sleeve+' d="M61 78L46 96"/><path class="doll-arm" '+arm+' d="M50 91l-7 9"/><circle cx="42" cy="102" r="5" fill="'+skin+'" class="doll-outline"/></g><g class="doll-arm-r" data-part="braco-direito-acenando"><path class="doll-sleeve" '+sleeve+' d="M99 76l20-22"/><path class="doll-arm" '+arm+' d="M113 61l9-12"/><circle cx="124" cy="46" r="5.5" fill="'+skin+'" class="doll-outline"/><path d="M132 36q5 6 2 13M138 32q7 9 3 19" class="doll-line" data-part="acenando-linhas"/></g>';
+ if(key==='trabalhando')return '<g class="doll-arm-l" data-part="braco-esquerdo-digitando"><path class="doll-sleeve" '+sleeve+' d="M61 78L50 98"/><path class="doll-arm" '+arm+' d="M53 92l-4 10"/><circle cx="48" cy="104" r="5" fill="'+skin+'" class="doll-outline"/></g><g class="doll-arm-r" data-part="braco-direito-digitando"><path class="doll-sleeve" '+sleeve+' d="M99 78l11 20"/><path class="doll-arm" '+arm+' d="M107 92l4 10"/><circle cx="112" cy="104" r="5" fill="'+skin+'" class="doll-outline"/></g>';
+ return '<g class="doll-arm-l" data-part="braco-esquerdo-parado"><path class="doll-sleeve" '+sleeve+' d="M61 78L48 100"/><path class="doll-arm" '+arm+' d="M51 94l-5 10"/><circle cx="45" cy="106" r="5" fill="'+skin+'" class="doll-outline"/></g><g class="doll-arm-r" data-part="braco-direito-parado"><path class="doll-sleeve" '+sleeve+' d="M99 78l13 22"/><path class="doll-arm" '+arm+' d="M109 94l5 10"/><circle cx="115" cy="106" r="5" fill="'+skin+'" class="doll-outline"/></g>'}
+function empScreenSVG(key){
+ if(key==='trabalhando')return '<g class="doll-screen-lines" data-part="tela-acesa-codigo"><path class="doll-screen-line" d="M18 82h24M18 89h34M18 96h18"/><rect class="doll-cursor" x="40" y="93" width="7" height="3" fill="#0284c7"/></g>';
+ if(key==='pronto')return '<path d="M27 91l8 8 15-17" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" data-part="tela-pronto-check"/>';
+ if(key==='erro')return '<path d="M28 82l22 20M50 82L28 102" stroke="#b91c1c" stroke-width="4" stroke-linecap="round" data-part="tela-erro-x"/>';
+ if(key==='aguardando')return '<g class="doll-wait-dots" data-part="tela-aguardando"><circle cx="28" cy="92" r="3.4" fill="#b45309"/><circle cx="39" cy="92" r="3.4" fill="#b45309"/><circle cx="50" cy="92" r="3.4" fill="#b45309"/></g>';
+ return '<g data-part="tela-pausada"><rect x="31" y="83" width="6" height="18" fill="#64748b"/><rect x="42" y="83" width="6" height="18" fill="#64748b"/></g>'}
+function empStatusIconSVG(key){
+ const inner={trabalhando:'<path d="M136 24h8M136 30h12M136 36h6"/>',
+  aguardando:'<circle cx="142" cy="30" r="8"/><path d="M142 24v6l4 3"/>',
+  pronto:'<path d="M135 30l5 5 9-11"/>',
+  erro:'<path d="M142 22v10"/><circle cx="142" cy="37" r="1.6" fill="currentColor"/>',
+  fila:'<path d="M138 23v14M146 23v14"/>'}[key]||'';
+ return '<g data-part="icone-status-'+key+'"><circle class="doll-status-bg" cx="142" cy="30" r="14"/><g class="doll-status-icon">'+inner+'</g></g>'}
+function empDollSVG(role,status,tone,uid){
+ const look=EMP_LOOKS[role]||EMP_LOOKS.programador;
+ const key=empStatusKey(status),meta=empStatusMeta(key);
+ const safeUid=String(uid==null?role+'-'+key:uid).replace(/[^a-z0-9_-]/gi,'-');
+ return '<svg class="emp-scene emp-doll" viewBox="0 0 160 132" role="img" aria-label="Boneco '+empEsc(role)+', '+empEsc(meta.label)+', '+empEsc(meta.pose)+'" data-doll-role="'+empEsc(role)+'" data-doll-status="'+key+'" data-look="'+look.hair+'/'+look.accessory+'/'+look.pattern+'">'
+ +'<g data-part="janela"><rect x="8" y="10" width="34" height="42" rx="4" fill="#bae6fd" class="doll-outline" data-part="ceu-janela"/><circle cx="33" cy="19" r="5" fill="#fde047" data-part="sol-janela"/><ellipse cx="19" cy="22" rx="8" ry="4" fill="#ffffff" data-part="nuvem-janela"/><path d="M8 44q9-8 17-2t17-1v11H8z" fill="#4ade80" data-part="grama-janela"/><path d="M25 10v42M8 31h34" stroke="#94a3b8" stroke-width="2"/></g>'
+ +'<g class="doll-body" data-part="corpo">'
+ +'<rect x="51" y="58" width="58" height="48" rx="12" class="doll-chair" data-part="cadeira"/>'
+ +'<g data-part="pernas"><path d="M66 104h-9v20" fill="none" stroke="#3b4a6b" stroke-width="10" stroke-linecap="round" data-part="perna-esquerda"/><path d="M94 104h9v20" fill="none" stroke="#3b4a6b" stroke-width="10" stroke-linecap="round" data-part="perna-direita"/><path d="M48 126h17M95 126h17" stroke="#334155" stroke-width="6" stroke-linecap="round" data-part="sapatos"/></g>'
+ +'<path d="M58 104q0-38 22-40t22 40z" fill="'+empEsc(tone||'#2563eb')+'" class="doll-outline" data-part="tronco"/>'
+ +empPatternSVG(look,safeUid)
+ +empArmsSVG(key,look,tone)
+ +'<g class="doll-head" data-part="cabeca"><circle cx="80" cy="40" r="27" fill="'+look.skin+'" class="doll-outline" data-part="rosto"/>'
+ +'<circle cx="53" cy="42" r="5" fill="'+look.skin+'" class="doll-outline" data-part="orelha"/><circle cx="107" cy="42" r="5" fill="'+look.skin+'" class="doll-outline" data-part="orelha"/>'
+ +empHairSVG(role,look)+empFaceSVG(key)+'</g>'
+ +empAccessorySVG(look)
+ +'</g>'
+ +'<g data-part="mesa-pc"><rect x="8" y="72" width="62" height="42" rx="5" class="doll-dark doll-outline" data-part="monitor"/><rect x="13" y="77" width="52" height="30" rx="3" class="doll-screen" data-part="tela-pc"/>'
+ +empScreenSVG(key)
+ +'<path d="M39 114v6M25 122h28" class="doll-line" data-part="pe-monitor"/>'
+ +'<rect x="18" y="108" width="58" height="8" rx="3" class="doll-light doll-outline" data-part="teclado"/><path d="M25 112h44" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 4"/>'
+ +'<rect x="4" y="116" width="152" height="8" rx="3" class="doll-desk-top doll-outline" data-part="mesa-tampo"/><path d="M14 124v6M146 124v6" stroke="#92400e" stroke-width="6" stroke-linecap="round" data-part="mesa-pernas"/>'
+ +'<path d="M132 104h13v12h-13z" fill="'+empEsc(tone||'#2563eb')+'" class="doll-outline" data-part="caneca"/><path d="M145 107q8 2 0 7" class="doll-line"/></g>'
+ +empStatusIconSVG(key)+'</svg>'}
+function empAgentCardHTML(agent,roleInfo,index){
+ const role=agent&&agent.role?agent.role:'programador';
+ const info=roleInfo||{name:role,color:'#2563eb'};
+ const key=empStatusKey(agent&&agent.status),meta=empStatusMeta(key);
+ const look=EMP_LOOKS[role]||EMP_LOOKS.programador;
+ return '<article class="emp-agent emp-st-'+key+'" data-role="'+empEsc(role)+'" data-status="'+key+'" data-look="'+look.hair+'/'+look.accessory+'/'+look.pattern+'">'
+  +empDollSVG(role,agent&&agent.status,info.color,'a'+index+'-'+role+'-'+key)
+  +'<div class="emp-badge" data-part="cracha"><div class="emp-badge-top"><b>'+empEsc(info.name)+'</b>'
+  +'<span class="emp-status-pill">'+empEsc(agent&&agent.status?agent.status:meta.label)+'</span></div>'
+  +'<small class="emp-badge-model">'+empEsc(info.name)+' · '+(agent&&agent.model?empEsc(agent.model):'modelo a definir')+' · '+empEsc(look.label)+'</small>'
+  +'<div class="st">'+empEsc(meta.label)+' · '+empEsc(meta.pose)+(agent&&agent.detail?' · '+empEsc(agent.detail):'')+'</div></div></article>'}
+function empCounts(agents){
+ const c={trabalhando:0,aguardando:0,pronto:0,erro:0,fila:0};
+ (agents||[]).forEach(a=>{c[empStatusKey(a&&a.status)]++});return c}
+function empMeetingSVG(counts){
+ const done=counts.pronto>0&&counts.trabalhando===0&&counts.fila===0&&counts.aguardando===0;
+ const key=counts.erro?'erro':done?'pronto':counts.trabalhando?'trabalhando':counts.aguardando?'aguardando':'fila';
+ return '<svg class="emp-scene emp-doll emp-st-'+key+'" viewBox="0 0 160 132" role="img" aria-label="Sala de reunião e integração" data-part="sala-reuniao">'
+ +'<rect x="18" y="14" width="82" height="52" rx="5" fill="#f0fdfa" stroke="#0f766e" stroke-width="2.5" data-part="quadro-reuniao"/>'
+ +'<path d="M30 30h40M30 42h30" stroke="#14b8a6" stroke-width="4" stroke-linecap="round"/>'
+ +'<g data-part="grafico-reuniao"><rect x="72" y="48" width="7" height="12" fill="#f59e0b"/><rect x="82" y="40" width="7" height="20" fill="#ec4899"/><rect x="92" y="32" width="7" height="28" fill="#2563eb"/></g>'
+ +(done?'<path d="M34 52l7 7 13-15" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>':'')
+ +'<ellipse cx="80" cy="102" rx="62" ry="17" class="doll-desk-top doll-outline" data-part="mesa-reuniao"/>'
+ +'<path d="M42 112v14M118 112v14" stroke="#92400e" stroke-width="7" stroke-linecap="round"/>'
+ +[[34,'#7c3aed','#e8b08a'],[66,'#2563eb','#f2c29b'],[98,'#ec4899','#c68863'],[126,'#f97316','#f7d7b5']].map(p=>'<g data-part="cadeira-reuniao"><circle cx="'+p[0]+'" cy="84" r="10" fill="'+p[2]+'" class="doll-outline"/><path d="M'+(p[0]-11)+' 104q11-14 22 0z" fill="'+p[1]+'" class="doll-outline"/></g>').join('')
+ +empStatusIconSVG(key)+'</svg>'}
+function empReceptionSVG(counts){
+ const key=counts.trabalhando?'trabalhando':counts.aguardando?'aguardando':(counts.pronto&&!counts.fila)?'pronto':counts.erro?'erro':'fila';
+ return '<svg class="emp-scene emp-doll emp-st-'+key+'" viewBox="0 0 160 132" role="img" aria-label="Recepção do prédio" data-part="recepcao">'
+ +'<g data-part="porta"><rect x="112" y="18" width="36" height="94" rx="4" fill="#b45309" class="doll-outline"/><rect x="118" y="25" width="24" height="34" rx="3" fill="#bae6fd" class="doll-outline" data-part="vidro-porta"/><circle cx="140" cy="70" r="3" fill="#fde047"/></g>'
+ +'<g class="doll-body" data-part="recepcionista"><path d="M38 104q0-34 20-36t20 36z" fill="#0891b2" class="doll-outline" data-part="tronco"/>'
+ +'<path d="M34 82h48M34 93h48" class="doll-pattern"/>'
+ +'<g class="doll-head" data-part="cabeca"><circle cx="58" cy="42" r="25" fill="'+EMP_LOOKS.recepcao.skin+'" class="doll-outline" data-part="rosto"/>'
+ +empHairSVG('recepcao',EMP_LOOKS.recepcao).replace(/80/g,'58').replace(/53/g,'31').replace(/107/g,'85').replace(/104/g,'82')
+ +'<circle cx="49" cy="44" r="2.7" class="doll-eye" data-face="olhos"/><circle cx="67" cy="44" r="2.7" class="doll-eye" data-face="olhos"/><path d="M50 54q8 6 16 0" class="doll-line" data-face="boca-sorriso"/></g>'
+ +'<path d="M33 42a25 25 0 0 1 50 0" fill="none" stroke="#1e293b" stroke-width="4" data-part="headset-arco"/><rect x="27" y="40" width="10" height="17" rx="5" fill="#0f766e" class="doll-outline" data-part="headset"/><path d="M32 57q3 10 16 11" class="doll-line" data-part="microfone-headset"/>'
+ +'</g><g data-part="planta"><path d="M122 112h20l-3 14h-14z" fill="#c2410c" class="doll-outline" data-part="vaso"/><circle cx="132" cy="98" r="11" fill="#16a34a"/><circle cx="122" cy="106" r="8" fill="#22c55e"/><circle cx="142" cy="106" r="8" fill="#15803d"/></g>'
+ +'<rect x="8" y="100" width="104" height="6" rx="3" fill="#d6a15c" class="doll-outline" data-part="balcao-tampo"/>'
+ +'<rect x="8" y="106" width="104" height="20" rx="4" class="doll-desk doll-outline" data-part="balcao-recepcao"/>'
+ +'<rect x="34" y="110" width="48" height="11" rx="5" fill="#ffffff"/><text x="58" y="118" text-anchor="middle" font-size="8" font-weight="800" fill="#115e59">RECEPÇÃO</text>'
+ +empStatusIconSVG(key)+'</svg>'}
+function empBuildingHTML(agents,roles){
+ const list=Array.isArray(agents)?agents:[];
+ const counts=empCounts(list),total=list.length;
+ const meetingTxt=counts.trabalhando?'A equipe está trabalhando: a síntese/integração fecha quando as partes chegarem.'
+  :counts.erro&&!counts.pronto?'Teve erro na equipe: confira o cartão vermelho tracejado duplo na sala da equipe.'
+  :counts.pronto?'Partes prontas pra integrar na síntese da equipe.'
+  :'A sala espera a tarefa: escreva acima e toque em Começar.';
+ const receptionTxt=counts.trabalhando?'Tarefa recebida e equipe em ação nos andares de cima.'
+  :counts.fila?'Tarefa na recepção, aguardando vaga pra subir pra sala da equipe.'
+  :counts.pronto?'Entrega pronta pra copiar logo abaixo do prédio.'
+  :'A recepção recebe a tarefa e manda pra sala da equipe.';
+ const countChips='<span class="emp-count dashed">'+counts.trabalhando+' trabalhando</span>'
+  +'<span class="emp-count dotted">'+counts.aguardando+' aguardando</span>'
+  +'<span class="emp-count solid">'+counts.pronto+' pronto</span>'
+  +'<span class="emp-count double">'+counts.erro+' erro</span>'
+  +'<span class="emp-count">'+counts.fila+' na fila/pausado</span>';
+ return '<section class="emp-building" aria-label="Prédio colorido da Empresa, sem 3D">'
+  +'<div class="emp-roof"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M16 9h3a1 1 0 0 1 1 1v11"/><path d="M2 21h20"/><path d="M8 7h2M8 11h2M8 15h2"/></svg><b>Prédio da Empresa</b><small>'+total+' agente(s) · leve, sem 3D</small></div>'
+  +'<section class="emp-floor emp-floor-meeting" data-floor="reuniao"><div class="emp-floor-head"><span class="emp-floor-num">2</span><b>Sala de reunião / integração</b><small>2º andar</small></div>'
+  +'<div class="emp-floor-body"><div class="emp-meeting">'+empMeetingSVG(counts)
+  +'<div class="emp-meeting-txt"><b>Integração da equipe.</b> '+meetingTxt+'<div class="emp-counts">'+countChips+'</div></div></div></div></section>'
+  +'<section class="emp-floor emp-floor-team" data-floor="equipe"><div class="emp-floor-head"><span class="emp-floor-num">1</span><b>Sala da equipe</b><small>1º andar · mesa e PC de cada um</small></div>'
+  +'<div class="emp-floor-body"><div class="emp-team-grid">'
+  +list.map((a,i)=>empAgentCardHTML(a,(roles||{})[a&&a.role],i)).join('')
+  +'</div></div></section>'
+  +'<section class="emp-floor emp-floor-ground" data-floor="recepcao"><div class="emp-floor-head"><span class="emp-floor-num">0</span><b>Recepção</b><small>térreo</small></div>'
+  +'<div class="emp-floor-body"><div class="emp-reception">'+empReceptionSVG(counts)
+  +'<div class="emp-reception-txt"><b>Entrada da tarefa.</b> '+receptionTxt+'</div></div></div></section>'
+  +'</section>'}
+/*PURE72-END*/
+function empRender(agents){try{$('empAgents').innerHTML=empBuildingHTML(agents,EMP_ROLES)}catch(e){$('empAgents').innerHTML='<div class="emp-result">A vista da Empresa tropeçou ('+esc(e.message||e)+') — o resto do app segue normal.</div>'}}
 async function callModelDirect(m,sys,user,signal){
  const p=PROVIDERS.find(x=>x.id===m.prov)||{};const saved=provKeys()[m.prov]||{};
  const endpoint=(saved.endpoint||p.url||'').replace(/\/$/,'');
@@ -1330,7 +1924,7 @@ async function startEmpresa(){
    const a=agents[next++];a.status='trabalhando';a.detail='pensando…';empRender(agents);
    try{a.result=await callModelDirect(a.modelObj,
      'Você é o '+EMP_ROLES[a.role].name+' de uma equipe de agentes do FreeCode. Responda em português, direto, só a sua parte.'+contextForPrompt(task),
-     EMP_ROLES[a.role].task(task),ctl?ctl.signal:undefined);
+     EMP_ROLES[a.role].task(task)+'\n\n'+wsFileProtocolNote()+' Entregue so os arquivos da sua parte; se a sua parte nao virar arquivo, responda em texto curto.',ctl?ctl.signal:undefined);
     a.status='pronto';a.detail='entregou a parte dele'}
    catch(e){a.status=empRun.cancelled?'cancelado':'erro';a.error=e.message;a.detail=e.message}
    empRender(agents)}}
@@ -1342,7 +1936,19 @@ async function startEmpresa(){
  if(done.length&&!empRun.cancelled){
   try{synth=await callModelDirect(pool[0],'Sintetize pra pessoa usuária, em português, o que a equipe entregou. Não invente além dos resultados.',
    'Tarefa: '+task+'\n\n'+done.map(a=>EMP_ROLES[a.role].name+':\n'+a.result).join('\n\n'))}catch(e){}}
- const final=(empRun.cancelled?'Equipe cancelada. ':'')+(synth||(done.length+' de '+agents.length+' agentes entregaram.'));
+ let wsNote='';
+ if(done.length&&!empRun.cancelled&&S.mode!=='Plan'){
+  const parsedAll=[];
+  done.forEach(a=>{const pr=wsParseAgentFiles(a.result);
+   a.result=pr.body||a.result;
+   pr.files.forEach(f=>parsedAll.push(f))});
+  if(parsedAll.length){
+   const items=await wsAgentItems(parsedAll);
+   const res=await wsProposeFiles(items,'Empresa: gravar '+items.length+' arquivo(s) da equipe no projeto '+curProj().name);
+   wsNote='\n\nArquivos da equipe: '+(res.applied.length?'gravados no projeto: '+res.applied.join(', ')+' (Mais -> Arquivos).':'nenhum gravado (recusados ou ja iguais).');
+  }
+ }
+ const final=(empRun.cancelled?'Equipe cancelada. ':'')+(synth||(done.length+' de '+agents.length+' agentes entregaram.'))+wsNote;
  $('empResult').innerHTML='<div class="emp-result"><b>Síntese da equipe</b>\n\n'+esc(final)+
   done.map(a=>'\n\n<b>'+EMP_ROLES[a.role].name+'</b> ('+esc(a.model)+')\n'+esc(a.result)).join('')+'</div>';
  sessions[cur].msgs.push({r:'ai',c:'Empresa — '+task+'\n\n'+final});saveSessions();renderChat();clearRunning();inboxPush(empRun.cancelled?'erro':'resultado',empRun.cancelled?'Equipe cancelada':'Equipe terminou: '+task.slice(0,60),final.slice(0,400),{type:'open-empresa'});
@@ -1398,9 +2004,10 @@ function openHub(tab){closePops();closeSheet('settings');closeSheet('empresa');c
 function openHubTab(tab){document.querySelectorAll('.hubtab').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='panel-'+tab));
  $('hubTitle').textContent=HUB_TITLES[tab]||'Mais';
+ try{
  if(tab==='projetos')renderProjects();else if(tab==='especialistas')renderSpecs();
  else if(tab==='equipes')renderTeams();else if(tab==='memoria')renderNotes();
- else if(tab==='canvas')renderCanvas()}
+ else if(tab==='canvas')renderCanvas()}catch(e){var pn=$('panel-'+tab);if(pn)pn.innerHTML='<div class="card"><b>Essa aba tropeçou</b><small>'+esc(e.message||e)+' — o resto do app segue normal, toque em outra aba.</small></div>'}}
 /* ---- Projetos ---- */
 function projCounts(id){return{chats:sessions.filter(s=>s.project===id).length,notes:(projNotes[id]||[]).length}}
 function renderProjects(){renderProjBar();
@@ -2900,7 +3507,7 @@ function transToChat(){
 
 /*PURE6-START*/
 /* ---- v0.6.0 funcoes puras (testaveis em node: android/test-v6.mjs) ---- */
-const APP_VERSION='0.7.1-beta';
+const APP_VERSION='0.9.0-beta';
 const THEMES=[
  {id:'escuro',name:'Branco e Preto',desc:'Padrao monocromatico: fundo quase preto, texto branco',light:false,sw:['#0d0d0d','#171717','#ffffff']},
  {id:'claro',name:'Branco e Preto Claro',desc:'Monocromatico claro, pra usar no sol',light:true,sw:['#f4f4f4','#ffffff','#161616']},
@@ -4666,7 +5273,21 @@ async function p2Start(resume){
    inboxPush(failures?'erro':'resultado',
     'Projeto v2: '+p2State.task.slice(0,60),final,
     {type:'open-projeto2'});
-   p2Msg(final)}
+   p2Msg(final);
+   /* pastas do Projeto v2 gravam de verdade em projeto-v2/<pasta>/ */
+   const mirror=[];
+   p2FolderGroups(p2Folders()).groups.forEach(g=>{
+    const files=p2SharedFiles(p2State.folderFiles,p2Folders(),g.first);
+    Object.keys(files).forEach(path=>mirror.push({
+     path:'projeto-v2/'+p2Slug(g.name)+'/'+path,
+     bytes:wsEnc(files[path])}));
+   });
+   if(mirror.length){
+    const res=await wsProposeFiles(mirror,
+     'Projeto v2: gravar as pastas da equipe em projeto-v2/ (arquivos de verdade)');
+    if(res.applied.length)p2Msg(final+' Gravado de verdade em '+
+     'projeto-v2/: '+res.applied.length+' arquivo(s) (Mais -> Arquivos).');
+   }}
   else p2Msg('Execução cancelada. Arquivos, chat e configuração ficaram salvos neste aparelho.');
  }finally{
   const wasPaused=p2Ctl&&p2Ctl.paused;
@@ -4761,6 +5382,13 @@ function p2ApplyPreview(){
   result.applied.map(a=>a.path+' ('+a.fromName+')').join(', ')+
   '. Desfazer disponível na tela do Projeto v2.','sistema','');
  p2MakePreview(true);renderP2All();
+ /* integracao tambem grava de verdade na raiz do projeto, com aprovacao */
+ wsProposeFiles(selected.map(c=>({path:c.path,bytes:wsEnc(c.after)})),
+  'Projeto v2: gravar a integracao na raiz do projeto '+curProj().name)
+  .then(res=>{if(res.applied.length)
+   p2IntegMsg('Integracao gravada de verdade no projeto: '+
+    res.applied.join(', ')+' (Mais -> Arquivos; desfazer em Arquivos '+
+    '-> Desfazer ou aqui embaixo).')});
  p2IntegMsg('Aplicado no principal: '+
   result.applied.map(a=>a.path).join(', ')+
   '. Se precisar, toque em Desfazer última integração.');
@@ -4779,7 +5407,7 @@ function p2UndoIntegration(){
  p2MakePreview(true);renderP2All();
  p2IntegMsg('Integração desfeita. O principal voltou ao estado anterior.')}
 /* Integracao com hub, comandos, paleta, fila e Precisa de voce */
-Object.assign(HUB_TITLES,{projeto2:'Projeto v2 — pastas virtuais'});
+Object.assign(HUB_TITLES,{projeto2:'Projeto v2 — equipe por pastas'});
 const __openHubTabV7=openHubTab;
 openHubTab=function(tab){__openHubTabV7(tab);
  if(tab==='projeto2')renderP2All()};
@@ -4852,11 +5480,1761 @@ function bootV7(){
   sysMsg('Novidade da 0.7.0-beta: Modo Projeto v2 leve (chip Projeto v2 ou /projeto2). Monte 2 ou mais modelos em pastas virtuais — um por pasta ou vários dividindo a mesma pasta —, escolha qual modelo trabalha em cada cartão, eles conversam no chat da equipe pra se ajudar, o líder fecha a integração e você aplica no projeto principal virtual com prévia, confirmação e desfazer. Honesto: pastas virtuais dentro do app, sem acesso a pastas reais do aparelho e sem segundo plano de verdade — se fechar no meio, retoma ao reabrir.')}
  else if(['interrompido','pausado'].includes(p2State.run.status))
   sysMsg('Projeto v2: execução '+(p2State.run.status==='pausado'?'pausada':'interrompida')+' salva neste aparelho. Abra o chip Projeto v2 e toque em Continuar pra retomar de onde parou.')}
+function bootV73(){
+ if(acctLocked&&curAccountId)return;
+ if(!$('scr-app').classList.contains('on'))return;
+ if(window.__bootedV73)return;window.__bootedV73=true;
+ if(!store.get('v73seen',false)){store.set('v73seen',true);
+  sysMsg('Novidade da 0.7.3-beta: o predio da Empresa ganhou cor normal — ceu e telhado, faixa colorida em cada andar (reuniao roxa, equipe azul, recepcao verde com grama), cartao e boneco na cor do papel (lider roxo, programador azul, designer rosa, pesquisador verde-azulado, testador laranja), pele/cabelo/acessorio coloridos e status com cor alem do icone e do texto (trabalhando azul, aguardando ambar, pronto verde, erro vermelho). So o predio e o entorno: o resto do app continua branco, preto e cinza.')}}
+function bootV72(){
+ if(acctLocked&&curAccountId)return;
+ if(!$('scr-app').classList.contains('on'))return;
+ if(window.__bootedV72)return;window.__bootedV72=true;
+ if(!store.get('v72seen',false)){store.set('v72seen',true);
+  sysMsg('Novidade da 0.7.2-beta: a Empresa leve virou um predio em cartoes monocromaticos — sala de reuniao/integracao, sala da equipe e recepcao empilhadas, cada agente como boneco desenhado (rosto, cabelo/acessorio e padrao por papel) sentado na mesa com PC e cracha com nome, modelo e papel. O status real aparece no boneco: trabalhando digita com a tela acesa, aguardando acena, pronto comemora, erro fica de cabeca baixa e na fila/pausado fica parado. Sem 3D no celular, pra continuar leve; comecar, cancelar, equipes e resultados seguem iguais.')}}
 const __enterAppV7=enterApp;
-enterApp=function(){__enterAppV7();bootV7();bootV71()};
-bootV7();bootV71();
+enterApp=function(){__enterAppV7();bootV7();bootV71();bootV72();bootV73()};
+bootV7();bootV71();bootV72();bootV73();
+
+
+/* ---- v0.8.0: Arquivos de verdade no celular (workspace do projeto) ----
+   A IA nao gera mais so codigo pra copiar: ela cria os ARQUIVOS no projeto
+   (armazenamento interno do app, via ponte nativa), com cartao de aprovacao
+   + diff antes de gravar, checkpoint/desfazer, explorador, editor, preview,
+   zip, compartilhar/salvar (SAF) e importar. Sem a ponte nativa (navegador
+   de teste), cai pra um workspace virtual em localStorage, declarado na tela. */
+/*PURE80-START*/
+function wsSafePath(raw){
+ let p=String(raw||'').replace(/\\/g,'/').trim();
+ p=p.replace(/^\/+/,'').replace(/\/{2,}/g,'/');
+ const parts=[];
+ for(const seg of p.split('/')){
+  if(!seg||seg==='.')continue;
+  if(seg==='..')return null;
+  if(/[\u0000-\u001f<>:"|?*]/.test(seg))return null;
+  parts.push(seg.slice(0,120));
+ }
+ if(!parts.length)return null;
+ return parts.join('/').slice(0,300);
+}
+function wsExt(path){const m=String(path||'').toLowerCase().match(/\.([a-z0-9]+)$/);return m?m[1]:''}
+function wsMime(path){
+ const map={html:'text/html',htm:'text/html',css:'text/css',js:'text/javascript',
+  mjs:'text/javascript',json:'application/json',md:'text/markdown',txt:'text/plain',
+  csv:'text/csv',svg:'image/svg+xml',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',
+  gif:'image/gif',webp:'image/webp',wav:'audio/wav',mp3:'audio/mpeg',zip:'application/zip',
+  xml:'application/xml',py:'text/x-python',java:'text/x-java',kt:'text/plain',
+  c:'text/plain',cpp:'text/plain',h:'text/plain',go:'text/plain',rs:'text/plain',
+  sh:'text/plain',yml:'text/plain',yaml:'text/plain',toml:'text/plain',ini:'text/plain'};
+ return map[wsExt(path)]||'application/octet-stream';
+}
+function wsIsTextPath(path){
+ return ['html','htm','css','js','mjs','json','md','txt','csv','svg','xml','py',
+  'java','kt','c','cpp','h','go','rs','sh','yml','yaml','toml','ini','gitignore','']
+  .includes(wsExt(path));
+}
+function wsParseAgentFiles(text){
+ const src=String(text||'');const files=[];
+ let rest=src.replace(/\[(arquivo|som|png):([^\]\n]+)\]([\s\S]*?)\[\/\1\]/gi,
+  (m,kind,path,content)=>{
+   const p=wsSafePath(path);
+   let c=String(content).replace(/^\n+/,'').replace(/\n+$/,'');
+   if(kind.toLowerCase()==='arquivo')
+    c=c.replace(/^```[\w-]*\n/,'').replace(/\n```$/,'');
+   if(p)files.push({path:p,kind:kind.toLowerCase(),content:c});
+   return '\n';
+  });
+ const byPath={};files.forEach(f=>{byPath[f.path]=f});
+ return{files:Object.values(byPath).slice(0,20),
+  body:rest.replace(/\n{3,}/g,'\n\n').trim()};
+}
+function wsFilesFromFences(text){
+ const out=[];const names={html:'index.html',css:'style.css',js:'script.js',
+  javascript:'script.js',json:'dados.json',md:'README.md',markdown:'README.md',
+  csv:'dados.csv',svg:'imagem.svg',python:'main.py',py:'main.py'};
+ const seen={};
+ String(text||'').replace(/```(\w*)\n([\s\S]*?)```/g,(m,lang,code)=>{
+  const base=names[String(lang||'').toLowerCase()];
+  if(!base)return m;
+  let name=base;
+  if(seen[name]){const dot=base.lastIndexOf('.');
+   name=base.slice(0,dot)+'-'+(++seen[base])+base.slice(dot);}
+  seen[base]=(seen[base]||1);
+  out.push({path:name,kind:'arquivo',content:code.replace(/\n+$/,'')});
+  return m;
+ });
+ return out.slice(0,10);
+}
+function wsDiffLines(before,after,cap){
+ cap=cap||400;
+ const a=before==null?[]:String(before).split('\n');
+ const b=after==null?[]:String(after).split('\n');
+ /* LCS simples com teto; arquivo grande cai pra resumo + linhas novas */
+ if(a.length*b.length>90000){
+  const setA=new Set(a);
+  const rows=b.slice(0,cap).map(l=>({t:setA.has(l)?' ':'+',l:l}));
+  return{rows:rows,added:b.filter(l=>!setA.has(l)).length,
+   removed:a.filter(l=>!new Set(b).has(l)).length,truncated:true};
+ }
+ const dp=Array.from({length:a.length+1},()=>new Uint16Array(b.length+1));
+ for(let i=a.length-1;i>=0;i--)for(let j=b.length-1;j>=0;j--)
+  dp[i][j]=a[i]===b[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+ const rows=[];let added=0,removed=0,i=0,j=0;
+ while(i<a.length&&j<b.length){
+  if(a[i]===b[j]){rows.push({t:' ',l:a[i]});i++;j++}
+  else if(dp[i+1][j]>=dp[i][j+1]){rows.push({t:'-',l:a[i]});removed++;i++}
+  else{rows.push({t:'+',l:b[j]});added++;j++}
+ }
+ while(i<a.length){rows.push({t:'-',l:a[i]});removed++;i++}
+ while(j<b.length){rows.push({t:'+',l:b[j]});added++;j++}
+ return{rows:rows.slice(0,cap),added:added,removed:removed,
+  truncated:rows.length>cap};
+}
+const WS_CRC_TABLE=(()=>{const t=[];
+ for(let n=0;n<256;n++){let c=n;
+  for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;
+  t[n]=c>>>0}
+ return t})();
+function wsCrc32(bytes){
+ let c=0xFFFFFFFF;
+ for(let i=0;i<bytes.length;i++)c=WS_CRC_TABLE[(c^bytes[i])&255]^(c>>>8);
+ return (c^0xFFFFFFFF)>>>0;
+}
+function wsZipStore(entries){
+ /* ZIP sem compressao (STORE): simples, valido em qualquer extrator. */
+ const enc=new TextEncoder();const chunks=[];const central=[];
+ let offset=0;
+ const u16=v=>[v&255,(v>>>8)&255];
+ const u32=v=>[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];
+ for(const e of entries){
+  const name=enc.encode(e.path);const data=e.bytes;
+  const crc=wsCrc32(data);
+  const local=[].concat(u32(0x04034b50),u16(20),u16(0x0800),u16(0),
+   u16(0),u16(0x21),u32(crc),u32(data.length),u32(data.length),
+   u16(name.length),u16(0));
+  chunks.push(new Uint8Array(local),name,data);
+  central.push({name:name,crc:crc,size:data.length,offset:offset});
+  offset+=local.length+name.length+data.length;
+ }
+ let centralSize=0;
+ for(const c of central){
+  const head=[].concat(u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),
+   u16(0),u16(0x21),u32(c.crc),u32(c.size),u32(c.size),u16(c.name.length),
+   u16(0),u16(0),u16(0),u16(0),u32(0),u32(c.offset));
+  chunks.push(new Uint8Array(head),c.name);
+  centralSize+=head.length+c.name.length;
+ }
+ const end=[].concat(u32(0x06054b50),u16(0),u16(0),u16(central.length),
+  u16(central.length),u32(centralSize),u32(offset),u16(0));
+ chunks.push(new Uint8Array(end));
+ const total=chunks.reduce((n,c)=>n+c.length,0);
+ const out=new Uint8Array(total);let pos=0;
+ for(const c of chunks){out.set(c,pos);pos+=c.length}
+ return out;
+}
+function wsZipList(bytes){
+ /* Lista entradas pelo diretorio central (metodo + offsets pra extrair). */
+ const dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ let eocd=-1;
+ for(let i=bytes.length-22;i>=Math.max(0,bytes.length-66000);i--)
+  if(dv.getUint32(i,true)===0x06054b50){eocd=i;break}
+ if(eocd<0)return null;
+ const count=dv.getUint16(eocd+10,true);
+ let pos=dv.getUint32(eocd+16,true);
+ const dec=new TextDecoder();const out=[];
+ for(let n=0;n<count;n++){
+  if(dv.getUint32(pos,true)!==0x02014b50)break;
+  const method=dv.getUint16(pos+10,true);
+  const compSize=dv.getUint32(pos+20,true);
+  const nameLen=dv.getUint16(pos+28,true);
+  const extraLen=dv.getUint16(pos+30,true);
+  const commentLen=dv.getUint16(pos+32,true);
+  const localOff=dv.getUint32(pos+42,true);
+  const name=dec.decode(bytes.subarray(pos+46,pos+46+nameLen));
+  out.push({path:name,method:method,compSize:compSize,localOff:localOff});
+  pos+=46+nameLen+extraLen+commentLen;
+ }
+ return out;
+}
+function wsNoteFreq(note){
+ const base={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,
+  'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11};
+ const m=String(note||'').trim().match(/^([A-G](?:#|b)?)(-?\d)?$/);
+ if(!m||!(m[1] in base))return 0;
+ const midi=12*((m[2]?parseInt(m[2],10):4)+1)+base[m[1]];
+ return 440*Math.pow(2,(midi-69)/12);
+}
+function wsMakeWav(spec){
+ /* spec: "C4:0.3 E4:0.3 G4:0.6" ou "do re mi" nao; pausa = "P:0.2" */
+ const rate=22050;const notes=[];
+ String(spec||'C4:0.3 E4:0.3 G4:0.6').split(/[\s,]+/).filter(Boolean)
+  .slice(0,64).forEach(tok=>{
+   const parts=tok.split(':');
+   const dur=Math.max(0.05,Math.min(2,parseFloat(parts[1])||0.3));
+   notes.push({freq:/^p/i.test(parts[0])?0:wsNoteFreq(parts[0]),dur:dur});
+  });
+ if(!notes.length)notes.push({freq:wsNoteFreq('C4'),dur:0.4});
+ const total=notes.reduce((n,x)=>n+Math.round(x.dur*rate),0);
+ const bytes=new Uint8Array(44+total*2);
+ const dv=new DataView(bytes.buffer);
+ const wstr=(off,s)=>{for(let i=0;i<s.length;i++)bytes[off+i]=s.charCodeAt(i)};
+ wstr(0,'RIFF');dv.setUint32(4,36+total*2,true);wstr(8,'WAVE');
+ wstr(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);
+ dv.setUint16(22,1,true);dv.setUint32(24,rate,true);
+ dv.setUint32(28,rate*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);
+ wstr(36,'data');dv.setUint32(40,total*2,true);
+ let pos=0;
+ for(const note of notes){
+  const count=Math.round(note.dur*rate);
+  for(let i=0;i<count;i++){
+   const t=i/rate;
+   const env=Math.min(1,i/(rate*0.01))*Math.exp(-2.2*i/count);
+   const v=note.freq?Math.sin(2*Math.PI*note.freq*t)*0.7+
+    Math.sin(4*Math.PI*note.freq*t)*0.2:0;
+   dv.setInt16(44+(pos+i)*2,Math.max(-1,Math.min(1,v*env))*32767,true);
+  }
+  pos+=count;
+ }
+ return bytes;
+}
+function wsInlineHtml(html,readText){
+ /* Inlina style.css/script.js locais no preview (sem servidor). */
+ let out=String(html||'');
+ out=out.replace(/<link[^>]+href=["']([^"']+\.css)["'][^>]*>/gi,(m,href)=>{
+  const css=readText(href.replace(/^\.\//,''));
+  return css==null?m:'<style>\n'+css+'\n</style>';
+ });
+ out=out.replace(/<script[^>]+src=["']([^"']+\.js)["'][^>]*>\s*<\/script>/gi,
+  (m,src)=>{
+   const js=readText(src.replace(/^\.\//,''));
+   return js==null?m:'<script>\n'+js+'\n</'+'script>';
+  });
+ return out;
+}
+/*PURE80-END*/
+
+const WS_MAX_FILE=8*1024*1024;
+let wsDir='';let wsOpenPath=null;let wsDirty=false;
+const wsExpanded=new Set(['']);
+function wsScope(){return curAccountId||'guest'}
+function wsNative(){return !!(window.AndroidBridge&&AndroidBridge.fsList)}
+function wsProjRoot(){return 'projetos/'+String(curProject||'geral')
+ .replace(/[^A-Za-z0-9_-]/g,'_')}
+function wsFull(rel){const r=wsSafePath(rel);return r?wsProjRoot()+'/'+r:wsProjRoot()}
+function wsEnc(text){return new TextEncoder().encode(String(text==null?'':text))}
+function wsDec(bytes){return new TextDecoder('utf-8').decode(bytes)}
+function wsB64(bytes){
+ let bin='';const CH=0x8000;
+ for(let i=0;i<bytes.length;i+=CH)
+  bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+CH));
+ return btoa(bin);
+}
+function wsUnB64(b64){
+ const bin=atob(b64||'');const out=new Uint8Array(bin.length);
+ for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);
+ return out;
+}
+/* workspace virtual (sem ponte nativa): localStorage, declarado na tela */
+function wsVirt(){const v=store.get('wsVirtual',null);
+ return v&&typeof v==='object'?{files:v.files||{},dirs:v.dirs||[]}:{files:{},dirs:[]}}
+function wsVirtSave(v){store.set('wsVirtual',v)}
+function wsEnsureRoot(){
+ if(wsNative()){try{AndroidBridge.fsMkdir(wsScope(),wsProjRoot())}catch(e){}}
+ else{const v=wsVirt();
+  if(!v.dirs.includes(wsProjRoot())){v.dirs.push(wsProjRoot());wsVirtSave(v)}}
+}
+function wsList(rel){
+ wsEnsureRoot();
+ const full=rel?wsFull(rel):wsProjRoot();
+ if(wsNative()){
+  try{return JSON.parse(AndroidBridge.fsList(wsScope(),full))||[]}
+  catch(e){return[]}
+ }
+ const v=wsVirt();const prefix=full+'/';const seen={};const out=[];
+ v.dirs.forEach(d=>{
+  if(d.startsWith(prefix)){
+   const rest=d.slice(prefix.length);
+   if(rest&&!rest.includes('/')&&!seen[rest]){
+    seen[rest]=1;out.push({name:rest,dir:true,size:0,mtime:0})}
+  }});
+ Object.keys(v.files).forEach(p=>{
+  if(p.startsWith(prefix)){
+   const rest=p.slice(prefix.length);
+   const first=rest.split('/')[0];
+   if(rest.includes('/')){
+    if(!seen[first]){seen[first]=1;
+     out.push({name:first,dir:true,size:0,mtime:0})}
+   }else if(!seen[rest]){seen[rest]=1;
+    out.push({name:rest,dir:false,
+     size:Math.round((v.files[p].b64||'').length*3/4),
+     mtime:v.files[p].mtime||0})}
+  }});
+ return out.sort((a,b)=>(b.dir-a.dir)||a.name.localeCompare(b.name));
+}
+function wsReadBytes(rel){
+ const full=wsFull(rel);
+ if(wsNative()){
+  try{const r=JSON.parse(AndroidBridge.fsRead(wsScope(),full));
+   return r&&r.ok?wsUnB64(r.b64):null}catch(e){return null}
+ }
+ const f=wsVirt().files[full];
+ return f?wsUnB64(f.b64):null;
+}
+function wsReadText(rel){const b=wsReadBytes(rel);return b==null?null:wsDec(b)}
+function wsExists(rel){
+ if(wsNative()){try{return !!AndroidBridge.fsExists(wsScope(),wsFull(rel))}
+  catch(e){return false}}
+ const v=wsVirt();const full=wsFull(rel);
+ return !!v.files[full]||v.dirs.includes(full)||
+  Object.keys(v.files).some(p=>p.startsWith(full+'/'));
+}
+function wsWriteBytes(rel,bytes){
+ if(bytes.length>WS_MAX_FILE)
+  throw new Error('Arquivo maior que 8 MB nao cabe neste workspace.');
+ const full=wsFull(rel);
+ if(wsNative()){
+  const r=JSON.parse(AndroidBridge.fsWrite(wsScope(),full,wsB64(bytes)));
+  if(!r.ok)throw new Error(r.error||'nao consegui gravar');
+  return;
+ }
+ const v=wsVirt();
+ v.files[full]={b64:wsB64(bytes),mtime:Date.now()};
+ wsVirtSave(v);
+}
+function wsWriteText(rel,text){wsWriteBytes(rel,wsEnc(text))}
+function wsMkdir(rel){
+ const full=wsFull(rel);
+ if(wsNative()){AndroidBridge.fsMkdir(wsScope(),full);return}
+ const v=wsVirt();
+ if(!v.dirs.includes(full))v.dirs.push(full);
+ wsVirtSave(v);
+}
+function wsDelete(rel){
+ const full=wsFull(rel);
+ if(wsNative()){AndroidBridge.fsDelete(wsScope(),full);return}
+ const v=wsVirt();
+ Object.keys(v.files).forEach(p=>{
+  if(p===full||p.startsWith(full+'/'))delete v.files[p]});
+ v.dirs=v.dirs.filter(d=>d!==full&&!d.startsWith(full+'/'));
+ wsVirtSave(v);
+}
+function wsRename(from,to){
+ const a=wsFull(from),b=wsFull(to);
+ if(wsNative()){
+  const r=JSON.parse(AndroidBridge.fsRename(wsScope(),a,b));
+  if(!r.ok)throw new Error('nao consegui renomear (destino ja existe?)');
+  return;
+ }
+ const v=wsVirt();
+ if(v.files[b])throw new Error('destino ja existe');
+ Object.keys(v.files).forEach(p=>{
+  if(p===a||p.startsWith(a+'/')){
+   v.files[b+p.slice(a.length)]=v.files[p];delete v.files[p]}});
+ v.dirs=v.dirs.map(d=>(d===a||d.startsWith(a+'/'))?b+d.slice(a.length):d);
+ wsVirtSave(v);
+}
+function wsWalk(rel){
+ const out=[];
+ const walk=(dir)=>{
+  wsList(dir).forEach(item=>{
+   const path=dir?dir+'/'+item.name:item.name;
+   if(item.dir)walk(path);
+   else out.push({path:path,size:item.size});
+  });
+ };
+ walk(rel||'');
+ return out;
+}
+function wsFmtSize(n){
+ if(n<1024)return n+' B';
+ if(n<1024*1024)return Math.round(n/102.4)/10+' KB';
+ return Math.round(n/104857.6)/10+' MB';
+}
+/* checkpoint / desfazer */
+function wsCheckpoints(){const v=store.get('wsCheckpoints',[]);
+ return Array.isArray(v)?v:[]}
+function wsSnapshot(paths,label){
+ const entries={};let total=0;
+ paths.forEach(p=>{
+  const b=wsReadBytes(p);
+  entries[p]=b==null?null:wsB64(b);
+  total+=b?b.length:0;
+ });
+ if(total>1500*1024)return null; /* grande demais pra guardar copia */
+ const list=wsCheckpoints();
+ list.push({id:uid(),ts:Date.now(),label:label,project:curProject,
+  entries:entries});
+ store.set('wsCheckpoints',list.slice(-10));
+ return true;
+}
+function wsUndoLast(){
+ const list=wsCheckpoints();
+ const idx=list.map((c,i)=>[c,i]).filter(([c])=>c.project===curProject)
+  .pop();
+ if(!idx){wsMsg('Nada pra desfazer neste projeto.');return false}
+ const cp=list[idx[1]];
+ Object.keys(cp.entries).forEach(p=>{
+  if(cp.entries[p]==null)wsDelete(p);
+  else wsWriteBytes(p,wsUnB64(cp.entries[p]));
+ });
+ list.splice(idx[1],1);store.set('wsCheckpoints',list);
+ wsMsg('Desfeito: '+cp.label);
+ renderWs();
+ return true;
+}
+/* aprovacao com diff (cartao) */
+let wsApproveResolve=null;
+function wsPrepare(files){
+ /* files: [{path,bytes}] -> itens com antes/depois, sem os iguais */
+ const items=[];
+ for(const f of files){
+  const path=wsSafePath(f.path);if(!path)continue;
+  const before=wsReadBytes(path);
+  const same=before&&before.length===f.bytes.length&&
+   before.every((v,i)=>v===f.bytes[i]);
+  if(same){items.push({path:path,action:'igual',bytes:f.bytes});continue}
+  const text=wsIsTextPath(path);
+  items.push({path:path,action:before?'alterar':'novo',bytes:f.bytes,
+   before:before,
+   diff:text?wsDiffLines(before?wsDec(before):null,wsDec(f.bytes)):null});
+ }
+ return items;
+}
+async function wsProposeFiles(files,title){
+ const items=wsPrepare(files);
+ const pending=items.filter(i=>i.action!=='igual');
+ const iguais=items.filter(i=>i.action==='igual').map(i=>i.path);
+ if(!pending.length)
+  return{applied:[],rejected:[],iguais:iguais};
+ let selected;
+ if(window.__wsDecider){
+  selected=await window.__wsDecider(pending,title);
+ }else{
+  selected=await wsShowApproval(pending,title);
+ }
+ const chosen=pending.filter(i=>selected.includes(i.path));
+ const rejected=pending.filter(i=>!selected.includes(i.path))
+  .map(i=>i.path);
+ if(chosen.length){
+  const snap=wsSnapshot(chosen.map(i=>i.path),title);
+  chosen.forEach(i=>wsWriteBytes(i.path,i.bytes));
+  if(!snap)wsMsg('Arquivos gravados. Aviso: sem checkpoint desta vez '+
+   '(copia anterior grande demais pra guardar no aparelho).');
+  renderWs();
+ }
+ return{applied:chosen.map(i=>i.path),rejected:rejected,iguais:iguais};
+}
+function wsShowApproval(items,title){
+ return new Promise(resolve=>{
+  wsApproveResolve=resolve;
+  $('wsApproveTitle').textContent=title||'A IA quer gravar arquivos';
+  $('wsApproveList').innerHTML=items.map((i,idx)=>{
+   const head='<label class="wsapp-head"><input type="checkbox" '+
+    'class="wsapp-check" data-path="'+p2EscAttr(i.path)+'" checked>'+
+    '<b>'+esc(i.path)+'</b><span class="wstag '+
+    (i.action==='novo'?'solid':'dash')+'">'+i.action+'</span>'+
+    '<small>'+wsFmtSize(i.bytes.length)+
+    (i.diff?' · +'+i.diff.added+' / -'+i.diff.removed+' linhas':'')+
+    '</small></label>';
+   let body='';
+   if(i.diff){
+    body='<details class="wsdiff"><summary>Ver diferenca (diff)</summary><pre>'+
+     i.diff.rows.map(r=>'<span class="dl '+
+      (r.t==='+'?'add':r.t==='-'?'del':'ctx')+'">'+
+      esc(r.t+' '+r.l)+'</span>').join('')+
+     (i.diff.truncated?'<span class="dl ctx">… (diff cortado)</span>':'')+
+     '</pre></details>';
+   }else{
+    body='<div class="countline">Arquivo binario/midia: sem diff de texto, '+
+     'confira nome e tamanho.</div>';
+   }
+   return '<div class="card wsapp">'+head+body+'</div>';
+  }).join('');
+  $('wsApprove').classList.add('on');
+ });
+}
+function wsApproveDecide(all){
+ const checks=[...document.querySelectorAll('.wsapp-check')];
+ const selected=all?checks.map(c=>c.dataset.path)
+  :checks.filter(c=>c.checked).map(c=>c.dataset.path);
+ $('wsApprove').classList.remove('on');
+ const r=wsApproveResolve;wsApproveResolve=null;
+ if(r)r(selected);
+}
+function wsApproveReject(){
+ $('wsApprove').classList.remove('on');
+ const r=wsApproveResolve;wsApproveResolve=null;
+ if(r)r([]);
+}
+/* converter itens da IA (arquivo/som/png) em bytes */
+async function wsAgentItems(parsedFiles){
+ const out=[];
+ for(const f of parsedFiles){
+  if(f.kind==='som'){
+   out.push({path:f.path,bytes:wsMakeWav(f.content)});
+  }else if(f.kind==='png'){
+   const png=await wsSvgToPng(f.content).catch(()=>null);
+   if(png)out.push({path:f.path,bytes:png});
+   else out.push({path:f.path.replace(/\.png$/i,'.svg'),
+    bytes:wsEnc(f.content)});
+  }else{
+   out.push({path:f.path,bytes:wsEnc(f.content)});
+  }
+ }
+ return out;
+}
+function wsSvgToPng(svgText){
+ return new Promise((resolve,reject)=>{
+  const url='data:image/svg+xml;charset=utf-8,'+
+   encodeURIComponent(svgText);
+  const im=new Image();
+  im.onload=()=>{
+   try{
+    const w=Math.min(1600,im.naturalWidth||800);
+    const h=Math.min(1600,im.naturalHeight||600);
+    const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+    cv.getContext('2d').drawImage(im,0,0,w,h);
+    cv.toBlob(b=>{
+     if(!b)return reject(new Error('png'));
+     b.arrayBuffer().then(ab=>resolve(new Uint8Array(ab)),reject);
+    },'image/png');
+   }catch(e){reject(e)}
+  };
+  im.onerror=()=>reject(new Error('svg invalido'));
+  im.src=url;
+ });
+}
+function wsFileProtocolNote(){
+ return 'ARQUIVOS DE VERDADE NO CELULAR: voce esta no FreeCode do celular, '+
+ 'que tem um workspace de arquivos do projeto atual. Quando a pessoa pedir '+
+ 'pra criar/fazer/gerar/editar um site, app, jogo, documento, planilha, '+
+ 'imagem ou som, ENTREGUE OS ARQUIVOS usando exatamente este formato, um '+
+ 'bloco por arquivo, com o conteudo COMPLETO:\n'+
+ '[arquivo:index.html]\nconteudo completo\n[/arquivo]\n'+
+ 'Use caminhos relativos simples (index.html, style.css, script.js, '+
+ 'README.md, dados.csv, imagem.svg...). No maximo 12 arquivos por resposta. '+
+ 'Fora dos blocos, escreva so um resumo curto do que criou. O app mostra '+
+ 'um cartao de aprovacao com diff pra pessoa antes de gravar, entao nao '+
+ 'peca confirmacao no texto. Pra som simples: [som:musica.wav]C4:0.3 '+
+ 'E4:0.3 G4:0.6[/som] (notas com duracao em segundos, P = pausa). Pra '+
+ 'imagem PNG, desenhe um SVG e use [png:imagem.png]...svg...[/png] que o '+
+ 'app converte. Limites honestos: o celular NAO compila exe/APK nem roda '+
+ 'servidor; se pedirem isso, entregue o codigo-fonte em arquivos e diga '+
+ 'que compilar/rodar servidor e no PC (exportar zip ou Conectar ao PC).';
+}
+async function wsHandleAgentReply(reply,userText){
+ /* Devolve o texto pra mostrar na conversa, gravando com aprovacao. */
+ const parsed=wsParseAgentFiles(reply);
+ let files=parsed.files;
+ if(!files.length&&
+    /faz|cria|gera|monta|site|app|jogo|arquivo|documento|planilha|pagina/i
+     .test(userText||''))
+  files=wsFilesFromFences(reply);
+ if(!files.length)return reply;
+ if(S.mode==='Plan')
+  return parsed.body+'\n\n(Modo Plan: nada foi gravado. Digite /start '+
+   'pra eu criar os arquivos de verdade.)';
+ const items=await wsAgentItems(files);
+ const res=await wsProposeFiles(items,
+  'A IA quer gravar '+items.length+' arquivo(s) no projeto '+
+  curProj().name);
+ const lines=[];
+ if(res.applied.length)
+  lines.push('Arquivos criados no projeto: '+res.applied.join(', ')+
+   '. Veja em Mais -> Arquivos (preview, compartilhar, zip).');
+ if(res.iguais.length)
+  lines.push('Ja estavam iguais, nao mexi: '+res.iguais.join(', ')+'.');
+ if(res.rejected.length)
+  lines.push('Voce recusou gravar: '+res.rejected.join(', ')+
+   '. Nada foi gravado desses.');
+ return (parsed.body?parsed.body+'\n\n':'')+lines.join('\n');
+}
+/* ---- tela Arquivos ---- */
+function wsMsg(t){const el=$('wsMsg');if(el)el.textContent=t||''}
+function wsResetView(){wsDir='';wsOpenPath=null;wsDirty=false;
+ wsExpanded.clear();wsExpanded.add('');renderWs()}
+function wsIcon(item){
+ if(item.dir)return '<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+ const ext=wsExt(item.name);
+ if(['png','jpg','jpeg','gif','webp','svg'].includes(ext))
+  return '<svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.7"/><path d="m5 17.5 4.2-4.2a1.6 1.6 0 0 1 2.3 0l2 2 2.8-2.8a1.6 1.6 0 0 1 2.3 0l.9.9"/></svg>';
+ if(['wav','mp3'].includes(ext))
+  return '<svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg>';
+ if(ext==='zip')
+  return '<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 3v4M12 10v2M12 15v2"/></svg>';
+ return '<svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg>';
+}
+function wsTreeHTML(dir,depth){
+ return wsList(dir).map(item=>{
+  const path=dir?dir+'/'+item.name:item.name;
+  const pad=8+depth*16;
+  if(item.dir){
+   const open=wsExpanded.has(path);
+   return '<div class="wsrow" style="padding-left:'+pad+'px">'+
+    '<button class="wsname" onclick="wsToggleDir(\''+
+    p2EscAttr(path)+'\')">'+wsIcon(item)+'<span>'+esc(item.name)+
+    '/</span><small>'+(open?'fechar':'abrir')+'</small></button>'+
+    '<button class="smallbtn" onclick="wsNewIn(\''+p2EscAttr(path)+
+    '\')">Novo aqui</button>'+
+    '<button class="smallbtn" onclick="wsRenameUI(\''+p2EscAttr(path)+
+    '\')">Renomear</button>'+
+    '<button class="smallbtn" onclick="wsDeleteUI(\''+p2EscAttr(path)+
+    '\')">Apagar</button></div>'+
+    (open?wsTreeHTML(path,depth+1):'');
+  }
+  return '<div class="wsrow'+(wsOpenPath===path?' sel':'')+
+   '" style="padding-left:'+pad+'px">'+
+   '<button class="wsname" onclick="wsOpen(\''+p2EscAttr(path)+'\')">'+
+   wsIcon(item)+'<span>'+esc(item.name)+'</span><small>'+
+   wsFmtSize(item.size)+'</small></button>'+
+   '<button class="smallbtn" onclick="wsShare(\''+p2EscAttr(path)+
+   '\')">Compartilhar</button>'+
+   '<button class="smallbtn" onclick="wsRenameUI(\''+p2EscAttr(path)+
+   '\')">Renomear</button>'+
+   '<button class="smallbtn" onclick="wsDeleteUI(\''+p2EscAttr(path)+
+   '\')">Apagar</button></div>';
+ }).join('');
+}
+function renderWs(){
+ const tree=$('wsTree');if(!tree)return;
+ wsEnsureRoot();
+ $('wsProjName').textContent=curProj().name;
+ $('wsWhere').textContent=wsNative()
+  ?'Arquivos de verdade no armazenamento interno do app, na pasta do projeto.'
+  :'Sem a ponte nativa aqui: workspace virtual guardado no navegador de teste. No APK instalado, são arquivos de verdade no armazenamento interno.';
+ const files=wsWalk('');
+ const total=files.reduce((n,f)=>n+f.size,0);
+ $('wsCount').textContent=files.length+' arquivo(s) · '+wsFmtSize(total)+
+  ' neste projeto';
+ tree.innerHTML=files.length||wsList('').length?wsTreeHTML('',0)
+  :'<p class="countline">Nenhum arquivo ainda. Peca no chat: "faz um site de ..." e aprove os arquivos, ou crie um aqui.</p>';
+ const ed=$('wsEditorBox');
+ if(wsOpenPath&&wsExists(wsOpenPath)){
+  ed.style.display='block';
+  $('wsOpenName').textContent=wsOpenPath+(wsDirty?' (alteracoes nao salvas)':'');
+ }else{ed.style.display='none';wsOpenPath=null}
+}
+function wsToggleDir(path){
+ if(wsExpanded.has(path))wsExpanded.delete(path);
+ else wsExpanded.add(path);
+ wsDir=path;renderWs();
+}
+function wsNewIn(dir){wsDir=dir;wsExpanded.add(dir);wsNewFile()}
+function wsNewFile(){
+ const name=prompt('Nome do arquivo novo (ex.: index.html, docs/nota.md):',
+  wsDir?wsDir+'/':'');
+ if(!name)return;
+ const path=wsSafePath(name);
+ if(!path){wsMsg('Nome invalido.');return}
+ if(wsExists(path)){wsMsg('Ja existe: '+path);return}
+ wsSnapshot([path],'criar '+path);
+ wsWriteText(path,'');
+ const dir=path.includes('/')?path.slice(0,path.lastIndexOf('/')):'';
+ if(dir)wsExpanded.add(dir);
+ wsOpen(path);
+ wsMsg('Arquivo criado: '+path);
+}
+function wsNewFolder(){
+ const name=prompt('Nome da pasta nova:',wsDir?wsDir+'/':'');
+ if(!name)return;
+ const path=wsSafePath(name);
+ if(!path){wsMsg('Nome invalido.');return}
+ wsMkdir(path);wsExpanded.add(path);renderWs();
+ wsMsg('Pasta criada: '+path);
+}
+function wsRenameUI(path){
+ const novo=prompt('Novo nome/caminho pra '+path+':',path);
+ if(!novo||novo===path)return;
+ const dest=wsSafePath(novo);
+ if(!dest){wsMsg('Nome invalido.');return}
+ try{
+  wsSnapshot([path,dest],'renomear '+path);
+  wsRename(path,dest);
+  if(wsOpenPath===path)wsOpenPath=dest;
+  renderWs();wsMsg('Renomeado pra '+dest);
+ }catch(e){wsMsg(e.message)}
+}
+function wsDeleteUI(path){
+ if(!confirm('Apagar '+path+'? Da pra desfazer com o botao Desfazer '+
+  '(checkpoint), se couber a copia.'))return;
+ const files=wsWalk(path).map(f=>f.path);
+ wsSnapshot(files.length?files:[path],'apagar '+path);
+ wsDelete(path);
+ if(wsOpenPath===path||(wsOpenPath&&wsOpenPath.startsWith(path+'/')))
+  wsOpenPath=null;
+ renderWs();wsMsg('Apagado: '+path);
+}
+function wsOpen(path){
+ wsOpenPath=path;wsDirty=false;
+ const bytes=wsReadBytes(path);
+ const ta=$('wsEditor');
+ if(bytes&&wsIsTextPath(path)&&bytes.length<=1024*1024){
+  ta.value=wsDec(bytes);ta.disabled=false;
+ }else{
+  ta.value=bytes?'[arquivo binario/midia: use Preview, Compartilhar ou Salvar em Downloads]'
+   :'[nao consegui ler]';
+  ta.disabled=true;
+ }
+ $('wsPreviewBox').innerHTML='';
+ renderWs();
+ const box=$('wsEditorBox');
+ if(box)box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function wsEditorInput(){wsDirty=true;
+ $('wsOpenName').textContent=wsOpenPath+' (alteracoes nao salvas)'}
+function wsSave(){
+ if(!wsOpenPath)return;
+ wsSnapshot([wsOpenPath],'editar '+wsOpenPath);
+ wsWriteText(wsOpenPath,$('wsEditor').value);
+ wsDirty=false;renderWs();
+ wsMsg('Salvo de verdade: '+wsOpenPath);
+}
+function wsPreview(){
+ if(!wsOpenPath)return;
+ const path=wsOpenPath;const ext=wsExt(path);
+ const box=$('wsPreviewBox');
+ const bytes=wsReadBytes(path);
+ if(!bytes){box.innerHTML='<p class="countline">Nao consegui ler.</p>';return}
+ if(ext==='html'||ext==='htm'){
+  const dir=path.includes('/')?path.slice(0,path.lastIndexOf('/')):'';
+  const html=wsInlineHtml(wsDec(bytes),rel=>{
+   const p=wsSafePath((dir?dir+'/':'')+rel);
+   return p?wsReadText(p):null;
+  });
+  box.innerHTML='<div class="phone"><div class="notch"><i></i></div>'+
+   '<iframe id="wsFrame" sandbox="allow-scripts" title="Preview"></iframe></div>';
+  $('wsFrame').srcdoc=html;
+ }else if(['png','jpg','jpeg','gif','webp','svg'].includes(ext)){
+  box.innerHTML='<img class="wsprevimg" alt="Preview da imagem" src="data:'+
+   wsMime(path)+';base64,'+wsB64(bytes)+'">';
+ }else if(['wav','mp3'].includes(ext)){
+  box.innerHTML='<audio controls style="width:100%" src="data:'+
+   wsMime(path)+';base64,'+wsB64(bytes)+'"></audio>';
+ }else if(ext==='csv'){
+  const rows=wsDec(bytes).split(/\r?\n/).filter(Boolean).slice(0,30)
+   .map(l=>l.split(','));
+  box.innerHTML='<div class="tblwrap"><table>'+
+   rows.map((r,i)=>'<tr>'+r.map(c=>'<'+(i?'td':'th')+'>'+esc(c)+
+    '</'+(i?'td':'th')+'>').join('')+'</tr>').join('')+'</table></div>';
+ }else if(ext==='json'){
+  let pretty=wsDec(bytes);
+  try{pretty=JSON.stringify(JSON.parse(pretty),null,2)}catch(e){}
+  box.innerHTML='<pre class="wspre">'+esc(pretty.slice(0,20000))+'</pre>';
+ }else{
+  box.innerHTML='<pre class="wspre">'+esc(wsDec(bytes).slice(0,20000))+'</pre>';
+ }
+}
+async function wsShare(path){
+ const bytes=wsReadBytes(path);
+ if(!bytes){wsMsg('Nao consegui ler '+path);return}
+ if(wsNative()&&AndroidBridge.shareFile){
+  if(AndroidBridge.shareFile(wsScope(),wsFull(path),wsMime(path)))return;
+ }
+ const name=path.split('/').pop();
+ if(navigator.share&&window.File){
+  try{
+   const file=new File([bytes],name,{type:wsMime(path)});
+   if(!navigator.canShare||navigator.canShare({files:[file]})){
+    await navigator.share({files:[file],title:name});return;
+   }
+  }catch(e){if(e.name==='AbortError')return}
+ }
+ wsDownloadBlob(bytes,name,wsMime(path));
+}
+function wsDownloadBlob(bytes,name,mime){
+ const url=URL.createObjectURL(new Blob([bytes],{type:mime}));
+ const a=document.createElement('a');a.href=url;a.download=name;
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+function wsSaveDownloads(path){
+ const bytes=wsReadBytes(path);
+ if(!bytes){wsMsg('Nao consegui ler '+path);return}
+ const name=path.split('/').pop();
+ if(wsNative()&&AndroidBridge.saveBytesAs){
+  AndroidBridge.saveBytesAs(name,wsMime(path),wsB64(bytes));
+  wsMsg('Escolha onde salvar (Downloads) no seletor do Android.');
+  return;
+ }
+ wsDownloadBlob(bytes,name,wsMime(path));
+}
+function wsOpenBrowser(path){
+ if(wsNative()&&AndroidBridge.viewFile){
+  if(AndroidBridge.viewFile(wsScope(),wsFull(path),wsMime(path)))return;
+ }
+ const bytes=wsReadBytes(path);
+ if(!bytes)return;
+ const url=URL.createObjectURL(new Blob([bytes],{type:wsMime(path)}));
+ window.open(url,'_blank');
+}
+function wsProjectZip(){
+ const files=wsWalk('');
+ if(!files.length){wsMsg('Projeto vazio: nada pra zipar.');return null}
+ const entries=files.map(f=>({path:f.path,bytes:wsReadBytes(f.path)}))
+  .filter(e=>e.bytes);
+ return{bytes:wsZipStore(entries),
+  name:curProj().name.replace(/[^A-Za-z0-9_-]+/g,'-')+'.zip',
+  count:entries.length};
+}
+async function wsExportZip(){
+ const z=wsProjectZip();if(!z)return;
+ if(wsNative()&&AndroidBridge.shareBytes){
+  AndroidBridge.shareBytes(z.name,'application/zip',wsB64(z.bytes));
+  wsMsg('Zip do projeto ('+z.count+' arquivos) pronto pra compartilhar.');
+  return;
+ }
+ wsDownloadBlob(z.bytes,z.name,'application/zip');
+}
+function wsSaveZipDownloads(){
+ const z=wsProjectZip();if(!z)return;
+ if(wsNative()&&AndroidBridge.saveBytesAs){
+  AndroidBridge.saveBytesAs(z.name,'application/zip',wsB64(z.bytes));
+  wsMsg('Escolha onde salvar o zip (Downloads).');
+  return;
+ }
+ wsDownloadBlob(z.bytes,z.name,'application/zip');
+}
+async function wsImportFiles(input){
+ const list=[...(input.files||[])];
+ input.value='';
+ if(!list.length)return;
+ const items=[];
+ for(const f of list){
+  const buf=new Uint8Array(await f.arrayBuffer());
+  if(/\.zip$/i.test(f.name)){
+   const extracted=await wsUnzip(buf).catch(()=>[]);
+   extracted.forEach(e=>items.push(e));
+   if(!extracted.length)
+    wsMsg('Nao consegui extrair '+f.name+' (zip protegido ou estranho).');
+  }else{
+   const path=wsSafePath((wsDir?wsDir+'/':'')+f.name);
+   if(path)items.push({path:path,bytes:buf});
+  }
+ }
+ if(!items.length)return;
+ const res=await wsProposeFiles(items,
+  'Importar '+items.length+' arquivo(s) pro projeto '+curProj().name);
+ wsMsg(res.applied.length?'Importado: '+res.applied.join(', ')
+  :'Importacao recusada, nada gravado.');
+ renderWs();
+}
+async function wsUnzip(bytes){
+ const list=wsZipList(bytes);
+ if(!list)return[];
+ const out=[];
+ for(const e of list){
+  const path=wsSafePath(e.path);
+  if(!path||e.path.endsWith('/'))continue;
+  const dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  const nameLen=dv.getUint16(e.localOff+26,true);
+  const extraLen=dv.getUint16(e.localOff+28,true);
+  const start=e.localOff+30+nameLen+extraLen;
+  const comp=bytes.subarray(start,start+e.compSize);
+  let data=null;
+  if(e.method===0)data=new Uint8Array(comp);
+  else if(e.method===8&&window.DecompressionStream){
+   const stream=new Blob([comp]).stream()
+    .pipeThrough(new DecompressionStream('deflate-raw'));
+   data=new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+  if(data&&data.length<=WS_MAX_FILE)out.push({path:path,bytes:data});
+ }
+ return out.slice(0,50);
+}
+async function wsMakePngFromOpen(){
+ if(!wsOpenPath||wsExt(wsOpenPath)!=='svg'){
+  wsMsg('Abra um arquivo .svg primeiro pra gerar o PNG dele.');return;
+ }
+ const svg=wsReadText(wsOpenPath);
+ const png=await wsSvgToPng(svg).catch(()=>null);
+ if(!png){wsMsg('Nao consegui converter esse SVG.');return}
+ const dest=wsOpenPath.replace(/\.svg$/i,'.png');
+ const res=await wsProposeFiles([{path:dest,bytes:png}],
+  'Gerar imagem PNG a partir do SVG');
+ if(res.applied.length)wsOpen(dest);
+}
+async function wsMakeWavUI(){
+ const spec=prompt('Notas do som (ex.: C4:0.3 E4:0.3 G4:0.6, P = pausa):',
+  'C4:0.3 E4:0.3 G4:0.6');
+ if(!spec)return;
+ const name=prompt('Nome do arquivo de som:','musica.wav');
+ const path=wsSafePath(name||'musica.wav');
+ if(!path)return;
+ const res=await wsProposeFiles(
+  [{path:path,bytes:wsMakeWav(spec)}],'Gerar som .wav no projeto');
+ if(res.applied.length)wsOpen(path);
+}
+function wsSendToPC(){
+ const files=wsWalk('');
+ if(!files.length){wsMsg('Projeto vazio: nada pra enviar.');return}
+ if(!remoteToken()){
+  wsMsg('Pareie com o PC primeiro (Conectar ao PC). Depois volte aqui '+
+   'e toque em Enviar pro PC. Sem parear, use Exportar zip.');
+  openRemote();return;
+ }
+ let budget=12000;const parts=[];
+ for(const f of files){
+  if(!wsIsTextPath(f.path)){parts.push('[binario: '+f.path+' ('+
+   wsFmtSize(f.size)+') — vai no zip, nao neste texto]');continue}
+  const text=wsReadText(f.path)||'';
+  if(text.length>budget){parts.push('[arquivo grande demais pra este '+
+   'envio: '+f.path+' — use o zip]');continue}
+  budget-=text.length;
+  parts.push('[arquivo:'+f.path+']\n'+text+'\n[/arquivo]');
+ }
+ const task='Recrie no projeto do PC estes arquivos que vieram do celular '+
+  '(projeto "'+curProj().name+'"), exatamente com estes caminhos e '+
+  'conteudos, pedindo aprovacao como sempre:\n\n'+parts.join('\n\n');
+ openRemote();
+ $('remTask').value=task;
+ remLine('Projeto do celular pronto pra enviar: confira a tarefa e toque '+
+  'em Enviar tarefa ao PC. As aprovacoes continuam no PC. Arquivos '+
+  'binarios/grandes vao melhor pelo zip (Arquivos -> Exportar zip).','tool');
+}
+window.__fileSaved=function(name){wsMsg('Salvo: '+name);
+ sysMsg('Arquivo salvo pelo seletor do Android: '+name)};
+window.__fileError=function(msg){wsMsg(msg);sysMsg(msg)};
+
+/* integracao: aba, comandos, paleta, chat, Empresa, Projeto v2 */
+Object.assign(HUB_TITLES,{arquivos:'Arquivos do projeto'});
+const __openHubTabV8=openHubTab;
+openHubTab=function(tab){__openHubTabV8(tab);
+ if(tab==='arquivos')renderWs()};
+COMMANDS.push(['/arquivos','Arquivos do projeto: explorador, editor, preview, zip']);
+const __runCommandV8=runCommand;
+runCommand=function(full){
+ const c=(full||'').trim().split(/\s+/)[0];
+ if(c==='/arquivos'||c==='/arquivo'){openHub('arquivos');return}
+ return __runCommandV8(full);
+};
+PALETTE_ACTIONS.push({id:'arquivos',label:'Arquivos do projeto',
+ desc:'Explorador, editor, preview, zip, compartilhar e importar',
+ keys:'arquivos workspace explorador editor zip baixar compartilhar'});
+const __palRunV8=palRun;
+palRun=function(id){
+ if(id==='arquivos')return openHub('arquivos');
+ return __palRunV8(id);
+};
+const __switchProjectV8=switchProject;
+switchProject=function(id){__switchProjectV8(id);wsResetView()};
+const __createProjectV8=createProject;
+createProject=function(){__createProjectV8();wsResetView()};
+const __renderInfoV8=renderInfo;
+renderInfo=function(){__renderInfoV8();
+ const b=$('infoBox');if(!b)return;
+ const d=document.createElement('div');d.className='info-row';
+ d.innerHTML='<span class="k"></span><span class="v"></span>';
+ d.querySelector('.k').textContent='Arquivos';
+ d.querySelector('.v').textContent=wsWalk('').length+
+  ' arquivo(s) no projeto atual (Mais -> Arquivos ou /arquivos); '+
+  (wsNative()?'armazenamento interno do app':'workspace virtual de teste');
+ b.appendChild(d)};
+function bootV8(){
+ if(acctLocked&&curAccountId)return;
+ if(!$('scr-app').classList.contains('on'))return;
+ if(window.__bootedV8)return;window.__bootedV8=true;
+ wsEnsureRoot();renderWs();
+ if(!store.get('v80seen',false)){store.set('v80seen',true);
+  sysMsg('Novidade da 0.8.0-beta: agora a IA gera os ARQUIVOS de verdade '+
+   'no celular, não só código pra copiar. Peça "faz um site de ..." no '+
+   'chat (modo Build): ela cria index.html, style.css, script.js e o que '+
+   'mais precisar, você aprova no cartão com diff e os arquivos ficam '+
+   'salvos no projeto. Em Mais → Arquivos (ou /arquivos) tem explorador, '+
+   'editor, preview ao vivo, zip do projeto, compartilhar, salvar em '+
+   'Downloads e importar. Empresa e Projeto v2 também gravam de verdade. '+
+   'Honesto: compilar exe/APK e rodar servidor continua no PC — exporte '+
+   'o zip ou use Enviar pro PC.')}}
+const __enterAppV8=enterApp;
+enterApp=function(){__enterAppV8();bootV8()};
+bootV8();
+
+/* ---- v0.9.0: Precisa de voce sincronizado com o PC, Modo Spec leve,
+   Backup do aparelho, Publicar leve e Teste visual leve.
+   Contrato com o PC (mesma auth Bearer do pareamento existente):
+   GET  /api/remote/inbox         -> {items:[...],pending,version}
+   POST /api/remote/inbox/resolve {id,approved} -> {ok,item}
+   POST /api/remote/publish       {provider,repoName} -> {ok,url,message} */
+/*PURE90-START*/
+function remoteItemKind(kind){
+ const k=String(kind||'').toLowerCase();
+ if(/aprov|approval|approve|permiss/.test(k))return'aprovacao';
+ if(/result|done|conclu|sucesso|success/.test(k))return'resultado';
+ if(/err|falh|fail/.test(k))return'erro';
+ return'info';
+}
+function remoteItemPending(item){
+ if(!item)return false;
+ const st=String(item.status||'').toLowerCase();
+ if(/aprov|recus|reject|done|conclu|resolv|erro|error|falh|fail|lido|read/.test(st))
+  return false;
+ if(st)return /pend|aguard|wait|aberto|open|novo|new/.test(st);
+ return remoteItemKind(item.kind)==='aprovacao';
+}
+function remoteNormalizeInbox(data){
+ const raw=data&&Array.isArray(data.items)?data.items:[];
+ const items=raw.filter(x=>x&&x.id!=null).map(x=>({
+  id:String(x.id),kind:remoteItemKind(x.kind),
+  title:String(x.title||'Pendência do PC').slice(0,160),
+  detail:String(x.detail||'').slice(0,2000),
+  diff:Array.isArray(x.diff)?x.diff.slice(0,200).map(d=>({
+   type:String((d&&d.type)||'ctx'),text:String((d&&d.text)||'').slice(0,300)})):[],
+  path:String(x.path||''),agentName:String(x.agentName||''),
+  created:x.created||null,status:String(x.status||''),
+  result:String(x.result||'').slice(0,4000),
+  source:String(x.source||'pc')}));
+ const pending=(data&&typeof data.pending==='number')
+  ?data.pending:items.filter(remoteItemPending).length;
+ return{items:items,pending:pending,version:String((data&&data.version)||'')};
+}
+function remoteDiffSummary(diff){
+ let added=0,removed=0;
+ (diff||[]).forEach(d=>{
+  const t=String((d&&d.type)||'').toLowerCase();
+  if(t==='+'||/add|novo|inser/.test(t))added++;
+  else if(t==='-'||/del|remov|exclu/.test(t))removed++;
+ });
+ return{added:added,removed:removed,total:(diff||[]).length};
+}
+function remoteDiffSign(type){
+ const t=String(type||'').toLowerCase();
+ if(t==='+'||/add|novo|inser/.test(t))return'+';
+ if(t==='-'||/del|remov|exclu/.test(t))return'-';
+ return' ';
+}
+function remoteNewPending(prevSeenIds,items){
+ const seen=new Set((prevSeenIds||[]).map(String));
+ return (items||[]).filter(x=>remoteItemPending(x)&&!seen.has(String(x.id)));
+}
+function specSlug(text){
+ return String(text||'projeto').toLowerCase().normalize('NFD')
+  .replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-')
+  .replace(/^-+|-+$/g,'').slice(0,40)||'projeto';
+}
+function specGenerate(idea,projectName){
+ const clean=String(idea||'').trim().slice(0,600);
+ const name=String(projectName||'Projeto').trim()||'Projeto';
+ const isGame=/jogo|game|quiz/i.test(clean);
+ const isDoc=/documento|relatorio|relatório|planilha|texto|apresenta/i.test(clean);
+ const telas=isGame
+  ?'- Tela inicial: título, como jogar e botão começar\n- Tela do jogo: área principal, placar/estado e pausar\n- Tela final: resultado e jogar de novo'
+  :isDoc
+  ?'- Documento principal organizado em seções\n- Resumo no começo e próximos passos no fim'
+  :'- Página inicial: o que é, benefício principal e chamada pra ação\n- Seção de conteúdo/serviços ou projetos\n- Contato/rodapé com o próximo passo claro';
+ const arquivos=isDoc
+  ?'- documento.md (ou .csv/.json se for dados)\n- README.md explicando o que é e como usar'
+  :'- index.html (estrutura)\n- style.css (visual, responsivo pro celular)\n- script.js (interações)\n- README.md (o que é, como abrir, limites)';
+ const sections=[
+  {id:'objetivo',title:'Objetivo',approved:false,body:
+   'Criar, no projeto "'+name+'": '+(clean||'(descreva a ideia)')+
+   '\nResultado esperado: funciona ao abrir, sem passo manual escondido, e dá pra mostrar pra outra pessoa.'},
+  {id:'telas',title:'Telas / estrutura',approved:false,body:telas+
+   '\nVisual: branco, preto e cinza (sem emoji na interface), ícones SVG, legível no celular.'},
+  {id:'arquivos',title:'Arquivos',approved:false,body:arquivos},
+  {id:'passos',title:'Passos',approved:false,body:
+   '1. Criar a estrutura e o conteúdo principal\n2. Aplicar o visual e deixar responsivo\n3. Ligar as interações (botões/formulário/estado)\n4. Testar o caminho principal e corrigir o que quebrar\n5. README curto com como abrir e limites honestos'},
+  {id:'riscos',title:'Riscos e limites',approved:false,body:
+   '- Modelo grátis pode falhar no meio: conferir arquivo por arquivo na aprovação\n- Sem servidor no celular: nada que precise de backend rodando aqui\n- Não inventar dado/preço/contato: usar texto de exemplo marcado como exemplo'},
+  {id:'criterios',title:'Critérios de pronto',approved:false,body:
+   '- Abre e o caminho principal funciona de ponta a ponta\n- Fica legível no celular (sem rolagem horizontal)\n- Arquivos salvos no projeto e preview conferido\n- README explica como abrir e o que não faz'}];
+ return{idea:clean,project:name,createdAt:Date.now(),sections:sections,
+  checklist:[
+   {text:'Spec aprovada seção por seção',done:false},
+   {text:'Arquivos criados e aprovados no cartão de diff',done:false},
+   {text:'Preview conferido no celular',done:false},
+   {text:'README com como abrir e limites',done:false}]};
+}
+function specToMarkdown(spec){
+ if(!spec)return'';
+ const lines=['# SPEC — '+spec.project,'','Ideia: '+spec.idea,''];
+ (spec.sections||[]).forEach(s=>{
+  lines.push('## '+s.title+(s.approved?' (aprovado)':' (aguardando aprovação)'));
+  lines.push(String(s.body||''),'');
+ });
+ lines.push('## Checklist');
+ (spec.checklist||[]).forEach(c=>
+  lines.push('- ['+(c.done?'x':' ')+'] '+c.text));
+ lines.push('');
+ return lines.join('\n');
+}
+function specPendingSections(spec){
+ return ((spec&&spec.sections)||[]).filter(s=>!s.approved).map(s=>s.title);
+}
+const BACKUP_SECRET_KEYS=['provKeys','githubToken','connectors','remoteToken',
+ 'remoteAddr','apiKeys','tokens','secrets'];
+function backupStripSecrets(obj){
+ if(!obj||typeof obj!=='object')return obj;
+ if(Array.isArray(obj))return obj.map(backupStripSecrets);
+ const out={};
+ Object.keys(obj).forEach(k=>{
+  if(BACKUP_SECRET_KEYS.includes(k))return;
+  if(/token|secret|senha|password|apikey|api_key/i.test(k))return;
+  out[k]=backupStripSecrets(obj[k]);
+ });
+ return out;
+}
+function backupBuild(data,opts){
+ opts=opts||{};data=data||{};
+ const sections={};
+ if(opts.projects)sections.projects=data.projects||null;
+ if(opts.memory)sections.memory=data.memory||null;
+ if(opts.settings)sections.settings=data.settings||null;
+ if(opts.skills)sections.skills=data.skills||null;
+ if(opts.chats)sections.chats=data.chats||null;
+ const backup={tipo:'freecode-backup',versao:1,app:'FreeCode Android',
+  criadoEm:new Date().toISOString(),incluiSegredos:!!opts.includeSecrets,
+  sections:opts.includeSecrets?sections:backupStripSecrets(sections)};
+ if(opts.includeSecrets&&data.secrets)backup.secrets=data.secrets;
+ return backup;
+}
+function backupValidate(obj){
+ if(!obj||typeof obj!=='object')return{ok:false,error:'Arquivo não é um backup do FreeCode (JSON inválido).'};
+ if(obj.tipo!=='freecode-backup')return{ok:false,error:'Arquivo não é um backup do FreeCode (tipo diferente).'};
+ if(!obj.sections||typeof obj.sections!=='object')
+  return{ok:false,error:'Backup sem seções: nada pra importar.'};
+ return{ok:true};
+}
+function backupSummary(obj){
+ const s=(obj&&obj.sections)||{};
+ const proj=s.projects||{};
+ const files=Array.isArray(proj.files)?proj.files:[];
+ return{
+  criadoEm:String((obj&&obj.criadoEm)||''),
+  incluiSegredos:!!(obj&&obj.incluiSegredos),
+  projetos:Array.isArray(proj.list)?proj.list.length:0,
+  arquivos:files.length,
+  notas:s.memory?Object.values(s.memory).reduce((n,v)=>n+(Array.isArray(v)?v.length:0),0):0,
+  conversas:Array.isArray(s.chats)?s.chats.length:0,
+  temConfiguracoes:!!s.settings,temSkills:!!s.skills};
+}
+function publishPlan(provider,paired){
+ const p=String(provider||'github-pages');
+ const names={'github-pages':'GitHub Pages','vercel':'Vercel','netlify':'Netlify'};
+ const name=names[p]||p;
+ if(paired)return{provider:p,name:name,route:'pc',canRemote:true,
+  message:'PC pareado: dá pra pedir pro FreeCode do PC publicar no '+name+'.'};
+ return{provider:p,name:name,route:'zip',canRemote:false,
+  message:'Sem PC pareado, o caminho é o zip pronto pra arrastar no '+name+' (o celular não publica direto sem token).'};
+}
+function visualDiffSummary(before,after){
+ const a=String(before||'').split('\n'),b=String(after||'').split('\n');
+ const setA=new Set(a),setB=new Set(b);
+ const added=b.filter(l=>!setA.has(l)).length;
+ const removed=a.filter(l=>!setB.has(l)).length;
+ return{added:added,removed:removed,same:added===0&&removed===0,
+  beforeLines:a.length,afterLines:b.length,
+  beforeBytes:String(before||'').length,afterBytes:String(after||'').length};
+}
+/*PURE90-END*/
+
+/* ---- v0.9.0 UI: Precisa de voce (PC) ---- */
+let remoteInboxItems=[];let remoteInboxPending=0;
+let remoteInboxBusy=false;const remoteResolving=new Set();
+function remoteSeenIds(){const v=store.get('remoteSeen',[]);return Array.isArray(v)?v:[]}
+function remoteMarkSeen(items){
+ const ids=new Set(remoteSeenIds().map(String));
+ (items||[]).forEach(x=>ids.add(String(x.id)));
+ store.set('remoteSeen',[...ids].slice(-200));
+}
+function notifBridge(){return (window.AndroidBridge&&window.AndroidBridge.notifyPending)?window.AndroidBridge:null}
+function notifStatusText(){
+ const b=notifBridge();
+ if(!b)return'Notificação local: disponível no app Android instalado (aqui é só aviso dentro do app).';
+ let st='';try{st=String(b.notificationStatus())}catch(e){}
+ if(st==='granted')return'Notificações autorizadas: pendência nova do PC avisa aqui mesmo com o app em segundo plano permitido.';
+ if(st==='denied')return'Notificações negadas: o aviso fica só dentro do app (selo no topo + esta tela). Dá pra liberar nas configurações do Android.';
+ return'Notificações ainda não autorizadas: toque em Ativar para o Android pedir a permissão (Android 13+). Sem ela, o aviso fica só dentro do app.';
+}
+function renderNotifState(){const el=$('notifState');if(el)el.textContent=notifStatusText()}
+function requestNotifPermission(){
+ const b=notifBridge();
+ if(!b){renderNotifState();return}
+ try{
+  const st=String(b.requestNotificationPermission());
+  if(st==='requested'){
+   const el=$('notifState');
+   if(el)el.textContent='O Android vai perguntar agora: é só pra avisar quando o PC pareado precisar de você (aprovação/resultado/erro). Se negar, o aviso continua dentro do app.';
+  }else renderNotifState();
+ }catch(e){renderNotifState()}
+}
+window.__notifPermission=function(){renderNotifState()};
+function notifyRemoteNew(items){
+ const b=notifBridge();
+ items.slice(0,3).forEach(x=>{
+  const title=x.kind==='aprovacao'?'PC precisa da sua aprovação'
+   :x.kind==='erro'?'Erro numa tarefa do PC':'Resultado do PC';
+  if(b){try{b.notifyPending(title,String(x.title||'').slice(0,140),String(x.id))}catch(e){}}
+  inboxPush(x.kind==='aprovacao'?'aprovação':x.kind,
+   'PC: '+x.title,(x.detail||x.result||'').slice(0,300),{type:'open-precisa'});
+ });
+ if(items.length>3&&b){
+  try{b.notifyPending('PC precisa de você',
+   items.length+' pendências novas esperando em Precisa de você.','resumo')}catch(e){}
+ }
+}
+function remoteKindLabel(kind){
+ return kind==='aprovacao'?'Aprovação':kind==='resultado'?'Resultado'
+  :kind==='erro'?'Erro':'Aviso';
+}
+function renderRemoteInbox(msg){
+ const state=$('remoteInboxState');const list=$('remoteInboxList');
+ renderNotifState();
+ if(state){
+  if(msg)state.textContent=msg;
+  else if(!remoteToken())state.textContent='Nenhum PC pareado: pareie em Conectar ao PC (mesma Wi-Fi) pra aprovar do celular.';
+  else if(!remoteInboxItems.length)state.textContent='Sincronizado com o PC: nenhuma pendência por lá agora.';
+  else state.textContent=remoteInboxPending+' pendência(s) do PC esperando você · '+remoteInboxItems.length+' item(ns) sincronizado(s).';
+ }
+ if(!list)return;
+ list.innerHTML=remoteInboxItems.map((x,i)=>{
+  const pend=remoteItemPending(x);
+  const sum=remoteDiffSummary(x.diff);
+  const diffHtml=x.diff.length?'<div class="diffbox">'+x.diff.slice(0,40).map(d=>{
+   const sign=remoteDiffSign(d.type);
+   const cls=sign==='+'?'dadd':sign==='-'?'ddel':'dctx';
+   return '<span class="'+cls+'">'+esc(sign+' '+d.text)+'</span>';
+  }).join('')+(x.diff.length>40?'<span class="dctx">... e mais '+(x.diff.length-40)+' linha(s)</span>':'')+'</div>':'';
+  const meta=[x.agentName?'agente: '+x.agentName:'',x.path?'arquivo: '+x.path:'',
+   x.diff.length?('+'+sum.added+' / -'+sum.removed+' linhas'):'',
+   x.status?'status: '+x.status:''].filter(Boolean).join(' · ');
+  const busy=remoteResolving.has(x.id);
+  const acts=pend&&x.kind==='aprovacao'
+   ?'<div class="acts"><button class="smallbtn pri" '+(busy?'disabled':'')+' onclick="remoteResolveUI('+i+',true)">Aprovar</button>'+
+    '<button class="smallbtn danger" '+(busy?'disabled':'')+' onclick="remoteResolveUI('+i+',false)">Recusar</button></div>'
+   :(x.result||x.detail?'<div class="acts"><button class="smallbtn" onclick="remoteToggleResult('+i+')">Ver resultado</button></div>':'');
+  return '<div class="card inboxitem '+(x.kind==='aprovacao'?'aprovacao':x.kind)+(pend?'':' lida')+'"><b>'+esc(x.title)+'</b>'+
+   '<span class="badge cat" style="margin-left:6px">'+remoteKindLabel(x.kind)+' · PC</span>'+
+   (pend?'<span class="badge" style="margin-left:6px">pendente</span>':'')+
+   '<small>'+esc(meta)+(x.detail?'<br>'+esc(x.detail.slice(0,500)):'')+'</small>'+
+   diffHtml+
+   '<div id="remoteResult'+i+'" style="display:none"><small style="white-space:pre-wrap">'+esc(x.result||x.detail||'Sem resultado detalhado.')+'</small></div>'+
+   acts+'</div>';
+ }).join('');
+ updateInboxBadge();
+}
+function remoteToggleResult(i){
+ const el=$('remoteResult'+i);if(!el)return;
+ el.style.display=el.style.display==='none'?'block':'none';
+}
+async function syncRemoteInbox(manual){
+ const addr=remoteAddr(),token=remoteToken();
+ if(!addr||!token){remoteInboxItems=[];remoteInboxPending=0;renderRemoteInbox();return false}
+ if(remoteInboxBusy)return false;
+ if(!manual&&typeof document!=='undefined'&&document.visibilityState!=='visible')return false;
+ remoteInboxBusy=true;
+ try{
+  const r=await fetchTimeout('http://'+addr+'/api/remote/inbox',
+   {headers:{Authorization:'Bearer '+token}},7000);
+  let data={};try{data=await r.json()}catch(e){}
+  if(r.status===401){
+   store.set('remoteToken','');remoteInboxItems=[];remoteInboxPending=0;
+   renderRemoteInbox('O pareamento não vale mais (token recusado pelo PC). Gere um código novo lá e pareie de novo.');
+   return false;
+  }
+  if(r.status===404){
+   renderRemoteInbox('O PC pareado ainda não tem a caixa "Precisa de você" sincronizada (respondeu 404). Atualize o FreeCode do PC pra versão nova; até lá, aprovações continuam no PC.');
+   return false;
+  }
+  if(!r.ok)throw new Error(data.error||('HTTP '+r.status));
+  const norm=remoteNormalizeInbox(data);
+  const fresh=remoteNewPending(remoteSeenIds(),norm.items);
+  remoteInboxItems=norm.items;remoteInboxPending=norm.pending;
+  remoteMarkSeen(norm.items);
+  renderRemoteInbox();
+  if(fresh.length)notifyRemoteNew(fresh);
+  return true;
+ }catch(e){
+  renderRemoteInbox(manual?remoteNetError(addr)
+   :'Sem contato com o PC agora ('+addr+'). Ao voltar pra mesma Wi-Fi com o FreeCode do PC aberto, sincroniza sozinho.');
+  return false;
+ }finally{remoteInboxBusy=false}
+}
+async function remoteResolveUI(index,approved){
+ const item=remoteInboxItems[index];if(!item)return;
+ const addr=remoteAddr(),token=remoteToken();
+ if(!addr||!token){renderRemoteInbox('Pareie com o PC primeiro (Conectar ao PC).');return}
+ if(!approved&&!confirm('Recusar "'+item.title+'" no PC? A tarefa não vai executar isso.'))return;
+ remoteResolving.add(item.id);renderRemoteInbox();
+ try{
+  const r=await fetchTimeout('http://'+addr+'/api/remote/inbox/resolve',
+   {method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
+    body:JSON.stringify({id:item.id,approved:!!approved})},9000);
+  let data={};try{data=await r.json()}catch(e){}
+  if(r.status===404)throw new Error('O PC ainda não aceita aprovar pelo celular (404). Atualize o FreeCode do PC; por enquanto aprove lá.');
+  if(!r.ok||data.ok===false)throw new Error(data.error||('O PC recusou (HTTP '+r.status+').'));
+  if(data.item){
+   const norm=remoteNormalizeInbox({items:[data.item]});
+   if(norm.items.length)remoteInboxItems[index]=norm.items[0];
+  }else{
+   item.status=approved?'aprovado':'recusado';
+  }
+  remoteInboxPending=remoteInboxItems.filter(remoteItemPending).length;
+  renderRemoteInbox((approved?'Aprovado':'Recusado')+' no PC: '+item.title);
+ }catch(e){
+  renderRemoteInbox('Não deu pra '+(approved?'aprovar':'recusar')+': '+e.message);
+ }finally{remoteResolving.delete(item.id)}
+}
+let remotePollTimer=null;
+function startRemotePolling(){
+ if(remotePollTimer)return;
+ remotePollTimer=setInterval(()=>{
+  if(document.visibilityState==='visible'&&remoteToken()&&!acctLocked)
+   syncRemoteInbox(false);
+ },8000);
+ document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&remoteToken()&&!acctLocked)
+   syncRemoteInbox(false);
+ });
+}
+
+/* ---- v0.9.0 UI: Modo Spec leve ---- */
+let curSpec=null;
+function specStoreKey(){return 'spec:'+curProject}
+function specMsg(t){const el=$('specMsg');if(el)el.textContent=t||''}
+function specPersist(){if(curSpec)store.set(specStoreKey(),curSpec)}
+function specGenerateUI(){
+ const idea=$('specIdea').value.trim();
+ if(!idea){specMsg('Escreva a ideia primeiro (uma frase já basta).');$('specIdea').focus();return}
+ curSpec=specGenerate(idea,curProj().name);
+ specPersist();renderSpec();
+ specMsg('Spec gerada. Edite e aprove seção por seção; depois salve o SPEC.md ou mande codificar.');
+}
+function specLoadSaved(){
+ const saved=store.get(specStoreKey(),null);
+ if(saved&&saved.sections){curSpec=saved;$('specIdea').value=saved.idea||'';renderSpec();
+  specMsg('Spec salva deste projeto recarregada.')}
+ else specMsg('Nenhuma spec salva neste projeto ainda. Gere uma a partir da ideia.');
+}
+function renderSpec(){
+ const box=$('specSections');const chk=$('specChecklist');
+ if(!box||!chk)return;
+ if(!curSpec){box.innerHTML='<p class="countline">Nenhuma spec ainda: descreva a ideia e toque em Gerar spec.</p>';chk.innerHTML='';return}
+ box.innerHTML=curSpec.sections.map((s,i)=>
+  '<div class="specsec'+(s.approved?' approved':'')+'"><b>'+esc(s.title)+'</b>'+
+  '<span class="badge '+(s.approved?'':'cat')+'" style="margin-left:6px">'+(s.approved?'aprovado':'aguardando')+'</span>'+
+  '<textarea id="specSec'+i+'" oninput="specEdit('+i+',this.value)">'+esc(s.body)+'</textarea>'+
+  '<div class="acts"><button class="smallbtn '+(s.approved?'':'pri')+'" onclick="specToggleApprove('+i+')">'+
+  (s.approved?'Desaprovar seção':'Aprovar seção')+'</button></div></div>').join('');
+ chk.innerHTML=curSpec.checklist.map((c,i)=>
+  '<label><input type="checkbox" '+(c.done?'checked':'')+' onchange="specCheck('+i+',this.checked)"> '+esc(c.text)+'</label>').join('');
+ const pend=specPendingSections(curSpec);
+ const btn=$('specCodeBtn');
+ if(btn)btn.textContent=pend.length
+  ?'Codificar (faltam aprovar: '+pend.join(', ')+')'
+  :'Codificar seguindo a spec aprovada';
+}
+function specEdit(i,value){
+ if(!curSpec||!curSpec.sections[i])return;
+ curSpec.sections[i].body=value;
+ if(curSpec.sections[i].approved){curSpec.sections[i].approved=false;
+  const ta=$('specSec'+i);const box=ta&&ta.closest?ta.closest('.specsec'):null;
+  if(box){box.classList.remove('approved');
+   const badge=box.querySelector('.badge');
+   if(badge){badge.textContent='aguardando';badge.classList.add('cat')}}
+  const pend=specPendingSections(curSpec);const btn=$('specCodeBtn');
+  if(btn)btn.textContent='Codificar (faltam aprovar: '+pend.join(', ')+')'}
+ specPersist();
+}
+function specToggleApprove(i){
+ if(!curSpec||!curSpec.sections[i])return;
+ const ta=$('specSec'+i);if(ta)curSpec.sections[i].body=ta.value;
+ curSpec.sections[i].approved=!curSpec.sections[i].approved;
+ specPersist();renderSpec();
+}
+function specApproveAll(){
+ if(!curSpec){specMsg('Gere a spec primeiro.');return}
+ curSpec.sections.forEach((s,i)=>{const ta=$('specSec'+i);if(ta)s.body=ta.value;s.approved=true});
+ if(curSpec.checklist[0])curSpec.checklist[0].done=true;
+ specPersist();renderSpec();specMsg('Todas as seções aprovadas.');
+}
+function specCheck(i,done){
+ if(!curSpec||!curSpec.checklist[i])return;
+ curSpec.checklist[i].done=!!done;specPersist();
+}
+function specSaveMd(){
+ if(!curSpec){specMsg('Gere a spec primeiro.');return}
+ try{
+  wsSnapshot(['SPEC.md'],'salvar SPEC.md');
+  wsWriteText('SPEC.md',specToMarkdown(curSpec));
+  specMsg('SPEC.md salvo de verdade no projeto '+curProj().name+' (Mais → Arquivos).');
+ }catch(e){specMsg('Não consegui salvar o SPEC.md: '+e.message)}
+}
+function specCode(){
+ if(!curSpec){specMsg('Gere a spec primeiro.');return}
+ const pend=specPendingSections(curSpec);
+ if(pend.length){specMsg('Aprove antes de codificar: faltam '+pend.join(', ')+'.');return}
+ specSaveMd();
+ closeSheet('hub');
+ S.mode='Build';renderAll();
+ ask('Codifique seguindo EXATAMENTE esta spec aprovada (também salva como SPEC.md no projeto), criando os arquivos de verdade:\n\n'+
+  specToMarkdown(curSpec),false);
+}
+
+/* ---- v0.9.0 UI: Backup do aparelho ---- */
+let backupPendingImport=null;
+function backupMsg(t){const el=$('backupMsg');if(el)el.textContent=t||''}
+function backupCollectFiles(){
+ const files=[];const original=curProject;
+ try{
+  projects.forEach(p=>{
+   curProject=p.id;
+   wsWalk('').forEach(f=>{
+    const bytes=wsReadBytes(f.path);
+    if(bytes)files.push({projectId:p.id,path:f.path,size:bytes.length,b64:wsB64(bytes)});
+   });
+  });
+ }finally{curProject=original}
+ return files;
+}
+function bkB64(bytes){let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));return btoa(bin)}
+function bkUnB64(text){const bin=atob(text);const out=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out}
+async function bkKey(password,salt){
+ const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:120000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function backupEncryptText(text,password){
+ const salt=crypto.getRandomValues(new Uint8Array(16));
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const key=await bkKey(password,salt);
+ const data=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,new TextEncoder().encode(text)));
+ return {tipo:'freecode-backup-cifrado',versao:1,criadoEm:new Date().toISOString(),
+  incluiSegredos:true,cifrado:true,salt:bkB64(salt),iv:bkB64(iv),data:bkB64(data)};
+}
+async function backupDecryptText(obj,password){
+ const key=await bkKey(password,bkUnB64(obj.salt));
+ const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bkUnB64(obj.iv)},key,bkUnB64(obj.data));
+ return new TextDecoder().decode(plain);
+}
+async function backupExport(mode){
+ const includeSecrets=$('bkSecrets').checked;
+ const bkPass=($('bkPassword')&&$('bkPassword').value)||'';
+ if(includeSecrets){
+  if(bkPass.length<6){backupMsg('Pra incluir segredos, defina uma senha de pelo menos 6 caracteres — o arquivo sai cifrado com ela.');return}
+  if(!window.crypto||!crypto.subtle){backupMsg('Este aparelho/WebView não expõe criptografia (WebCrypto), então não vou exportar segredos sem cifrar. Exporte sem segredos ou use o backup do PC.');return}
+  if(!confirm('Incluir segredos cifrados com senha? Sem a senha, nem você abre esse arquivo depois. Guarde a senha separada.'))return;
+ }
+ const opts={projects:$('bkProjects').checked,memory:$('bkMemory').checked,
+  settings:$('bkSettings').checked,skills:$('bkSkills').checked,
+  chats:$('bkChats').checked,includeSecrets:includeSecrets};
+ if(!opts.projects&&!opts.memory&&!opts.settings&&!opts.skills&&!opts.chats){
+  backupMsg('Marque pelo menos uma seção pra exportar.');return}
+ const data={
+  projects:{list:projects,curProject:curProject,files:opts.projects?backupCollectFiles():[]},
+  memory:projNotes,
+  settings:{model:S.model,effort:S.effort,voice:S.voice,skill:S.skill,
+   theme:store.get('theme',null),themeCustom:store.get('themeCustom',null),
+   specId:activeSpecId,specName:activeSpecName,goal:store.get('goal','')},
+  skills:{storeState:store.get('storeState',null),
+   storeCustomItems:store.get('storeCustomItems',null),teams:customTeams()},
+  chats:sessions.map(s=>({title:s.title,project:s.project||'geral',
+   msgs:(s.msgs||[]).map(m=>({r:m.r,c:m.c,err:m.err}))})),
+  secrets:includeSecrets?{provKeys:store.get('provKeys',null),
+   githubToken:store.get('githubToken',''),connectors:store.get('connectors',null),
+   remoteAddr:remoteAddr(),remoteToken:remoteToken()}:null};
+ const backup=backupBuild(data,opts);
+ let text=JSON.stringify(backup);
+ if(includeSecrets){
+  try{text=JSON.stringify(await backupEncryptText(text,bkPass))}
+  catch(e){backupMsg('Não consegui cifrar o backup: '+e.message);return}
+ }
+ const bytes=wsEnc(text);
+ const name='freecode-backup-'+new Date().toISOString().slice(0,10)+'.freecode-backup';
+ if(mode==='save'&&wsNative()&&AndroidBridge.saveBytesAs){
+  AndroidBridge.saveBytesAs(name,'application/json',wsB64(bytes));
+  backupMsg('Escolha onde salvar o backup ('+wsFmtSize(bytes.length)+', segredos '+(includeSecrets?'INCLUÍDOS':'fora')+').');
+ }else if(wsNative()&&AndroidBridge.shareBytes){
+  AndroidBridge.shareBytes(name,'application/json',wsB64(bytes));
+  backupMsg('Backup pronto pra compartilhar ('+wsFmtSize(bytes.length)+', segredos '+(includeSecrets?'INCLUÍDOS':'fora')+').');
+ }else{
+  wsDownloadBlob(bytes,name,'application/json');
+  backupMsg('Backup baixado ('+wsFmtSize(bytes.length)+').');
+ }
+}
+async function backupImportFile(input){
+ const f=(input.files||[])[0];input.value='';
+ const box=$('backupPreview');
+ if(!f)return;
+ try{
+  let obj=JSON.parse(await f.text());
+  if(obj&&obj.tipo==='freecode-backup-cifrado'){
+   if(!window.crypto||!crypto.subtle)throw new Error('este aparelho não expõe WebCrypto pra abrir backup cifrado');
+   const pass=prompt('Esse backup está cifrado (tem segredos). Digite a senha dele:')||'';
+   if(!pass)throw new Error('senha não informada, nada importado');
+   try{obj=JSON.parse(await backupDecryptText(obj,pass))}
+   catch(e){throw new Error('senha errada ou arquivo corrompido — nada importado')}
+  }
+  const valid=backupValidate(obj);
+  if(!valid.ok){box.innerHTML='<div class="card"><b>Não importei</b><small>'+esc(valid.error)+'</small></div>';return}
+  backupPendingImport=obj;
+  const sum=backupSummary(obj);
+  box.innerHTML='<div class="card"><b>Prévia do backup</b><small>'+
+   'Criado em: '+esc(sum.criadoEm||'data não informada')+'<br>'+
+   sum.projetos+' projeto(s) · '+sum.arquivos+' arquivo(s) · '+sum.notas+' nota(s) de memória · '+
+   sum.conversas+' conversa(s)<br>Configurações: '+(sum.temConfiguracoes?'sim':'não')+
+   ' · Skills/equipes: '+(sum.temSkills?'sim':'não')+
+   '<br>Segredos no arquivo: '+(sum.incluiSegredos?'SIM (só entram se você marcar abaixo)':'não')+
+   '</small>'+
+   (sum.incluiSegredos?'<label style="display:flex;gap:8px;margin-top:8px"><input type="checkbox" id="bkImportSecrets"> Importar também os segredos deste arquivo</label>':'')+
+   '<div class="acts"><button class="smallbtn pri" onclick="backupApplyImport()">Importar agora (substitui as seções do arquivo)</button>'+
+   '<button class="smallbtn" onclick="backupCancelImport()">Cancelar</button></div></div>';
+ }catch(e){
+  box.innerHTML='<div class="card"><b>Não importei</b><small>Não consegui ler esse arquivo como backup: '+esc(e.message)+'</small></div>';
+ }
+}
+function backupCancelImport(){backupPendingImport=null;$('backupPreview').innerHTML='';backupMsg('Importação cancelada, nada mudou.')}
+function backupApplyImport(){
+ const obj=backupPendingImport;if(!obj)return;
+ if(!confirm('Importar este backup? As seções que vierem nele substituem as atuais desta conta neste aparelho.'))return;
+ const s=obj.sections||{};
+ try{
+  if(s.projects&&Array.isArray(s.projects.list)&&s.projects.list.length){
+   const byId={};projects.forEach(p=>{byId[p.id]=p});
+   s.projects.list.forEach(p=>{if(p&&p.id)byId[p.id]=p});
+   projects=Object.values(byId);
+   if(s.projects.curProject&&byId[s.projects.curProject])curProject=s.projects.curProject;
+   saveProjects();
+   const original=curProject;
+   (s.projects.files||[]).forEach(f=>{
+    const path=wsSafePath(f.path);if(!path||!f.b64)return;
+    curProject=byId[f.projectId]?f.projectId:original;
+    try{wsWriteBytes(path,wsUnB64(f.b64))}catch(e){}
+   });
+   curProject=original;saveProjects();
+  }
+  if(s.memory&&typeof s.memory==='object'){projNotes=s.memory;store.set('notes',projNotes)}
+  if(s.settings){
+   if(s.settings.model){S.model=s.settings.model;store.set('model',S.model)}
+   if(s.settings.effort){S.effort=s.settings.effort;store.set('effort',S.effort)}
+   if(typeof s.settings.voice==='boolean'){S.voice=s.settings.voice;store.set('voice',S.voice)}
+   if(s.settings.theme)store.set('theme',s.settings.theme);
+   if(s.settings.themeCustom)store.set('themeCustom',s.settings.themeCustom);
+   if(s.settings.goal!=null)store.set('goal',s.settings.goal);
+  }
+  if(s.skills){
+   if(s.skills.storeState)store.set('storeState',s.skills.storeState);
+   if(s.skills.storeCustomItems)store.set('storeCustomItems',s.skills.storeCustomItems);
+   if(Array.isArray(s.skills.teams))store.set('teams',s.skills.teams);
+  }
+  if(Array.isArray(s.chats)&&s.chats.length){
+   sessions=s.chats;cur=0;ensureProjSession();saveSessions();
+  }
+  const wantSecrets=$('bkImportSecrets')&&$('bkImportSecrets').checked;
+  if(obj.incluiSegredos&&obj.secrets&&wantSecrets){
+   if(obj.secrets.provKeys)store.set('provKeys',obj.secrets.provKeys);
+   if(obj.secrets.githubToken)store.set('githubToken',obj.secrets.githubToken);
+   if(obj.secrets.connectors)store.set('connectors',obj.secrets.connectors);
+   if(obj.secrets.remoteAddr)store.set('remoteAddr',obj.secrets.remoteAddr);
+   if(obj.secrets.remoteToken)store.set('remoteToken',obj.secrets.remoteToken);
+  }
+  backupPendingImport=null;$('backupPreview').innerHTML='';
+  renderAll();renderWs();
+  backupMsg('Backup importado nesta conta. Confira Projetos, Arquivos e conversas; tema/modelo valem já (se algo parecer antigo, feche e abra o app).');
+  sysMsg('Backup importado: projetos, arquivos e dados das seções escolhidas foram restaurados neste aparelho.');
+ }catch(e){backupMsg('Importação falhou no meio: '+e.message+' Confira o que entrou antes de tentar de novo.')}
+}
+
+/* ---- v0.9.0 UI: Publicar leve ---- */
+function pubMsg(t){const el=$('pubMsg');if(el)el.textContent=t||''}
+function renderPublish(){
+ const nameEl=$('pubProjName');if(nameEl)nameEl.textContent=curProj().name;
+ const repo=$('pubRepo');
+ if(repo&&!repo.value)repo.value=specSlug(curProj().name);
+ const files=wsWalk('');
+ const total=files.reduce((n,f)=>n+(f.size||0),0);
+ const hasIndex=files.some(f=>f.path==='index.html');
+ const plan=publishPlan($('pubProvider')?$('pubProvider').value:'github-pages',!!remoteToken());
+ const el=$('pubCheck');
+ if(el)el.textContent=files.length
+  ?files.length+' arquivo(s) no projeto ('+wsFmtSize(total)+') · index.html '+(hasIndex?'presente':'NÃO encontrado (site estático costuma precisar dele na raiz)')+' · '+plan.message
+  :'Projeto vazio: crie os arquivos no chat ou em Arquivos antes de publicar.';
+}
+async function publishViaPC(){
+ const provider=$('pubProvider').value;
+ const repoName=($('pubRepo').value.trim()||specSlug(curProj().name));
+ const plan=publishPlan(provider,!!remoteToken());
+ if(!plan.canRemote){pubMsg(plan.message+' Pareie em Conectar ao PC ou use o zip acima.');return}
+ pubMsg('Pedindo pro PC publicar no '+plan.name+' como "'+repoName+'"...');
+ try{
+  const r=await fetchTimeout('http://'+remoteAddr()+'/api/remote/publish',
+   {method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+remoteToken()},
+    body:JSON.stringify({provider:provider,repoName:repoName})},30000);
+  let data={};try{data=await r.json()}catch(e){}
+  if(r.status===404){pubMsg('O PC pareado ainda não conhece publicar pelo celular (404). Atualize o FreeCode do PC ou use o zip pronto pra arrastar — não fingi que publiquei.');return}
+  if(r.status===401){pubMsg('Pareamento recusado pelo PC. Gere um código novo lá e pareie de novo.');return}
+  if(!r.ok||data.ok===false)throw new Error(data.error||data.message||('HTTP '+r.status));
+  pubMsg('Publicado pelo PC'+(data.url?': '+data.url:'')+(data.message?' — '+data.message:''));
+  inboxPush('resultado','Publicado no '+plan.name,(data.url||data.message||repoName),{type:'open-precisa'});
+ }catch(e){
+  pubMsg('Não deu pra publicar pelo PC: '+e.message+' O zip pronto continua sendo o caminho garantido.');
+ }
+}
+
+/* ---- v0.9.0 UI: Teste visual leve ---- */
+let visualAntes=null;let visualDepois=null;
+function visualSourceHtml(){
+ const src=$('visSource')?$('visSource').value:'projeto';
+ if(src==='preview')return{html:$('prevHtml').value||'',label:'HTML da aba Preview'};
+ const raw=wsReadText('index.html');
+ if(raw==null)return null;
+ return{html:wsInlineHtml(raw,rel=>wsReadText(rel.replace(/^\.\//,''))),
+  label:'index.html do projeto '+curProj().name};
+}
+function visualCapture(which){
+ const got=visualSourceHtml();
+ const msg=$('visMsg');
+ if(!got||!got.html.trim()){
+  if(msg)msg.textContent='Não achei HTML pra capturar (crie o index.html do projeto ou cole HTML na aba Preview).';
+  return;
+ }
+ const snap={html:got.html,label:got.label,ts:new Date().toLocaleTimeString('pt-BR')};
+ if(which==='antes'){visualAntes=snap;$('visAntes').srcdoc=snap.html;
+  $('visAntesInfo').textContent='· '+snap.ts}
+ else{visualDepois=snap;$('visDepois').srcdoc=snap.html;
+  $('visDepoisInfo').textContent='· '+snap.ts}
+ if(msg)msg.textContent='Capturado ('+which+'): '+snap.label+' às '+snap.ts+'.';
+ renderVisualDiff();
+}
+function renderVisualDiff(){
+ const el=$('visDiff');if(!el)return;
+ if(!visualAntes||!visualDepois){
+  el.textContent='Capture antes e depois pra ver o resumo da mudança.';return}
+ const d=visualDiffSummary(visualAntes.html,visualDepois.html);
+ el.textContent=d.same
+  ?'Sem mudança de HTML entre antes e depois ('+d.beforeLines+' linhas).'
+  :'Mudança: +'+d.added+' linha(s) nova(s), -'+d.removed+' removida(s) · '+
+   d.beforeLines+' → '+d.afterLines+' linhas · '+wsFmtSize(d.beforeBytes)+' → '+wsFmtSize(d.afterBytes)+
+   '. Confira o visual lado a lado acima.';
+}
+
+/* ---- v0.9.0 integracao: abas, comandos, paleta, selo, boot ---- */
+Object.assign(HUB_TITLES,{spec:'Modo Spec',backup:'Backup do aparelho',
+ publicar:'Publicar',visual:'Teste visual'});
+const __openHubTabV90=openHubTab;
+openHubTab=function(tab){__openHubTabV90(tab);
+ if(tab==='precisa'){renderRemoteInbox();syncRemoteInbox(false)}
+ else if(tab==='spec'){if(!curSpec)specLoadSaved();renderSpec()}
+ else if(tab==='publicar')renderPublish();
+ else if(tab==='visual')renderVisualDiff()};
+COMMANDS.push(
+ ['/spec','Modo Spec: /spec <ideia> gera spec pra aprovar por seção'],
+ ['/backup','Backup do aparelho: exportar/importar arquivo único'],
+ ['/publicar','Publicar: zip pronto ou publicar pelo PC pareado'],
+ ['/visual','Teste visual: antes/depois do preview lado a lado']);
+const __runCommandV90=runCommand;
+runCommand=function(full){
+ const parts=(full||'').trim().split(/\s+/),c=parts[0];
+ if(c==='/spec'){openHub('spec');
+  const idea=full.slice(c.length).trim();
+  if(idea){$('specIdea').value=idea;specGenerateUI()}
+  return}
+ if(c==='/backup')return openHub('backup');
+ if(c==='/publicar'||c==='/publish')return openHub('publicar');
+ if(c==='/visual')return openHub('visual');
+ return __runCommandV90(full)};
+PALETTE_ACTIONS.push(
+ {id:'spec',label:'Modo Spec',desc:'Ideia vira spec aprovada por seção + SPEC.md',
+  keys:'spec especificacao plano ideia aprovar secoes spec.md'},
+ {id:'backup',label:'Backup do aparelho',desc:'Exportar/importar projetos, memória, conversas',
+  keys:'backup exportar importar restaurar copia arquivo unico'},
+ {id:'publicar',label:'Publicar',desc:'Zip pra arrastar ou publicar pelo PC pareado',
+  keys:'publicar deploy github pages vercel netlify site online'},
+ {id:'visual',label:'Teste visual',desc:'Antes/depois do preview lado a lado',
+  keys:'visual teste antes depois preview comparar screenshot print'});
+const __palRunV90=palRun;
+palRun=function(id){
+ if(id==='spec')return openHub('spec');
+ if(id==='backup')return openHub('backup');
+ if(id==='publicar')return openHub('publicar');
+ if(id==='visual')return openHub('visual');
+ return __palRunV90(id)};
+const __updateInboxBadgeV90=updateInboxBadge;
+updateInboxBadge=function(){
+ __updateInboxBadgeV90();
+ const n=inboxPendingCount(inboxItems())+queuePending(queueJobs()).length+remoteInboxPending;
+ const b=$('inboxBadge');
+ if(b){b.textContent=n>99?'99+':String(n);b.classList.toggle('on',n>0)}
+ const chip=$('inboxChip');if(chip)chip.classList.toggle('attn',n>0)};
+const __inboxActButtonsV90=inboxActButtons;
+inboxActButtons=function(x){
+ if(!x.resolved&&x.action&&x.action.type==='open-precisa')
+  return '<button class="smallbtn pri" onclick="inboxAct(\''+x.id+'\')">Ver em Precisa de você</button>';
+ return __inboxActButtonsV90(x)};
+const __inboxActV90=inboxAct;
+inboxAct=function(id){
+ const x=inboxItems().find(i=>i.id===id);
+ if(x&&x.action&&x.action.type==='open-precisa'){openHub('precisa');return}
+ return __inboxActV90(id)};
+const __pairRemoteV90=pairRemote;
+pairRemote=async function(){await __pairRemoteV90();syncRemoteInbox(false)};
+const __disconnectRemoteV90=disconnectRemote;
+disconnectRemote=function(){__disconnectRemoteV90();
+ remoteInboxItems=[];remoteInboxPending=0;renderRemoteInbox()};
+function bootV90(){
+ if(acctLocked&&curAccountId)return;
+ if(!$('scr-app').classList.contains('on'))return;
+ if(window.__bootedV90)return;window.__bootedV90=true;
+ startRemotePolling();renderRemoteInbox();
+ if(remoteToken())syncRemoteInbox(false);
+ if(!store.get('v90seen',false)){store.set('v90seen',true);
+  sysMsg('Novidades da 0.9.0-beta: Precisa de você agora sincroniza com o PC pareado (aprovar/recusar do celular, com diff e notificação local — sem push: fora da Wi-Fi ou com o app fechado, sincroniza ao abrir). Mais: Modo Spec (/spec, aprova por seção e salva SPEC.md), Backup do aparelho (/backup, arquivo único sem segredos por padrão), Publicar (/publicar, zip pronto ou pelo PC) e Teste visual (/visual, antes/depois do preview).')}}
+const __enterAppV90=enterApp;
+enterApp=function(){__enterAppV90();bootV90()};
+bootV90();
 
 /* init v0.5.0 */
 ensureProjSession();renderProjBar();renderAll();bootV5();
 
+</script><script>
+/* FreeCode v0.9.7 — arvorezinha PIXELADA em cima da textbox (pedido do Nick).
+   Pixel art de verdade: grade 20x17 de rects, shape-rendering crispEdges,
+   sentada na borda superior da caixa. Ao digitar some; vazia, volta. */
+(function () {
+  "use strict";
+  var TREE =
+    '<svg class="fc-pixel-tree" viewBox="0 0 20 17" shape-rendering="crispEdges" aria-hidden="true" focusable="false">' +
+    '<rect x="6" y="0" width="2" height="1" fill="#67cc7a"/><rect x="8" y="0" width="2" height="1" fill="#35a854"/><rect x="4" y="1" width="2" height="1" fill="#67cc7a"/><rect x="6" y="1" width="4" height="1" fill="#35a854"/><rect x="10" y="1" width="2" height="1" fill="#1f7a3d"/><rect x="3" y="2" width="1" height="1" fill="#67cc7a"/><rect x="4" y="2" width="2" height="1" fill="#35a854"/><rect x="6" y="2" width="1" height="1" fill="#e5484d"/><rect x="7" y="2" width="4" height="1" fill="#35a854"/><rect x="11" y="2" width="2" height="1" fill="#1f7a3d"/><rect x="2" y="3" width="1" height="1" fill="#67cc7a"/><rect x="3" y="3" width="6" height="1" fill="#35a854"/><rect x="9" y="3" width="1" height="1" fill="#facc15"/><rect x="10" y="3" width="2" height="1" fill="#35a854"/><rect x="12" y="3" width="2" height="1" fill="#1f7a3d"/><rect x="2" y="4" width="2" height="1" fill="#35a854"/><rect x="4" y="4" width="1" height="1" fill="#f59e0b"/><rect x="5" y="4" width="8" height="1" fill="#35a854"/><rect x="13" y="4" width="2" height="1" fill="#1f7a3d"/><rect x="1" y="5" width="8" height="1" fill="#35a854"/><rect x="9" y="5" width="1" height="1" fill="#ec4899"/><rect x="10" y="5" width="3" height="1" fill="#35a854"/><rect x="13" y="5" width="2" height="1" fill="#1f7a3d"/><rect x="1" y="6" width="1" height="1" fill="#1f7a3d"/><rect x="2" y="6" width="2" height="1" fill="#35a854"/><rect x="4" y="6" width="1" height="1" fill="#facc15"/><rect x="5" y="6" width="8" height="1" fill="#35a854"/><rect x="13" y="6" width="1" height="1" fill="#1f7a3d"/><rect x="2" y="7" width="1" height="1" fill="#1f7a3d"/><rect x="3" y="7" width="5" height="1" fill="#35a854"/><rect x="8" y="7" width="1" height="1" fill="#e5484d"/><rect x="9" y="7" width="3" height="1" fill="#35a854"/><rect x="12" y="7" width="2" height="1" fill="#1f7a3d"/><rect x="3" y="8" width="2" height="1" fill="#1f7a3d"/><rect x="5" y="8" width="6" height="1" fill="#35a854"/><rect x="11" y="8" width="2" height="1" fill="#1f7a3d"/><rect x="4" y="9" width="3" height="1" fill="#1f7a3d"/><rect x="7" y="9" width="2" height="1" fill="#35a854"/><rect x="9" y="9" width="2" height="1" fill="#1f7a3d"/><rect x="2" y="10" width="1" height="1" fill="#8a5a33"/><rect x="6" y="10" width="2" height="1" fill="#8a5a33"/><rect x="12" y="10" width="1" height="1" fill="#8a5a33"/><rect x="4" y="11" width="6" height="1" fill="#8a5a33"/><rect x="6" y="12" width="2" height="1" fill="#8a5a33"/><rect x="6" y="13" width="1" height="1" fill="#8a5a33"/><rect x="7" y="13" width="1" height="1" fill="#6b4226"/><rect x="5" y="14" width="3" height="1" fill="#8a5a33"/><rect x="8" y="14" width="1" height="1" fill="#6b4226"/><rect x="3" y="15" width="8" height="1" fill="#35a854"/><rect x="2" y="16" width="1" height="1" fill="#35a854"/><rect x="3" y="16" width="1" height="1" fill="#43b75d"/><rect x="4" y="16" width="2" height="1" fill="#35a854"/><rect x="6" y="16" width="1" height="1" fill="#43b75d"/><rect x="7" y="16" width="2" height="1" fill="#35a854"/><rect x="9" y="16" width="1" height="1" fill="#43b75d"/><rect x="10" y="16" width="1" height="1" fill="#35a854"/>' +
+    '<g class="fc-bird">BIRD <rect x="15" y="1" width="2" height="1" fill="#38bdf8"/><rect x="14" y="2" width="1" height="1" fill="#38bdf8"/><rect x="15" y="2" width="1" height="1" fill="#10233b"/><rect x="16" y="2" width="2" height="1" fill="#38bdf8"/><rect x="18" y="2" width="1" height="1" fill="#f59e0b"/><rect x="15" y="3" width="3" height="1" fill="#38bdf8"/></g>' +
+    '<rect class="fc-fall-leaf" x="3" y="7" width="1" height="1" fill="#7ed491"/>' +
+    "</svg>" +
+    '<span class="fc-burst" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
+  function start() {
+    var composer = document.querySelector("#composer .box");
+    var input = document.getElementById("prompt");
+    if (!composer || !input || composer.querySelector(".fc-tree")) return;
+    var tree = document.createElement("div");
+    tree.className = "fc-tree fc-tree-pixel";
+    tree.setAttribute("aria-hidden", "true");
+    tree.innerHTML = TREE;
+    composer.appendChild(tree);
+    var visible = null;
+    function sync() {
+      var show = input.value.length === 0;
+      if (show === visible) return;
+      var first = visible === null;
+      visible = show;
+      composer.classList.toggle("fc-tree-on", show);
+      if (first) { tree.classList.toggle("fc-tree-hide", !show); return; }
+      tree.classList.remove("fc-tree-leaving", "fc-tree-returning");
+      void tree.offsetWidth;
+      if (!show) {
+        tree.classList.remove("fc-tree-hide");
+        tree.classList.add("fc-tree-leaving");
+        setTimeout(function () {
+          if (!visible) tree.classList.add("fc-tree-hide");
+          tree.classList.remove("fc-tree-leaving");
+        }, 900);
+      } else {
+        tree.classList.remove("fc-tree-hide");
+        tree.classList.add("fc-tree-returning");
+        setTimeout(function () { tree.classList.remove("fc-tree-returning"); }, 850);
+      }
+    }
+    input.addEventListener("input", sync);
+    input.addEventListener("paste", function () { setTimeout(sync, 0); });
+    setInterval(sync, 150);
+    window.fcTreeSync = sync;
+    sync();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();
 </script></body></html>

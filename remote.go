@@ -146,6 +146,9 @@ func (s *server) startRemote() error {
 	mux.HandleFunc("/api/remote/pair", s.remotePair)
 	mux.HandleFunc("/api/remote/status", s.remoteStatus)
 	mux.HandleFunc("/api/remote/task", s.remoteTask)
+	mux.HandleFunc("/api/remote/inbox", s.remoteInbox)
+	mux.HandleFunc("/api/remote/inbox/resolve", s.remoteInboxResolve)
+	mux.HandleFunc("/api/remote/publish", s.remotePublish)
 	ln, err := net.Listen("tcp", fmt.Sprintf("0.0.0.0:%d", remotePort()))
 	if err != nil {
 		return err
@@ -254,6 +257,7 @@ func (s *server) remoteStatus(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, map[string]any{
 		"ok": true, "version": Version, "mode": s.cfg.Mode,
 		"model": s.cfg.activeProvider().Model, "project": s.cfg.projectDir(),
+		"pending": inboxPendingCount(inboxList()),
 	})
 }
 

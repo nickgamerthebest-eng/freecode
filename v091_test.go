@@ -18,8 +18,8 @@ func isGrayHex(v string) bool {
 }
 
 func TestV091BuiltinThemesOnlyBlackAndWhite(t *testing.T) {
-	if Version != "v0.9.1-beta" {
-		t.Fatalf("versão desktop deveria ser v0.9.1-beta, veio %s", Version)
+	if Version != "v1.0.0-beta" {
+		t.Fatalf("versão desktop deveria ser v1.0.0-beta, veio %s", Version)
 	}
 	if len(builtinThemes) != 2 {
 		t.Fatalf("só 2 temas embutidos, veio %d", len(builtinThemes))

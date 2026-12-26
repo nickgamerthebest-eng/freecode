@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.freecode.app"
-    android:versionCode="11"
-    android:versionName="0.7.1-beta">
+    android:versionCode="19"
+    android:versionName="0.9.0-beta">
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application android:label="FreeCode" android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:theme="@style/AppTheme" android:usesCleartextTraffic="true"
@@ -16,5 +17,9 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <provider android:name=".MainActivity$FilesProvider"
+            android:authorities="com.freecode.app.files"
+            android:exported="false"
+            android:grantUriPermissions="true"/>
     </application>
 </manifest>

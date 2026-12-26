@@ -2178,6 +2178,7 @@
     if (!canvasState.flow.nodes.length) { canvasStatus("O fluxo está vazio.", "err"); return; }
     canvasState.running = true;
     canvasState.nodeStatus = {};
+    window.__fcCanvasBuilding = { flow: canvasState.flow, task, nodeStatus: canvasState.nodeStatus, running: true };
     paintCanvas();
     const box = $("canvas-run-box");
     box.innerHTML = `
@@ -2200,6 +2201,7 @@
         if (ev.type === "canvas-node") {
           const mapped = STATUS_MAP[String(ev.status || "").toLowerCase()] || ["running", ev.status || "rodando"];
           canvasState.nodeStatus[ev.nodeId] = { kind: mapped[0], label: mapped[1], text: ev.text || "" };
+          if (window.__fcCanvasBuilding) window.__fcCanvasBuilding.nodeStatus = canvasState.nodeStatus;
           paintCanvas();
         } else if (ev.type === "approval") {
           box.querySelector('[data-role="approvals"]').appendChild(approvalCard(ev));
@@ -2225,6 +2227,7 @@
       resultBox.textContent = e.message;
     }
     canvasState.running = false;
+    if (window.__fcCanvasBuilding) window.__fcCanvasBuilding.running = false;
   }
 
   /* ================= 6. Memória ================= */

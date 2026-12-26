@@ -16,10 +16,18 @@ const TEAM_STATUS_LABEL = {
   pronto: "pronto", erro: "falhou", cancelado: "cancelado", pausado: "pausado",
 };
 
-/* v0.9.1: agentes distinguíveis por tom de cinza + padrão + etiqueta
-   (nome/status), nunca só pela cor que vem do backend. */
+/* v0.9.3: o prédio da Empresa e o entorno têm cor normal (pedido do
+   Nick); o resto da interface continua branco/preto/cinza. Agente é
+   distinguível por cor do papel + padrão + etiqueta (nome/status),
+   nunca só pela cor. Fora da Empresa (cartão da equipe no chat) o
+   pontinho segue cinza. */
+const AGENT_COLORS = { lider: "#8b5cf6", programador: "#3b82f6", designer: "#ec4899", pesquisador: "#14b8a6", testador: "#f59e0b" };
+const AGENT_COLOR_LIST = ["#8b5cf6", "#3b82f6", "#ec4899", "#14b8a6", "#f59e0b", "#22c55e", "#ef4444", "#06b6d4"];
 const AGENT_GRAYS = { lider: "#ffffff", programador: "#a8a8a8", designer: "#d9d9d9", pesquisador: "#737373", testador: "#c4c4c4" };
 const AGENT_GRAY_LIST = ["#ffffff", "#a8a8a8", "#d9d9d9", "#737373", "#c4c4c4", "#8a8a8a", "#f5f5f5", "#595959"];
+function agentColor(a, idx = 0) {
+  return AGENT_COLORS[a && a.role] || AGENT_COLOR_LIST[Math.abs(idx) % AGENT_COLOR_LIST.length];
+}
 function agentGray(a, idx = 0) {
   return AGENT_GRAYS[a && a.role] || AGENT_GRAY_LIST[Math.abs(idx) % AGENT_GRAY_LIST.length];
 }
@@ -31,12 +39,12 @@ function agentIndex(a) {
 
 /* ---------------- Cliente da equipe (chat + Empresa) ---------------- */
 
-function teamAgentRow(a, idx = 0) {
+function teamAgentRow(a, idx = 0, colorful = false) {
   const row = document.createElement("button");
   row.type = "button";
   row.className = "team-agent-row";
   row.dataset.agentId = a.id;
-  row.innerHTML = `<span class="team-dot" data-pattern="${agentPattern(idx)}" style="background-color:${agentGray(a, idx)}"></span>
+  row.innerHTML = `<span class="team-dot" data-pattern="${agentPattern(idx)}" style="background-color:${colorful ? agentColor(a, idx) : agentGray(a, idx)}"></span>
     <span class="team-agent-main"><b></b><small></small></span>
     <span class="team-status st-${a.status}"></span>`;
   row.querySelector("b").textContent = a.name;
@@ -46,15 +54,15 @@ function teamAgentRow(a, idx = 0) {
   return row;
 }
 
-function renderTeamAgents(container, agents) {
+function renderTeamAgents(container, agents, colorful = false) {
   if (!container) return;
   container.innerHTML = "";
-  (agents || []).forEach((a, i) => container.appendChild(teamAgentRow(a, i)));
+  (agents || []).forEach((a, i) => container.appendChild(teamAgentRow(a, i, colorful)));
 }
 
 function updateTeamUI() {
   if (!teamRun) return;
-  renderTeamAgents($("empresa-agents"), teamRun.agents);
+  renderTeamAgents($("empresa-agents"), teamRun.agents, true); // painel da Empresa: colorido
   if (chatTeamCard) {
     renderTeamAgents(chatTeamCard.querySelector(".team-agents"), teamRun.agents);
     const st = chatTeamCard.querySelector(".team-card-status");

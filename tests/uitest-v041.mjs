@@ -72,7 +72,7 @@ await send("Page.navigate", { url: URL_APP });
 await waitFor(`!document.getElementById('setup').classList.contains('hidden')`, "setup");
 await evalJs(`document.getElementById('setup-finish').click()`);
 await waitFor(`!document.getElementById('app').classList.contains('hidden')`, "app", 30000);
-check("app abriu na v0.9.1", await evalJs(`document.getElementById('version-badge').textContent.includes('0.9.1')`));
+check("app abriu na v0.9.3", await evalJs(`document.getElementById('version-badge').textContent.includes('0.9.3')`));
 
 // regras do projeto pra ter selo no rodapé
 if (PROJ) writeFileSync(`${PROJ}/FREECODE.md`, "# Regras\nSempre chame o usuario de capitao.\n");

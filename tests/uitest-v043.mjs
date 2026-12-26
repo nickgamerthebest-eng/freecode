@@ -72,7 +72,7 @@ await send("Page.navigate", { url: URL_APP });
 await waitFor(`!document.getElementById('setup').classList.contains('hidden')`, "setup");
 await evalJs(`document.getElementById('setup-finish').click()`);
 await waitFor(`!document.getElementById('app').classList.contains('hidden')`, "app", 30000);
-check("app abriu na v0.9.1", await evalJs(`document.getElementById('version-badge').textContent.includes('0.9.1')`));
+check("app abriu na v0.9.3", await evalJs(`document.getElementById('version-badge').textContent.includes('0.9.3')`));
 
 // 1. Sem chave: seletor mostra SÓ Free-Models
 await evalJs(`document.getElementById('model-btn').click()`);

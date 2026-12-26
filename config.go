@@ -9,7 +9,7 @@ import (
 	"sync"
 )
 
-const Version = "v0.9.1-beta"
+const Version = "v1.0.0-beta"
 
 type ProviderCfg struct {
 	BaseURL string `json:"baseURL"`
@@ -71,6 +71,11 @@ type Config struct {
 	GoogleClientID     string `json:"googleClientId,omitempty"`
 	GoogleClientSecret string `json:"googleClientSecret,omitempty"`
 	GoogleOAuthBase    string `json:"googleOAuthBase,omitempty"` // testes/mock; vazio = Google de verdade
+	// v1.0: publicar em 1 clique (tokens só locais, nunca devolvidos à UI)
+	PublishVercelToken  string `json:"publishVercelToken,omitempty"`
+	PublishNetlifyToken string `json:"publishNetlifyToken,omitempty"`
+	PublishVercelBase   string `json:"publishVercelBase,omitempty"`  // testes/mock
+	PublishNetlifyBase  string `json:"publishNetlifyBase,omitempty"` // testes/mock
 
 	mu sync.Mutex `json:"-"`
 }
@@ -245,6 +250,10 @@ func loadConfig() *Config {
 	c.GoogleClientID = saved.GoogleClientID
 	c.GoogleClientSecret = saved.GoogleClientSecret
 	c.GoogleOAuthBase = saved.GoogleOAuthBase
+	c.PublishVercelToken = saved.PublishVercelToken
+	c.PublishNetlifyToken = saved.PublishNetlifyToken
+	c.PublishVercelBase = saved.PublishVercelBase
+	c.PublishNetlifyBase = saved.PublishNetlifyBase
 	if d := os.Getenv("FREECODE_PROJECT"); d != "" {
 		c.ProjectDir = d
 	}
@@ -433,6 +442,8 @@ func (c *Config) clone() *Config {
 		AutoLockMinutes: c.AutoLockMinutes, BackgroundEnabled: c.BackgroundEnabled,
 		BackgroundAutostart: c.BackgroundAutostart, DaemonPort: c.DaemonPort,
 		DaemonMaxConcurrent: c.DaemonMaxConcurrent,
+		PublishVercelToken:  c.PublishVercelToken, PublishNetlifyToken: c.PublishNetlifyToken,
+		PublishVercelBase: c.PublishVercelBase, PublishNetlifyBase: c.PublishNetlifyBase,
 	}
 	if c.Animations != nil {
 		v := *c.Animations

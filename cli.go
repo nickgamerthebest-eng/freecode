@@ -4,7 +4,9 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
+	"time"
 )
 
 var slashCommands = []struct{ Name, Desc string }{
@@ -16,7 +18,11 @@ var slashCommands = []struct{ Name, Desc string }{
 	{"/models", "listar os modelos embutidos"},
 	{"/provider", "ver/trocar o provedor: /provider [id]"},
 	{"/effort", "esforço: /effort [low|medium|high|xhigh|max]"},
-	{"/mode", "ver/trocar o modo: /mode [build|plan]"},
+	{"/mode", "ver/trocar o modo: /mode [build|plan|spec]"},
+	{"/spec", "Modo Spec: /spec [ideia] gera SPEC.md; /spec aprovar|executar"},
+	{"/publicar", "publicar site em 1 clique: /publicar [github|vercel|netlify] [nome]"},
+	{"/backup", "backup/exportar tudo (sem segredos): /backup"},
+	{"/visual", "teste visual antes/depois: /visual [before|after]"},
 	{"/mcp", "listar servidores MCP e ferramentas"},
 	{"/voice", "resposta por voz: /voice [on|off]"},
 	{"/settings", "onde ficam as configurações"},
@@ -205,7 +211,7 @@ func runCLI(cfg *Config) {
 				}
 				fmt.Println("  Troque com /provider <id> e /model <id>. Chaves só em Configurações → API Keys (na janela).")
 			case "/mode":
-				if len(parts) > 1 && (parts[1] == "build" || parts[1] == "plan") {
+				if len(parts) > 1 && (parts[1] == "build" || parts[1] == "plan" || parts[1] == "spec") {
 					cfg.Mode = parts[1]
 					_ = cfg.save()
 				}
@@ -525,6 +531,86 @@ func runCLI(cfg *Config) {
 				} else {
 					fmt.Println("  Uso: /projeto2 | /projeto2 run <config> <tarefa> | /projeto2 chat <run>")
 				}
+			case "/spec":
+				arg := strings.TrimSpace(strings.TrimPrefix(line, "/spec"))
+				if arg == "aprovar" {
+					doc := loadSpec(cfg)
+					for i := range doc.Sections {
+						doc.Sections[i].Approved = true
+					}
+					if saved, err := saveSpec(cfg, doc); err == nil && saved.Approved {
+						fmt.Println("  Spec aprovada por completo (SPEC.md). /spec executar pra codificar seguindo ela.")
+					} else {
+						fmt.Println("  Não consegui aprovar a spec (ela existe?). Gere com /spec <ideia>.")
+					}
+				} else if arg == "executar" {
+					doc := loadSpec(cfg)
+					if !doc.Approved {
+						fmt.Println("  Aprove todas as seções primeiro (/spec aprovar ou na janela, seção por seção).")
+					} else {
+						cfg.Mode = "build"
+						_ = cfg.save()
+						fmt.Println("  Spec aprovada. Peça a tarefa e eu codifico seguindo a spec, marcando o checklist.")
+					}
+				} else if arg != "" {
+					doc := generateSpec(cfg, arg)
+					if saved, err := saveSpec(cfg, doc); err == nil {
+						cfg.Mode = "spec"
+						_ = cfg.save()
+						fmt.Printf("  Spec gerada em %s (%d seções, fonte: %s). Revise, aprove seção por seção na janela ou /spec aprovar.\n", saved.Path, len(saved.Sections), saved.Source)
+					} else {
+						fmt.Println("  Erro ao salvar a spec:", err)
+					}
+				} else {
+					doc := loadSpec(cfg)
+					if !doc.Exists {
+						fmt.Println("  Sem spec ainda. Uso: /spec <sua ideia>")
+					} else {
+						fmt.Printf("  Spec: %s · aprovada=%v · %d seções · checklist %d itens (%s)\n", doc.Idea, doc.Approved, len(doc.Sections), len(doc.Checklist), doc.Path)
+					}
+				}
+			case "/publicar":
+				provider := "github"
+				repoName := ""
+				if len(parts) > 1 {
+					provider = parts[1]
+				}
+				if len(parts) > 2 {
+					repoName = parts[2]
+				}
+				pv := collectPublishFiles(cfg.projectDir())
+				fmt.Printf("  Prévia: %d arquivo(s), %d bytes, index.html=%v. O site fica PÚBLICO.\n", pv.FileCount, pv.TotalSize, pv.HasIndex)
+				for _, warn := range pv.Warnings {
+					fmt.Println("  ⚠", warn)
+				}
+				if approve(ApprovalRequest{Kind: "publish", Title: "Publicar site (" + provider + ")", Detail: cfg.projectDir(), Inside: true}) {
+					if url, note, err := publishSite(cfg, provider, repoName); err != nil {
+						fmt.Println("  Erro ao publicar:", err)
+					} else {
+						fmt.Println("  Publicado:", url, "—", note)
+					}
+				} else {
+					fmt.Println("  Publicação cancelada.")
+				}
+			case "/backup":
+				zipData, manifest, err := buildBackupZip(&server{cfg: cfg}, backupInclude{Account: true, Projects: true, Memory: true, Config: true, Skills: true, Conversations: true}, false, nil)
+				if err != nil {
+					fmt.Println("  Erro no backup:", err)
+				} else {
+					_ = os.MkdirAll(backupDir(), 0o700)
+					name := "freecode-backup-" + time.Now().Format("20060102-150405") + ".freecode-backup"
+					if err := os.WriteFile(filepath.Join(backupDir(), name), zipData, 0o600); err != nil {
+						fmt.Println("  Erro ao gravar backup:", err)
+					} else {
+						fmt.Printf("  Backup sem segredos: %s (%d arquivos, %d bytes). Segredos só na janela, com senha.\n", filepath.Join(backupDir(), name), manifest.FileCount, len(zipData))
+					}
+				}
+			case "/visual":
+				phase := "before"
+				if len(parts) > 1 {
+					phase = parts[1]
+				}
+				fmt.Println(" ", runVisualTool(cfg, map[string]any{"title": "Página do projeto", "phase": phase}))
 			case "/call":
 				fmt.Println("  O Modo Call é por voz na janela do app, aba Call: escolha a voz, converse, e as tarefas combinadas começam ao desligar.")
 			case "/gateway":

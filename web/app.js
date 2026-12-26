@@ -101,7 +101,7 @@ const I18N = {
     ],
     cmdDesc: {
       "/help": "lista todos os comandos", "/start": "executar o plano do modo Plan",
-      "/plan": "modo Plan: só planejar, sem executar", "/build": "modo Build: executar com aprovação",
+      "/plan": "modo Plan: só planejar, sem executar", "/build": "modo Build: executar com aprovação", "/spec": "Modo Spec: spec aprovada antes de codificar", "/publicar": "publicar site em 1 clique", "/backup": "backup/exportar tudo", "/visual": "teste visual antes/depois", "/celular": "avisos e aprovações no celular",
       "/model": "trocar o modelo", "/models": "abrir o seletor de modelos",
       "/provider": "trocar o provedor", "/effort": "trocar o esforço (low…max)",
       "/mode": "ver/trocar o modo", "/mcp": "servidores MCP nas configurações",
@@ -148,7 +148,7 @@ I18N.es = { ...I18N.pt,
   planTitle: "Plan (nada ejecutado aún)", startBtn: "Empezar (/start)", secInfo: "Información",
 };
 
-const SLASH = ["/help","/start","/plan","/build","/agents","/empresa","/github","/projetos","/ide","/assistentes","/equipes","/canvas","/memoria","/tarefas","/navegador","/goal","/stop","/grill-me","/modo","/inbox","/conectores","/banco","/apps","/conta","/paleta","/skill","/skills","/model","/models","/provider","/effort","/mode","/mcp","/voice","/settings","/rules","/compact","/usage","/undo","/test","/clear","/reset","/exit"];
+const SLASH = ["/help","/start","/plan","/build","/spec","/publicar","/backup","/visual","/celular","/agents","/empresa","/github","/projetos","/ide","/assistentes","/equipes","/canvas","/memoria","/tarefas","/navegador","/goal","/stop","/grill-me","/modo","/inbox","/conectores","/banco","/apps","/conta","/paleta","/skill","/skills","/model","/models","/provider","/effort","/mode","/mcp","/voice","/settings","/rules","/compact","/usage","/undo","/test","/clear","/reset","/exit"];
 
 let state = null;
 let setupLang = "pt";
@@ -234,6 +234,10 @@ function renderBadges() {
     b.title = "Modo Plan: nada é executado até você digitar /start";
     box.appendChild(b);
   }
+  { const b = document.createElement("span"); b.className = "footer-badge model-badge";
+    b.innerHTML = icon("cpu", "sm") + "<span></span>";
+    b.querySelector("span").textContent = "modelo: " + currentModel().name;
+    b.title = "Modelo atual (troque no chip do composer)"; box.appendChild(b); }
   const rules = state.rules?.active || [];
   if (rules.length) {
     const b = document.createElement("span");
@@ -453,10 +457,15 @@ function connectEvents() {
   };
 }
 function renderComposer() {
-  $("mode-label").textContent = state.mode === "plan" ? "Plan" : "Build";
-  const mi = state.mode === "plan" ? "list" : "hammer";
+  $("mode-label").textContent = state.mode === "plan" ? "Plan" : state.mode === "spec" ? "Spec" : "Build";
+  const mi = state.mode === "plan" || state.mode === "spec" ? "list" : "hammer";
   if ($("mode-icon").dataset.ic !== mi) { $("mode-icon").innerHTML = icon(mi, "sm"); $("mode-icon").dataset.ic = mi; }
-  $("model-label").textContent = currentModel().name;
+  const cm = currentModel();
+  $("model-label").textContent = cm.name;
+  const provName = (state.presets.find((p) => p.id === state.provider) || {}).name || state.provider;
+  const mp = $("model-provider"); if (mp) mp.textContent = "· " + provName.replace(/\s*\(.*\)$/, "");
+  $("model-btn").title = "Modelo atual: " + cm.name + " (" + provName + ") — clique pra trocar";
+  $("model-btn").setAttribute("aria-label", "Modelo atual: " + cm.name + ", provedor " + provName + ". Trocar modelo");
   $("effort-label").textContent = state.effort;
   $("mode-btn").classList.toggle("plan-active", state.mode === "plan");
   renderBadges();
@@ -612,7 +621,7 @@ $("mode-btn").onclick = () => {
   const opened = togglePopover("mode-picker", $("mode-btn"), () => {
     const box = $("mode-picker");
     box.innerHTML = "";
-    [["build", "Build", t().buildDesc, "hammer"], ["plan", "Plan", t().planDesc, "list"]].forEach(([id, label, desc, ic]) => {
+    [["build", "Build", t().buildDesc, "hammer"], ["plan", "Plan", t().planDesc, "list"], ["spec", "Spec", "Spec completa aprovada seção por seção antes de codificar", "list"]].forEach(([id, label, desc, ic]) => {
       const btn = document.createElement("button");
       btn.className = "opt-row" + (state.mode === id ? " sel" : "");
       btn.innerHTML = `<span class="check">${state.mode === id ? icon("check", "sm") : ""}</span><span><b>${icon(ic, "sm")}<span></span></b><p></p></span>`;
@@ -990,6 +999,29 @@ function showApproval(ev, container) {
     await api("/api/approve", { id: ev.id, allow });
   };
   if (ev.agentName) card.querySelector("h4 span").textContent += " · " + ev.agentName;
+  // Teste visual: se houver captura antes/depois recente, mostra no cartão.
+  fetch("/api/v10/visual/history").then((r) => r.json()).then((data) => {
+    const hist = data.history || [];
+    const before = hist.find((h) => h.phase === "before");
+    const after = hist.find((h) => h.phase === "after");
+    if (!before && !after) return;
+    const box = document.createElement("div");
+    box.className = "approval-visual";
+    box.style.cssText = "display:flex;gap:8px;margin:8px 0;flex-wrap:wrap";
+    [[before, "Antes"], [after, "Depois"]].forEach(([cap, label]) => {
+      if (!cap) return;
+      const fig = document.createElement("figure");
+      fig.style.cssText = "margin:0;flex:1 1 160px;min-width:0";
+      const img = document.createElement("img");
+      img.src = cap.image; img.alt = label + ": " + (cap.title || "");
+      img.style.cssText = "width:100%;border:1px solid var(--border,#444);border-radius:8px;display:block";
+      const capEl = document.createElement("figcaption");
+      capEl.textContent = label + " — teste visual";
+      capEl.style.cssText = "font-size:12px;opacity:.75;margin-top:4px";
+      fig.append(img, capEl); box.appendChild(fig);
+    });
+    card.querySelector(".actions")?.before(box);
+  }).catch(() => {});
   card.querySelector(".btn-allow").onclick = () => decide(true);
   card.querySelector(".btn-deny").onclick = () => decide(false);
   (container || $("chat")).appendChild(card);
@@ -1122,8 +1154,13 @@ async function handleSlash(text) {
       break;
     case "/plan": await setMode("plan"); addInfoMsg("Modo Plan: eu só leio e planejo, não executo nada. Depois /start pra executar."); break;
     case "/build": await setMode("build"); addInfoMsg("Modo Build: executo com a sua aprovação."); break;
+    case "/spec": await setMode("spec"); window.fcV10?.open("spec"); addInfoMsg("Modo Spec: descreva a ideia, aprove cada seção e só depois eu codifico seguindo a spec."); break;
+    case "/publicar": window.fcV10?.open("publicar"); break;
+    case "/backup": window.fcV10?.open("backup"); break;
+    case "/visual": window.fcV10?.open("visual"); break;
+    case "/celular": window.fcV10?.open("celular"); break;
     case "/mode":
-      if (arg === "plan" || arg === "build") await setMode(arg);
+      if (arg === "plan" || arg === "build" || arg === "spec") await setMode(arg);
       addInfoMsg("Modo atual: " + state.mode);
       break;
     case "/models": openModelPicker(); break;

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=FreeCode
+GenericName=Agente de código com IA
+Comment=Agente de código com IA grátis: 20 modelos free sem chave, Empresa 3D, Projeto v2 e Modo Call
+Exec=freecode
+Icon=freecode
+Terminal=false
+Categories=Development;IDE;
+Keywords=ia;ai;codigo;agente;opencode;claude;
+StartupWMClass=FreeCode
+StartupNotify=true

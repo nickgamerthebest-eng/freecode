@@ -784,6 +784,7 @@ func (s *server) routes() http.Handler {
 	// v0.8: temas, loja, editor inteligente, Best-of-N, Modo Call, gateway, atualização
 	registerV08Routes(mux, s)
 	registerProjeto2Routes(mux, s)
+	registerV10Routes(mux, s) // v1.0: publicar, celular, spec, backup, visual
 
 	mux.HandleFunc("/api/reset", func(w http.ResponseWriter, r *http.Request) {
 		s.historyMu.Lock()

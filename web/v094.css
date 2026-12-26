@@ -1,0 +1,108 @@
+/* FreeCode v0.9.4 — capricho visual: pontinhos animados, fontes, organização.
+   Interface branco/preto/cinza; Empresa 3D colorida intacta. */
+@font-face{font-family:"FC Display";src:url("fonts/display.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"FC Texto";src:url("fonts/texto.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"FC Texto";src:url("fonts/texto-bold.woff2") format("woff2");font-weight:600 800;font-display:swap}
+@font-face{font-family:"FC Mono";src:url("fonts/mono.woff2") format("woff2");font-weight:400;font-display:swap}
+:root{
+  --font-display:"FC Display","Segoe UI",system-ui,sans-serif;
+  --font-text:"FC Texto",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --font-mono:"FC Mono",ui-monospace,Consolas,monospace;
+  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;
+  --card-radius:16px;--card-shadow:0 10px 30px rgba(0,0,0,.35);
+  --elastic:cubic-bezier(.34,1.4,.44,1);
+}
+body{font-family:var(--font-text);font-size:15px;line-height:1.55;letter-spacing:.002em}
+h1,h2,h3,.brand,.hero-title,.setup-card h1,.studio-title,.empresa-h,.p2-title{
+  font-family:var(--font-display);letter-spacing:-.015em;line-height:1.18}
+h1{font-size:27px}h2{font-size:21px}h3{font-size:16.5px}
+code,pre,kbd,.mono,.ver-pill,.field-label{font-family:var(--font-mono)}
+.field-label{font-size:11px;letter-spacing:.09em}
+.hint,.tagline{font-size:13px;line-height:1.6}
+button,.chip,.pill,.side-btn{font-family:var(--font-text)}
+.btn-primary,.btn-secondary{font-weight:700;letter-spacing:.01em}
+.msg{line-height:1.62}
+.msg code,.tool-line{font-family:var(--font-mono)}
+
+/* ---------- os 3 pontinhos animados (protagonistas) ---------- */
+.thinking,.fc-thinking{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:14px;padding:6px 2px}
+.fc-paw{width:17px;height:17px;flex:none;opacity:.75;transform-origin:50% 80%;
+  animation:fcPawTap 1.35s var(--ease) infinite}
+.fc-paw ellipse,.fc-paw circle{fill:currentColor}
+@keyframes fcPawTap{0%,100%{transform:rotate(-7deg) translateY(0)}45%{transform:rotate(6deg) translateY(-1.5px)}70%{transform:rotate(-2deg)}}
+.thinking .dots,.fc-dots{display:inline-flex;gap:6px;align-items:flex-end;height:20px;padding:0 2px}
+.thinking .dots i,.fc-dots i{position:relative;width:8px;height:8px;border-radius:50%;
+  background:var(--text);display:block;transform-origin:50% 100%;
+  animation:fcDotWave 1.35s var(--ease) infinite}
+.thinking .dots i:nth-child(2),.fc-dots i:nth-child(2){animation-delay:.16s;background:#c9c9c9}
+.thinking .dots i:nth-child(3),.fc-dots i:nth-child(3){animation-delay:.32s;background:#9a9a9a}
+/* bolhinha que sobe de cada pontinho */
+.thinking .dots i::after,.fc-dots i::after{content:"";position:absolute;left:50%;bottom:110%;
+  width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--muted);opacity:0;
+  animation:fcBubble 1.35s ease-out infinite}
+.thinking .dots i:nth-child(2)::after,.fc-dots i:nth-child(2)::after{animation-delay:.16s}
+.thinking .dots i:nth-child(3)::after,.fc-dots i:nth-child(3)::after{animation-delay:.32s}
+@keyframes fcDotWave{
+  0%,100%{transform:translateY(0) scale(.72,.72);opacity:.45}
+  30%{transform:translateY(-8px) scale(1.18,.94);opacity:1}
+  48%{transform:translateY(0) scale(1.22,.68);opacity:.95}
+  62%{transform:translateY(-3px) scale(.96,1.08);opacity:.8}}
+@keyframes fcBubble{
+  0%,38%{opacity:0;transform:translateY(2px) scale(.5)}
+  55%{opacity:.85}
+  100%{opacity:0;transform:translateY(-13px) scale(1.25)}}
+.fc-thinking-label{animation:fcLabelPulse 1.35s ease-in-out infinite}
+@keyframes fcLabelPulse{0%,100%{opacity:.75}50%{opacity:1}}
+
+/* ---------- mais animações, vivas e limpas ---------- */
+.msg,.approval-card,.task-card,.st-card{animation:fcEnter .34s var(--ease) both}
+@keyframes fcEnter{from{opacity:0;transform:translateY(8px) scale(.995)}to{opacity:1;transform:none}}
+.fc-enter{animation:fcViewIn .36s var(--ease) both}
+@keyframes fcViewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.popover{animation:fcPop .28s var(--elastic) both;transform-origin:top center}
+@keyframes fcPop{from{opacity:0;transform:translateY(-5px) scale(.97)}to{opacity:1;transform:none}}
+button,.chip,.pill,.side-btn,.icon-btn{transition:transform .15s var(--ease),background-color .18s,color .18s,border-color .18s,box-shadow .18s}
+button:active,.chip:active,.pill:active{transform:scale(.965)}
+.side-btn:hover,.icon-btn:hover{transform:translateX(1px)}
+.logo-img,.logo-full,.logo-mini{animation:fcBreathe 5.5s ease-in-out infinite}
+@keyframes fcBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+.dl-bar,.progress-bar{overflow:hidden;position:relative}
+.dl-bar>i,.progress-bar>i{transition:width .45s var(--ease)}
+.fc-skeleton{border-radius:12px;min-height:16px;color:transparent!important;
+  background:linear-gradient(100deg,var(--panel2) 40%,#2b2b2b 50%,var(--panel2) 60%);
+  background-size:220% 100%;animation:fcSkeleton 1.3s linear infinite}
+@keyframes fcSkeleton{from{background-position:120% 0}to{background-position:-120% 0}}
+.fc-check path{stroke-dasharray:30;stroke-dashoffset:30;animation:fcCheckDraw .5s var(--ease) forwards}
+@keyframes fcCheckDraw{to{stroke-dashoffset:0}}
+html{scroll-behavior:smooth}
+body.no-anim html{scroll-behavior:auto}
+
+/* ---------- tudo mais organizado ---------- */
+.setup-card,.approval-card,.task-card,.st-card,.popover{
+  border-radius:var(--card-radius);box-shadow:var(--card-shadow)}
+.setup-card{padding:var(--sp-6)}
+.field-label{margin:var(--sp-5) 0 var(--sp-2)}
+.hint{margin-top:var(--sp-2)}
+.pill-row{gap:var(--sp-2)}
+.chip{border-radius:999px}
+.side-btn{border-radius:11px;padding:9px 12px;margin:2px 0}
+.icon-btn{border-radius:11px}
+input[type="text"],input[type="password"],input[type="email"],input[type="number"],
+input[type="search"],input[type="url"],select,textarea{border-radius:12px}
+.msg{max-width:min(760px,100%)}
+.empty-state,.fc-empty{text-align:center;color:var(--muted);padding:var(--sp-6) var(--sp-4);
+  border:1px dashed var(--border2);border-radius:var(--card-radius);line-height:1.65}
+.settings-section,.st-section{padding:var(--sp-4) 0;border-bottom:1px solid var(--border)}
+.settings-section:last-child,.st-section:last-child{border-bottom:none}
+.ver-pill{font-size:10.5px;padding:2px 8px}
+@media (max-width:640px){
+  body{font-size:14.5px}h1{font-size:23px}h2{font-size:19px}
+  .setup-card{padding:var(--sp-5) var(--sp-4)}
+  .msg{max-width:100%}
+}
+body.no-anim .thinking .dots i,body.no-anim .fc-dots i,
+body.no-anim .fc-paw,body.no-anim .fc-thinking-label{animation:none!important}
+@media (prefers-reduced-motion:reduce){
+  .thinking .dots i,.fc-dots i,.fc-paw,.fc-thinking-label{animation:none!important}
+  html{scroll-behavior:auto}
+}

@@ -206,7 +206,7 @@ func runAgent(cfgIn *Config, history []Message, userText string, opts agentOptio
 	tools = append(tools, vaultToolDefs()...)
 	tools = append(tools, mcpDefs...)
 	if cfg.Mode != "plan" {
-		tools = append(tools, githubToolDef(), browserToolDef())
+		tools = append(tools, githubToolDef(), browserToolDef(), specToolDef(), visualToolDef())
 		if !opts.IsSubagent {
 			tools = append(tools, spawnSubagentsToolDef())
 		}
@@ -225,8 +225,10 @@ func runAgent(cfgIn *Config, history []Message, userText string, opts agentOptio
 			}
 		}
 	}
-	if cfg.Mode == "plan" {
-		// Plan: nem enxerga escrita. Sempre permitir NÃO muda isso.
+	specLocked := cfg.Mode == "spec" && !loadSpec(cfg).Approved
+	if cfg.Mode == "plan" || specLocked {
+		// Plan (e Spec ainda não aprovada): nem enxerga escrita.
+		// Sempre permitir NÃO muda isso.
 		var ro []ToolDef
 		for _, td := range append(builtinToolDefs(), webToolDefs()...) {
 			switch td.Function.Name {
@@ -245,6 +247,7 @@ func runAgent(cfgIn *Config, history []Message, userText string, opts agentOptio
 	}
 	sysPrompt := systemPrompt(cfg, eff, opts.Skill)
 	sysPrompt += assistantPrompt(cfg)
+	sysPrompt += specPromptContext(cfg)
 	sysPrompt += memoryContext(cfg, userText)
 	if mi := modeInstructionV07(currentPowerMode()); mi != "" {
 		sysPrompt += "\n" + mi
@@ -324,8 +327,8 @@ func runAgent(cfgIn *Config, history []Message, userText string, opts agentOptio
 			}
 			var result string
 			readOnly := tc.Function.Name == "list_files" || tc.Function.Name == "read_file" || tc.Function.Name == "web_search" || tc.Function.Name == "web_fetch" || tc.Function.Name == "memory_search"
-			if cfg.Mode == "plan" && !readOnly {
-				result = "Modo Plan ativo: somente leitura. Não escreva arquivos nem rode comandos; apresente o plano pro usuário aprovar e trocar pro modo Build."
+			if (cfg.Mode == "plan" || specLocked) && !readOnly {
+				result = "Modo Plan/Spec ativo: somente leitura. Não escreva arquivos nem rode comandos; apresente o plano pro usuário aprovar e trocar pro modo Build."
 			} else if opts.ExtraToolHandler != nil {
 				if r, handled := opts.ExtraToolHandler(tc.Function.Name, args); handled {
 					result = r
@@ -341,6 +344,10 @@ func runAgent(cfgIn *Config, history []Message, userText string, opts agentOptio
 					result = runBrowserTool(cfg, args, approve)
 				} else if tc.Function.Name == "github_action" {
 					result = runGitHubTool(cfg, args, approve)
+				} else if tc.Function.Name == "spec_check" {
+					result = runSpecTool(cfg, args)
+				} else if tc.Function.Name == "visual_test" {
+					result = runVisualTool(cfg, args)
 				} else if client, ok := mcpByName[tc.Function.Name]; ok {
 					toolName := strings.TrimPrefix(tc.Function.Name, "mcp__"+client.cfg.Name+"__")
 					argsJSON, _ := json.MarshalIndent(args, "", "  ")
@@ -366,6 +373,10 @@ func runAgent(cfgIn *Config, history []Message, userText string, opts agentOptio
 				result = runBrowserTool(cfg, args, approve)
 			} else if tc.Function.Name == "github_action" {
 				result = runGitHubTool(cfg, args, approve)
+			} else if tc.Function.Name == "spec_check" {
+				result = runSpecTool(cfg, args)
+			} else if tc.Function.Name == "visual_test" {
+				result = runVisualTool(cfg, args)
 			} else if client, ok := mcpByName[tc.Function.Name]; ok {
 				toolName := strings.TrimPrefix(tc.Function.Name, "mcp__"+client.cfg.Name+"__")
 				argsJSON, _ := json.MarshalIndent(args, "", "  ")
@@ -391,6 +402,9 @@ func runAgent(cfgIn *Config, history []Message, userText string, opts agentOptio
 }
 
 func modeInstruction(mode string) string {
+	if mode == "spec" {
+		return "MODO SPEC: primeiro a spec (SPEC.md) aprovada seção por seção, só depois código. Sem spec aprovada por completo, você só lê e ajuda a refinar a spec. Com spec aprovada, codifique seguindo ela, marque o checklist com spec_check e peça aprovação antes de qualquer desvio."
+	}
 	if mode == "plan" {
 		return "MODO PLAN ATIVO — REGRA DURA: você NÃO executa nada. Nada de escrever/editar arquivos, rodar comandos ou chamar ferramentas MCP. Você pode apenas listar e ler arquivos do projeto e consultar a web pra entender o contexto.\nSua entrega é um PLANO numerado e claro, neste formato:\n1. Passo — o que fazer (arquivo/comando previsto)\n2. ...\nTermine o plano com a frase: \"Quando quiser que eu execute, digite /start (ou clique em Começar).\"\nNão peça aprovação de escrita agora; o plano é só o plano."
 	}

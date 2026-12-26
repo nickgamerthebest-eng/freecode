@@ -499,7 +499,7 @@
       <div class="v08-grid" data-role="grid"></div>
       <div class="v08-section">
         <h3 class="v08-section-title">${ic("palette", "sm")}<span>Criar tema seu</span></h3>
-        <p class="v08-hint" style="margin:0 0 12px"><b>Só tons de cinza:</b> o FreeCode é branco e preto — qualquer cor que você escolher no seletor vira o tom de cinza de mesma luminosidade na hora. Mexa e veja o app inteiro mudar ao vivo; se não gostar, desfaça a prévia antes de salvar.</p>
+        <p class="v08-hint" style="margin:0 0 12px"><b>Só tons de cinza:</b> o FreeCode é branco e preto — qualquer cor que você escolher no seletor vira o tom de cinza de mesma luminosidade na hora. Mexa e veja o app inteiro mudar ao vivo; se não gostar, desfaça a prévia antes de salvar. As únicas exceções são o prédio da Empresa 3D e o entorno dele, e a arvorezinha colorida da caixa de texto, que têm cores próprias.</p>
         <div class="v08-form-grid">
           <div><label class="v08-label" for="v08-theme-name">Nome do tema</label>
             <input class="v08-input" id="v08-theme-name" type="text" placeholder="Ex.: meu tema cinza" autocomplete="off"></div>

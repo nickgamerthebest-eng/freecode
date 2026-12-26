@@ -1,5 +1,7 @@
-// Teste v0.9.1-beta: interface inteira só branco, preto e tons de
-// cinza. Varre as cores COMPUTADAS (color/background/bordas/fill/
+// Teste v0.9.1-beta (adaptado na v0.9.3): interface só branco, preto
+// e tons de cinza FORA da Empresa — o prédio e o entorno têm cor
+// normal desde a v0.9.3, então a subárvore #empresa fica fora da
+// varredura. Varre as cores COMPUTADAS (color/background/bordas/fill/
 // stroke/gradientes/sombras) das telas principais nos dois modos e
 // comprova R=G=B em tudo; temas embutidos/migração/personalizado/
 // importado; diff com +/− e padrão; status com ícone/texto/padrão;
@@ -100,6 +102,7 @@ const SCAN = `(() => {
     }
   };
   for (const el of document.querySelectorAll("body *")) {
+    if (el.closest("#empresa")) continue; // v0.9.3: Empresa colorida
     elements++;
     scanStyle(getComputedStyle(el), el, "");
     for (const pseudo of ["::before", "::after"]) {
@@ -141,7 +144,7 @@ if (await evalJs(`!document.getElementById('setup').classList.contains('hidden')
 }
 await waitFor(`!document.getElementById('app').classList.contains('hidden')`, "app", 30000);
 await waitFor(`window.fcV08 && window.fcV08.activeTheme`, "tema aplicado");
-check("app abriu na v0.9.1", await evalJs(`document.getElementById('version-badge').textContent.includes('0.9.1')`));
+check("app abriu na v0.9.3", await evalJs(`document.getElementById('version-badge').textContent.includes('0.9.3')`));
 check("tema local colorido (oceano) migrou pra Branco e Preto",
   await evalJs(`window.fcV08.activeTheme.id === "branco-preto" && window.fcV08.activeTheme.name === "Branco e Preto"`),
   await evalJs(`JSON.stringify(window.fcV08.activeTheme)`));
@@ -217,7 +220,7 @@ for (const view of ["projetos", "ide", "assistentes", "equipes", "canvas", "memo
 await evalJs(`window.FCStudio.close()`);
 await evalJs(`window.openEmpresa("")`);
 await sleep(1200);
-await scanScreen("empresa (escuro)");
+await scanScreen("fora da empresa, com empresa aberta (escuro)");
 check("empresa: etiquetas com nome/status e padrão por agente",
   await evalJs(`document.querySelectorAll('.empresa-label').length >= 4 &&
     [...document.querySelectorAll('.empresa-label')].every(l => l.dataset.pattern !== undefined && l.innerText.trim().length > 0) ||
