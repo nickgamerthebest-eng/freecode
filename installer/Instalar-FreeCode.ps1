@@ -62,7 +62,7 @@ $uninstBody.Replace('__DEST__', $dest) | Set-Content -Encoding UTF8 $uninst
 $reg = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\FreeCode"
 New-Item -Path $reg -Force | Out-Null
 Set-ItemProperty $reg DisplayName "FreeCode"
-Set-ItemProperty $reg DisplayVersion "v1.2.1-beta"
+Set-ItemProperty $reg DisplayVersion "v1.3.1-beta"
 Set-ItemProperty $reg Publisher "Instala Ai"
 Set-ItemProperty $reg InstallLocation $dest
 Set-ItemProperty $reg UninstallString "powershell -ExecutionPolicy Bypass -File `"$uninst`""

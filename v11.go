@@ -175,6 +175,15 @@ var mcpCatalogDefs = []mcpCatalogDef{
 		ReqIDs:  []string{"node18", "npx", "env:BRAVE_API_KEY"},
 	},
 	{
+		ID: "blender", Name: "Blender (modelos 3D)",
+		Description: "A IA cria e mexe em modelos 3D dentro do Blender aberto: objetos, materiais, cena e exportação.",
+		Category:    "Jogos",
+		Command:     "uvx", Args: []string{"mcp-for-blender"},
+		Source:      "https://github.com/ahujasid/mcp-for-blender",
+		Note:        "Projeto de terceiros (não é oficial do Blender). Precisa do Blender 3.0+ aberto com o addon MCP for Blender ligado (porta 9876, só no seu PC). Use o assistente Fazer jogo pra instalar o addon guiado.",
+		ReqIDs:      []string{"uvx", "blender", "blender-addon"},
+	},
+	{
 		ID: "roblox-studio", Name: "Roblox Studio (oficial)",
 		Description: "Servidor MCP oficial embutido no Roblox Studio: a IA mexe no seu jogo aberto no Studio.",
 		Category:    "Jogos",
@@ -274,7 +283,7 @@ func clearMCPReqCache() {
 
 // requisitos que mudam rápido (servidor aberto, env preenchida) não cacheiam
 func mcpReqCacheable(id string) bool {
-	return id != "ghidra-server" && !strings.HasPrefix(id, "env:")
+	return id != "ghidra-server" && id != "blender-addon" && id != "blender" && id != "roblox-studio" && !strings.HasPrefix(id, "env:")
 }
 
 func mcpRequirementFor(id string, cfg *Config, def *mcpCatalogDef) mcpRequirement {
@@ -538,6 +547,22 @@ func checkMCPRequirement(id string, cfg *Config, def *mcpCatalogDef) mcpRequirem
 			req.OK, req.Detalhe = true, p
 		} else {
 			req.Detalhe = "Chrome não encontrado"
+		}
+		return req
+	case id == "blender":
+		req := mcpRequirement{ID: id, Label: "Blender 3.0+ instalado", Guia: "Instale o Blender grátis e deixe ele aberto ao usar.", URL: "https://www.blender.org/download/"}
+		if p := findBlender(); p != "" {
+			req.OK, req.Detalhe = true, p
+		} else {
+			req.Detalhe = "Blender não encontrado neste PC"
+		}
+		return req
+	case id == "blender-addon":
+		req := mcpRequirement{ID: id, Label: "Addon do Blender ligado (porta 9876)", Guia: "No Blender: Edit → Preferences → Add-ons → ligue \"Interface: MCP for Blender\". Depois aperte N na tela 3D, abra a aba MCP for Blender e clique em Start MCP Server.", URL: "https://github.com/ahujasid/mcp-for-blender"}
+		if blenderAddonListening() {
+			req.OK, req.Detalhe = true, "respondendo em 127.0.0.1:9876"
+		} else {
+			req.Detalhe = "nada respondendo em 127.0.0.1:9876 (Blender fechado ou addon desligado)"
 		}
 		return req
 	case id == "roblox-studio":

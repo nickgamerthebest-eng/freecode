@@ -209,7 +209,7 @@ input[type=range]{width:100%;accent-color:#fff}
 #input::placeholder{color:var(--faint)}
 .composer-bar{display:flex;align-items:center;gap:5px;margin-top:8px;flex-wrap:nowrap}
 .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;border-radius:999px;padding:7px 12px 7px 11px;color:#d2d2d2;font-size:13.5px;transition:background-color .16s var(--ease),color .16s var(--ease),border-color .16s var(--ease),transform .16s var(--ease);max-width:230px;white-space:nowrap;flex:none}
-.chip svg.ic{width:17px;height:17px;stroke-width:1.7}
+.chip svg.ic{width:17px;height:17px;stroke-width:1.8}
 .chip .chip-icon svg.ic{width:16px;height:16px}
 #model-btn{min-width:0;flex:0 1 auto}
 .chip:hover{background:var(--panel2);color:#fff;border-color:var(--border2)}

@@ -1,4 +1,4 @@
-# FreeCode — v1.2.1-beta
+# FreeCode — v1.4.0-beta
 
 ![FreeCode](assets/logo-banner.png)
 
@@ -10,13 +10,96 @@ Build/Plan com `/start`, comandos slash, conversas na lateral, voz,
 MCP e modo CLI — visual só branco, preto e cinza, animações clean, ícones
 SVG e **setup sem login obrigatório** (conta local opcional na v0.7).
 
+**Novidades da v1.4.0-beta (Show de Agentes 🎭):** tela nova
+(sidebar, tela inicial ou `/show`) com um **palco 2D** — nada de 3D —
+onde **todas as IAs conectadas trabalham juntas**: personagens 2D nas
+mesas, balão mostrando o que cada IA está fazendo agora
+("planejando...", "escrevendo o código...", "revisando..."),
+animações suaves (digitando, pensando com pontinhos, comemoração ao
+terminar, aviso no erro), setas 2D de quem passa tarefa pra quem,
+barra de progresso e linha do tempo da missão. Três modos:
+**Equipe** (um planeja, divide, cada IA faz uma parte em paralelo,
+um revisa e junta com crédito de cada parte), **Debate** (propõe,
+critica/melhora em rodadas, votação escolhe a melhor) e **Corrida**
+(todas resolvem ao mesmo tempo, lado a lado, você escolhe a
+vencedora). Sem chave funciona com os 25 modelos free; cada chave
+grátis conectada (Cloudflare incluso) entra como mais agentes.
+Limite de agentes simultâneos configurável pra segurar o rate limit,
+cancelar tudo, pausar agente, resultado final com **aplicar arquivos
+só com sua aprovação** (checkpoint pra desfazer) e exportar relatório
+da missão. Parte honesta: free tem limite — missão com muitos
+agentes gasta cota de várias fontes ao mesmo tempo. Celular
+(APK 0.9.9-beta) acompanha o Show do PC pareado em tela leve.
+E tem aba **Apoiadores** (sidebar ou `/apoiadores`): cartões de
+quem dá dica e testa, com foto, @username, selo e as dicas que
+viraram recurso — primeiro apoiador: **noxx** (@loiringg), ideia do
+Modo Infinity e relato dos bugs da v1.2.2. Quer aparecer? Manda
+dica no Discord Best Code.
+
+**Antes, na v1.3.2-beta (versão Mac 🍎 + ícones novos):** conjunto
+de ícones redesenhado inteiro (120 ícones SVG estilo Lucide, gamepad
+de verdade no Modo Jogo, claquete no Fazer vídeo) e FreeCode rodando
+no **macOS** (Apple Silicon e Intel, FreeCode.app + LEIAME-MAC;
+sem assinatura paga da Apple, primeira abertura é botão direito →
+Abrir).
+
+**Novidades da v1.3.1-beta (mais animações):** entrada suave de
+telas/abas (fade + subir), indicador ativo deslizando na barra
+lateral, cartões entrando escalonados e elevando no hover
+(Infinity, Fazer jogo, Fazer vídeo, MCPs, loja), botão enviar
+pulsando quando tem texto, ripple discreto nos botões, mensagens
+entrando suaves, pontinhos pensando em onda (continuam pontinhos),
+cursor do streaming com brilho, modais/aprovações abrindo com mola,
+toasts deslizando, logo F respirando com brilho discreto, fundo
+vivo bem sutil, barras/medidor Infinity com brilho correndo e
+números contando. Só transform/opacity (sem travar, teto nos
+escalonados), respeita "reduzir animações" do sistema e o
+interruptor em Configurações → Aparência → Animações. Celular
+(APK 0.9.7-beta) ganha as versões leves: entrada de tela/cartões,
+enviar pulsando e logo respirando.
+
+**Novidades da v1.3.0-beta (Modo Jogo + Modo Vídeo):**
+- **Fazer jogo**: assistente guiado de 1 clique pra conectar o
+  **Roblox Studio** (MCP oficial embutido: Assistant → ⋯ → Manage MCP
+  Servers → "Enable Studio as MCP server") e o **Blender** (agora na
+  loja de MCPs: MCP for Blender, `uvx mcp-for-blender` + addon guiado).
+  Detecta instalado/aberto/ponte ligada, erros em português simples
+  com "como resolver", selo verde Conectado com as ferramentas, e
+  prompts prontos (bloco de pontos, moedas, obby, loja, espada low
+  poly). Tela junta os dois com checklist do primeiro jogo. `/jogo`.
+- **Fazer vídeo**: Short vertical 9:16, tutorial horizontal 16:9
+  (+thumbnail), historinha animada e editar vídeo existente
+  (cortar/juntar/legendar/converter) — pipeline local com ffmpeg
+  (instalação guiada com aprovação), narração TTS (voz neural
+  edge-tts via uvx quando der; senão espeak do sistema; senão só
+  legenda, sempre declarado), legenda palavra por palavra do
+  roteiro, prévia no app, progresso com cancelamento, saída em
+  `~/Videos/FreeCode`. Parte honesta: gerador guiado por código,
+  não editor visual completo. `/video`.
+- Celular: abas Jogo e Vídeo leves — conexão e renderização rodam
+  no PC pareado, status quando pareado (APK 0.9.6-beta).
+
+**Correções da v1.2.3-beta (teste completo como usuário):**
+`freecode help`/`--help`/`-h` agora mostra a ajuda e sai (antes abria o
+servidor e travava); subcomando desconhecido dá erro claro com a ajuda.
+Empresa não abre mais dizendo "Equipe terminou: 0/4" sem ter rodado, o
+setup fala do Infinity (automático) em vez do Pollinations, spec gerada
+com menos de 6 seções avisa quais faltam e o rodapé da barra lateral não
+é mais translúcido sobre os itens ao rolar.
+
+**Correções da v1.2.2-beta (bugs reportados pelo noxx no Discord):**
+o chip do modelo Infinity não invade mais o chip de esforço (sem
+"Infinity (automático) · Infinity · medium" sobreposto; nome trunca
+com elegância em janela estreita e o nome inteiro fica no tooltip) e
+a barra lateral agora rola de verdade (os 27 itens não cabiam em
+janela baixa e o rodapé sumia), colapsa pelo botão e redimensiona
+arrastando a borda (duplo clique volta ao padrão).
+
 **Correção da v1.2.1-beta:** a logo do FreeCode continua sendo o
 símbolo "F" futurista de antes em tudo (app, ícone, instalador e
-celular) — só o servidor do Discord mudou pra Best Code. Todo o
-resto da v1.2 Infinity segue igual.
+celular). Todo o resto da v1.2 Infinity segue igual.
 
 **Novidades da v1.2.0-beta (Infinity + Cloudflare embutida):**
-_Ideia do membro **noxx** do nosso Discord ("traz o opencode infinity direto ao freecode") — virou ferramenta de verdade. 👏_
 - **Modo Infinity (automático)**: o gateway que soma todas as fontes
   grátis dentro do próprio FreeCode — os 25 Free-Models sem chave mais
   as chaves grátis que você conectar (NVIDIA, Gemini, Groq,
@@ -45,7 +128,7 @@ _Ideia do membro **noxx** do nosso Discord ("traz o opencode infinity direto ao 
   Router, Beam Contributor, Glyph Cluster), organizados por força
   (Código / Rápido / Contexto grande / Geral) no seletor.
 - Celular: Infinity leve com rotação/cooldown, medidor e Cloudflare
-  conectável (APK 0.9.2-beta).
+  conectável (APK 0.9.4-beta).
 
 **Novidades da v1.1.0-beta (MCP fácil + terminal Node):**
 - **Loja de MCPs**: catálogo com 13 servidores (REA, GhidraMCP,
@@ -529,6 +612,26 @@ com selo visível — Plan continua sem executar.
 
 ## Como rodar
 
+### Downloads
+
+- **Windows**: `FreeCode-v1.4.0-beta.zip` (exe + instalador)
+- **Mac Apple Silicon (M1/M2/M3/M4)**: `FreeCode-v1.4.0-beta-mac-arm64.zip`
+- **Mac Intel**: `FreeCode-v1.4.0-beta-mac-amd64.zip`
+- **Linux**: `FreeCode-v1.4.0-beta-linux-amd64.tar.gz` ou
+  `freecode_1.4.0-beta_amd64.deb`
+- **Android**: `FreeCode-android-beta.apk`
+- **Terminal (Windows/Linux/Mac)**: `npm install -g freecode` ou
+  `npx freecode` (Node 18+, sem Go)
+
+### Mac 🍎
+
+Baixe o zip do seu chip (menu maçã → Sobre Este Mac: "Chip Apple
+M..." = **arm64**; "Processador Intel" = **amd64**), extraia e
+arraste o **FreeCode.app** pra Aplicativos. Na primeira vez o macOS
+avisa "desenvolvedor não identificado" (sem assinatura paga da
+Apple): clique com **botão direito → Abrir → Abrir**. Depois abre
+normal. Guia completo em [`mac/LEIAME-MAC.md`](mac/LEIAME-MAC.md).
+
 ### Janela do app (Windows)
 
 ```
@@ -680,7 +783,9 @@ aparecem como `mcp__servidor__ferramenta` e pedem aprovação. No CLI,
 Precisa do Go 1.24+ (https://go.dev/dl/):
 
 ```bash
-./build.sh      # Linux/macOS: gera dist/freecode e dist/FreeCode.exe
+./build.sh      # Linux: gera dist/freecode e dist/FreeCode.exe
+./linux/build-linux.sh  # pacotes Linux (.tar.gz + .deb)
+./mac/build-mac.sh      # pacotes Mac (.app arm64 + amd64 em zip)
 build.ps1       # Windows
 ```
 
@@ -691,8 +796,9 @@ de quem chamou.
 ## Limites honestos do beta
 
 - A janela usa o **WebView2** do Windows (runtime já presente no
-  Windows 10/11); sem ele, cai pro navegador avisando. No Linux (dev) abre
-  no navegador.
+  Windows 10/11); sem ele, cai pro navegador avisando. No Linux e no
+  Mac, a janela própria usa o modo app de um navegador Chromium
+  instalado; sem nenhum, abre no navegador padrão avisando.
 - A tela "Baixando componentes" da primeira abertura é a experiência visual
   de instalação — os componentes já vêm dentro do binário.
 - O modelo sem chave (Pollinations) tem limite de ritmo (1 resposta a
@@ -710,6 +816,10 @@ de quem chamou.
 - O `FreeCode.exe` foi cross-compilado e validado como binário Windows,
   mas ainda não testado num Windows real — pode aparecer o aviso do
   SmartScreen por não ter assinatura digital.
+- Os pacotes Mac foram cross-compilados (arm64 + amd64) e conferidos
+  (estrutura do .app, Info.plist, ícone, executável), mas ainda não
+  testados num Mac real. Sem assinatura paga da Apple, a primeira
+  abertura é botão direito → Abrir (Gatekeeper).
 
 ## Licença
 
@@ -753,12 +863,3 @@ usuário atual sem admin em `%LOCALAPPDATA%\FreeCode`, cria atalhos no
 Desktop/Menu Iniciar e registra desinstalador. Sem assinatura digital,
 o SmartScreen pode avisar na primeira abertura (Mais informações →
 Executar assim mesmo).
-
-
-## Comunidade
-
-- Canal Instala Aí: https://www.youtube.com/@Instala-Ai-Tutoriais
-- Discord Best Code: https://discord.gg/EV8SCNb4aD
-- Vê Aí: https://nickgamerthebest-eng.github.io/ve-ai/
-
-Se curtiu, deixa uma estrela ⭐

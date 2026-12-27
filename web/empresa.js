@@ -72,7 +72,9 @@ function updateTeamUI() {
   if (statusEl) {
     const working = teamRun.agents.filter((a) => a.status === "trabalhando").length;
     const done = teamRun.agents.filter((a) => a.status === "pronto").length;
-    statusEl.textContent = teamRun.status === "pronto"
+    statusEl.textContent = teamRun.id === "vitrine"
+      ? "Equipe pronta. Digite uma tarefa do lado e aperte Começar."
+      : teamRun.status === "pronto"
       ? `Equipe terminou: ${done}/${teamRun.agents.length} entregaram.`
       : teamRun.status === "cancelado" ? "Equipe cancelada."
       : teamPaused ? "Equipe pausada (o que já está no modelo termina; o resto espera)."

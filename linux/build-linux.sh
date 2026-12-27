@@ -45,6 +45,7 @@ Description: Agente de código com IA grátis
  Modo Call, IDE, conectores e loja de skills. Dados em ~/.freecode.
 EOF
   find "$DEB" -type d -exec chmod 0755 {} +
+  find "$DEB" -type d -exec chmod g-s {} +  # stage sob pasta setgid herda 2755 e o dpkg-deb recusa
   dpkg-deb --build --root-owner-group "$DEB" "dist/freecode_${VERSION#v}_amd64.deb" >/dev/null
   echo "✅ dist/freecode_${VERSION#v}_amd64.deb"
 else

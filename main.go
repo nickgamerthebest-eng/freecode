@@ -8,8 +8,35 @@ import (
 	"strings"
 )
 
+func printHelp() {
+	fmt.Println("FreeCode", Version, "— agente de código com IA grátis")
+	fmt.Println()
+	fmt.Println("Uso:")
+	fmt.Println("  freecode                 abre a interface do app")
+	fmt.Println("  freecode cli             agente direto no terminal")
+	fmt.Println("  freecode version         mostra a versão")
+	fmt.Println("  freecode help            mostra esta ajuda")
+	fmt.Println("  freecode mcp list        lista os MCPs da loja")
+	fmt.Println("  freecode mcp add <id>    instala um MCP da loja (ex.: rea, ghidra)")
+	fmt.Println("  freecode mcp remove <n>  remove um MCP")
+	fmt.Println("  freecode mcp test <n>    testa um MCP")
+	fmt.Println("  freecode daemon          segundo plano (start|status|stop)")
+	fmt.Println("  freecode reset           apaga tudo e volta à primeira abertura")
+	fmt.Println()
+	fmt.Println("Opções da interface:")
+	fmt.Println("  -port N                  porta da interface (0 = automática)")
+	fmt.Println("  -browser                 abre no navegador em vez da janela")
+	fmt.Println("  -no-open                 só o servidor, sem abrir janela")
+}
+
 func main() {
 	args := os.Args[1:]
+
+	if len(args) > 0 && (args[0] == "help" || args[0] == "--help" || args[0] == "-h" || args[0] == "ajuda") {
+		attachConsole()
+		printHelp()
+		return
+	}
 
 	// `freecode cli` entra direto no terminal
 	if len(args) > 0 && (args[0] == "cli" || args[0] == "--cli") {
@@ -97,11 +124,31 @@ func main() {
 		return
 	}
 
-	fs := flag.NewFlagSet("freecode", flag.ExitOnError)
+	// Subcomando desconhecido: erro claro em vez de abrir o servidor.
+	if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
+		attachConsole()
+		fmt.Fprintf(os.Stderr, "Comando desconhecido: %s\n\n", args[0])
+		printHelp()
+		os.Exit(2)
+	}
+
+	fs := flag.NewFlagSet("freecode", flag.ContinueOnError)
+	fs.Usage = printHelp
 	port := fs.Int("port", 0, "porta da interface (0 = porta livre automática)")
 	browser := fs.Bool("browser", false, "abrir no navegador em vez da janela do app")
 	noOpen := fs.Bool("no-open", false, "não abrir janela nem navegador (só servidor)")
-	_ = fs.Parse(args)
+	if err := fs.Parse(args); err != nil {
+		if err == flag.ErrHelp {
+			return
+		}
+		os.Exit(2)
+	}
+	if fs.NArg() > 0 {
+		attachConsole()
+		fmt.Fprintf(os.Stderr, "Argumento desconhecido: %s\n\n", fs.Arg(0))
+		printHelp()
+		os.Exit(2)
+	}
 
 	mode := "window"
 	if *browser {

@@ -845,6 +845,8 @@ func (s *server) routes() http.Handler {
 	registerV10Routes(mux, s) // v1.0: publicar, celular, spec, backup, visual
 	registerV11Routes(mux, s) // v1.1: loja de MCPs + setup de MCPs
 	registerV12Routes(mux, s) // v1.2: Infinity (estado, conectar/desconectar chave)
+	registerV13Routes(mux, s) // v1.3: Modo Jogo (Roblox Studio + Blender fácil)
+	registerV14Routes(mux, s) // v1.4: Show de Agentes (palco 2D, equipe/debate/corrida)
 
 	mux.HandleFunc("/api/reset", func(w http.ResponseWriter, r *http.Request) {
 		s.historyMu.Lock()

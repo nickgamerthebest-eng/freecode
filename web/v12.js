@@ -1,5 +1,5 @@
 "use strict";
-/* FreeCode v1.2.1-beta "Infinity" — interface desktop (arquivo próprio,
+/* FreeCode v1.2.3-beta "Infinity" — interface desktop (arquivo próprio,
    no padrão do v10.js/v11.js: overlay próprio, navegação injetada na
    sidebar, sem reescrever o resto do app):
    - Sidebar: item "Infinity" (ícone SVG de infinito desenhado) abre o
@@ -43,21 +43,21 @@
   /* Ícones SVG inline, traço 1.7 (ver .v12-* svg.ic no v12.css).
      O infinito é desenhado à mão (lemniscata), não é emoji nem fonte. */
   const IC = {
-    infinity: '<path d="M18.4 6.4c2.5 0 4.6 2.5 4.6 5.6s-2.1 5.6-4.6 5.6C14.5 17.6 9.5 6.4 5.6 6.4 3.1 6.4 1 8.9 1 12s2.1 5.6 4.6 5.6c3.9 0 8.9-11.2 12.8-11.2z"/>',
-    x: '<path d="M18 6 6 18M6 6l12 12"/>',
+    infinity: '<path d="M12 12c-2-2.7-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.3 6-4Zm0 0c2 2.7 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.3-6 4Z"/>',
+    x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
     check: '<path d="M20 6 9 17l-5-5"/>',
-    refresh: '<path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.8 3.5v4h-4"/>',
-    alert: '<path d="M12 3 2.5 20h19z"/><path d="M12 10v4M12 17.5h.01"/>',
-    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.8h.01"/>',
-    shield: '<path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="m9 11.5 2 2 4-4"/>',
-    key: '<circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3"/><path d="M16 7l3 3"/>',
-    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-    zap: '<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>',
-    gauge: '<path d="m12 14.5 3.8-3.8"/><circle cx="12" cy="14.5" r="1.4"/><path d="M4.2 19.5a9.5 9.5 0 1 1 15.6 0"/>',
-    ext: '<path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M20 14v6H4V4h6"/>',
-    trash: '<path d="M3.5 6h17"/><path d="M8.5 6V3.5h7V6"/><path d="M6 6l1 14.5h10L18 6"/><path d="M10 10.5v6M14 10.5v6"/>',
-    cpu: '<rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/><rect x="10" y="10" width="4" height="4" rx="1"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/>',
-    cloud: '<path d="M17.5 18.5h-11a4.5 4.5 0 1 1 .8-8.9 6 6 0 0 1 11.5 1.6 4 4 0 0 1-1.3 7.3z"/>',
+    refresh: '<path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/>',
+    alert: '<path d="m21.7 18.4-8-14A2 2 0 0 0 12 3.4a2 2 0 0 0-1.7 1l-8 14A2 2 0 0 0 4 21.4h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+    shield: '<path d="M20 13c0 5-3.5 7.5-7.7 9a.6.6 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1Z"/><path d="m9 12 2 2 4-4"/>',
+    key: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.8 12.2 9.7-9.7"/><path d="M15.5 7.5 19 11"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+    zap: '<path d="M13 2 3 14h7l-1 8 10-12h-7Z"/>',
+    gauge: '<path d="m12 14 4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/><circle cx="12" cy="14" r="1.6"/>',
+    ext: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+    trash: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/>',
+    cpu: '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v2"/><path d="M15 2v2"/><path d="M9 20v2"/><path d="M15 20v2"/><path d="M2 9h2"/><path d="M2 15h2"/><path d="M20 9h2"/><path d="M20 15h2"/>',
+    cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9Z"/>',
   };
   const ic = (name, cls = "") => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[name] || IC.info}</svg>`;
 
@@ -365,7 +365,7 @@
     if (window.innerWidth <= 820) $("app")?.classList.add("sidebar-hidden");
     backEl = document.createElement("div");
     backEl.className = "v12-back";
-    const ver = String(obj(S.data).version || "v1.2.1-beta");
+    const ver = String(obj(S.data).version || "v1.2.3-beta");
     backEl.innerHTML = `<div class="v12-panel" role="dialog" aria-modal="true" aria-label="Infinity">
       <div class="v12-head">
         <div class="v12-head-main">

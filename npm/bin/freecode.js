@@ -4,7 +4,8 @@
  * FreeCode — lançador npm (Node puro, zero dependências).
  *
  * Na primeira vez baixa o binário oficial da release do GitHub
- * (Windows: .zip com FreeCode.exe / Linux: .tar.gz com freecode),
+ * (Windows: .zip com FreeCode.exe / Linux: .tar.gz com freecode /
+ * macOS: .zip com FreeCode.app, binário em Contents/MacOS/freecode),
  * confere o SHA-256 contra checksums.json embutido neste pacote,
  * guarda em ~/.freecode/bin/<versão>/ e reaproveita nas próximas.
  * Depois repassa todos os argumentos pro binário:
@@ -59,16 +60,15 @@ function alvo() {
       tipo: 'tar',
     };
   }
-  if (platform === 'darwin') {
-    erro(
-      'ainda não há binário oficial pra macOS nesta versão (só Windows e Linux x64).\n' +
-        '  Pra usar no Mac hoje: clone https://github.com/nickgamerthebest-eng/freecode\n' +
-        '  e compile com Go (go build -o freecode .), ou acompanhe as releases.'
-    );
+  if (platform === 'darwin' && (arch === 'arm64' || arch === 'x64')) {
+    // Apple Silicon = arm64; Intel = x64 (asset amd64). O zip traz o
+    // FreeCode.app; o extrator pega o binário de Contents/MacOS.
+    const macArch = arch === 'arm64' ? 'arm64' : 'amd64';
+    return { asset: `FreeCode-${TAG}-mac-${macArch}.zip`, binNome: 'freecode', tipo: 'zip' };
   }
   erro(
     `plataforma não suportada ainda: ${platform}/${arch}. ` +
-      'Hoje o pacote npm cobre Windows x64 e Linux x64. ' +
+      'Hoje o pacote npm cobre Windows x64, Linux x64 e macOS (Apple Silicon e Intel). ' +
       'Veja https://github.com/nickgamerthebest-eng/freecode/releases'
   );
 }

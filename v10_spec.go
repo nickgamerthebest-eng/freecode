@@ -36,10 +36,34 @@ type specDoc struct {
 	Exists    bool          `json:"exists"`
 	Path      string        `json:"path"`
 	Updated   int64         `json:"updated,omitempty"`
-	Source    string        `json:"source,omitempty"` // ia | modelo-local
+	Source    string        `json:"source,omitempty"`  // ia | modelo-local
+	Warning   string        `json:"warning,omitempty"` // ex.: IA devolveu menos de 6 seções
 }
 
 func specPath(cfg *Config) string { return filepath.Join(cfg.projectDir(), "SPEC.md") }
+
+// specWarning: avisa quando a spec tem menos seções que as 6 esperadas
+// (a IA às vezes devolve 4-5) — nunca fingir que veio completa.
+func specWarning(doc specDoc) string {
+	if !doc.Exists || len(doc.Sections) == 0 || len(doc.Sections) >= len(specSectionTitles) {
+		return ""
+	}
+	have := map[string]bool{}
+	for _, s := range doc.Sections {
+		have[strings.ToLower(strings.TrimSpace(s.Title))] = true
+	}
+	var missing []string
+	for _, t := range specSectionTitles {
+		if !have[strings.ToLower(t)] {
+			missing = append(missing, t)
+		}
+	}
+	msg := fmt.Sprintf("Atenção: esta spec veio com %d de %d seções", len(doc.Sections), len(specSectionTitles))
+	if len(missing) > 0 {
+		msg += " (faltando: " + strings.Join(missing, ", ") + ")"
+	}
+	return msg + ". Gere de novo ou complete as seções antes de aprovar tudo."
+}
 
 func specSectionID(title string) string {
 	id := strings.ToLower(title)
@@ -104,6 +128,7 @@ func generateSpec(cfg *Config, idea string) specDoc {
 				doc.Source = "ia"
 				doc.Exists = true
 				doc.Path = specPath(cfg)
+				doc.Warning = specWarning(doc)
 				if len(doc.Checklist) == 0 {
 					doc.Checklist = specTemplate(cfg, idea).Checklist
 				}
@@ -216,6 +241,7 @@ func loadSpec(cfg *Config) specDoc {
 	doc, _ := parseSpecMarkdown(string(data))
 	doc.Exists = true
 	doc.Path = specPath(cfg)
+	doc.Warning = specWarning(doc)
 	if info, err := os.Stat(specPath(cfg)); err == nil {
 		doc.Updated = info.ModTime().Unix()
 	}

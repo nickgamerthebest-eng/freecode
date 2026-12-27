@@ -2,52 +2,54 @@
 
 /* Ícones SVG inline (traço consistente, sem emoji como ícone de UI) */
 const ICONS = {
-  plus: '<path d="M12 5.5v13M5.5 12h13"/>',
-  pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
-  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.8h.01"/>',
+  plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  pen: '<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
   settings: '<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/>',
-  volume: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/>',
-  volumeOff: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6M22 9l-6 6"/>',
-  mic: '<rect x="9" y="3" width="6" height="10.5" rx="3"/><path d="M5.8 11.2a6.2 6.2 0 0 0 12.4 0"/><path d="M12 17.4V20.5"/><path d="M9 20.5h6"/>',
-  send: '<path d="M12 18.5v-13"/><path d="m6 11 6-6 6 6"/>',
-  chev: '<path d="m7 9.5 5 5 5-5"/>',
+  volume: '<path d="M11 4.7 6.7 8.2A2 2 0 0 1 5.5 8.6H3v6.8h2.5c.4 0 .8.1 1.2.4L11 19.3Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>',
+  volumeOff: '<path d="M11 4.7 6.7 8.2A2 2 0 0 1 5.5 8.6H3v6.8h2.5c.4 0 .8.1 1.2.4L11 19.3Z"/><path d="m16 9 6 6"/><path d="m22 9-6 6"/>',
+  mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>',
+  send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+  chev: '<path d="m6 9 6 6 6-6"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
-  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
-  hammer: '<path d="m14.5 12.5-8.2 8.2a2.05 2.05 0 0 1-2.9-2.9l8.2-8.2"/><path d="M17.4 3.6a4.3 4.3 0 0 0-5.9 5.3l2.4 2.4 2.3-2.3a4.3 4.3 0 0 0 1.2-5.4Z"/><path d="m13.4 7.6 3 3"/>',
-  list: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.8 6 .9.9L6.4 5M3.8 12l.9.9 1.7-1.9M3.8 18l.9.9 1.7-1.9"/>',
-  play: '<path d="m6 4 14 8-14 8z"/>',
-  cpu: '<rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/><rect x="10" y="10" width="4" height="4" rx="1"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/>',
-  gauge: '<path d="m12 14.5 3.8-3.8"/><circle cx="12" cy="14.5" r="1.4"/><path d="M4.2 19.5a9.5 9.5 0 1 1 15.6 0"/>',
-  sliders: '<path d="M4 7h9M17.5 7H20M4 12h3M11.5 12H20M4 17h11M19.5 17H20"/><circle cx="15.2" cy="7" r="2.1"/><circle cx="9.2" cy="12" r="2.1"/><circle cx="17.2" cy="17" r="2.1"/>',
-  key: '<circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3"/><path d="M16 7l3 3"/>',
-  shield: '<path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="m9 11.5 2 2 4-4"/>',
-  alert: '<path d="M12 3 2.5 20h19z"/><path d="M12 10v4M12 17.5h.01"/>',
-  plug: '<path d="M9 2v6M15 2v6"/><path d="M6 8h12v3a6 6 0 0 1-12 0z"/><path d="M12 17v5"/>',
-  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
-  file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
+  hammer: '<path d="m15 12-8.5 8.5a2.1 2.1 0 1 1-3-3L12 9"/><path d="M17.6 15 22 10.6"/><path d="m17.8 1.9 4.3 4.3-2.8 2.8a5.2 5.2 0 0 1-6.4-6.4l2.8-2.8a5.2 5.2 0 0 0 2.1 2.1Z"/>',
+  list: '<path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="m3.5 6 1 1L6.5 5"/><path d="m3.5 12 1 1 2-2"/><path d="m3.5 18 1 1 2-2"/>',
+  play: '<path d="M6 3.8v16.4a.8.8 0 0 0 1.2.7l13-8.2a.8.8 0 0 0 0-1.4l-13-8.2A.8.8 0 0 0 6 3.8Z"/>',
+  cpu: '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v2"/><path d="M15 2v2"/><path d="M9 20v2"/><path d="M15 20v2"/><path d="M2 9h2"/><path d="M2 15h2"/><path d="M20 9h2"/><path d="M20 15h2"/>',
+  gauge: '<path d="m12 14 4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/><circle cx="12" cy="14" r="1.6"/>',
+  sliders: '<path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M2 14h4"/><path d="M10 8h4"/><path d="M18 16h4"/>',
+  key: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.8 12.2 9.7-9.7"/><path d="M15.5 7.5 19 11"/>',
+  shield: '<path d="M20 13c0 5-3.5 7.5-7.7 9a.6.6 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1Z"/><path d="m9 12 2 2 4-4"/>',
+  alert: '<path d="m21.7 18.4-8-14A2 2 0 0 0 12 3.4a2 2 0 0 0-1.7 1l-8 14A2 2 0 0 0 4 21.4h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  plug: '<path d="M9 2v6"/><path d="M15 2v6"/><path d="M5 8h14v3a7 7 0 0 1-14 0Z"/><path d="M12 18v4"/>',
+  folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.2 3.9A2 2 0 0 0 7.5 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+  file: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>',
   terminal: '<path d="m4 17 6-6-6-6"/><path d="M12 19h8"/>',
-  spark: '<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
-  trash: '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 15h10l1-15"/>',
-  message: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
-  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
-  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-  zap: '<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>',
-  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>',
-  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
-  ext: '<path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M20 14v6H4V4h6"/>',
-  sidebar: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9.5 4v16"/>',
-  image: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.7"/><path d="m5 17.5 4.2-4.2a1.6 1.6 0 0 1 2.3 0l2 2 2.8-2.8a1.6 1.6 0 0 1 2.3 0l.9.9"/>',
-  undo: '<path d="M8 5 4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
-  monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/>',
-  book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
-  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
-  building: '<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/><path d="M10.5 21v-3h3v3"/>',
-  users: '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.6-3.4 3.2-5 6.5-5s5.9 1.6 6.5 5"/><path d="M16 5.6a3.5 3.5 0 0 1 0 5.8M18.6 15.4c1.7.8 2.7 2.3 3 4.6"/>',
-  gitBranch: '<circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M6 7.5v9M18 9.5c0 4-5 3.6-8.5 5"/>',
-  pause: '<path d="M9 5v14M15 5v14"/>',
-  stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
-  wand: '<path d="m5.5 18.5 8-8"/><path d="M15.5 3.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/><path d="M19.5 10.5l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z"/><path d="M8.5 3.8l.4 1 1 .4-1 .4-.4 1-.4-1-1-.4 1-.4z"/>',
+  spark: '<path d="M12 3v3"/><path d="M12 18v3"/><path d="M3 12h3"/><path d="M18 12h3"/><path d="m5.6 5.6 2.1 2.1"/><path d="m16.3 16.3 2.1 2.1"/><path d="m18.4 5.6-2.1 2.1"/><path d="m7.7 16.3-2.1 2.1"/>',
+  trash: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/>',
+  message: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  zap: '<path d="M13 2 3 14h7l-1 8 10-12h-7Z"/>',
+  globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+  eye: '<path d="M2.1 12a1 1 0 0 1 0-.7C3.2 7.1 7.1 4 12 4s8.8 3.1 9.9 7.3a1 1 0 0 1 0 .7C20.8 16.9 16.9 20 12 20s-8.8-3.1-9.9-7.3Z"/><circle cx="12" cy="12" r="3"/>',
+  ext: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  sidebar: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/>',
+  image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  monitor: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>',
+  book: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
+  chart: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 16v-5"/><path d="M12 16V8"/><path d="M17 16v-8"/>',
+  building: '<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M2 22h20"/><path d="M18 9h2a2 2 0 0 1 2 2v11"/><path d="M9 6h1"/><path d="M14 6h1"/><path d="M9 10h1"/><path d="M14 10h1"/><path d="M9 14h1"/><path d="M14 14h1"/><path d="M10 22v-3h4v3"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5c.8-3.7 3.4-5.5 6.5-5.5s5.7 1.8 6.5 5.5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.6"/><path d="M18.8 15.3c1.6.9 2.5 2.6 2.8 5.2"/>',
+  gitBranch: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="8" r="3"/><path d="M6 9v6"/><path d="M18 11a9 9 0 0 1-9 9"/>',
+  pause: '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>',
+  stop: '<rect x="5" y="5" width="14" height="14" rx="2"/>',
+  game: '<path d="M6 12h4"/><path d="M8 10v4"/><path d="M15 13h.01"/><path d="M18 11h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-4 3.6c0 .1 0 .2 0 .3C2.6 9.4 2 14.5 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.4-1.4a2 2 0 0 1 1.4-.6h4.4a2 2 0 0 1 1.4.6L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.5-.6-6.6-.7-7.3 0-.1 0-.2 0-.3a4 4 0 0 0-4-3.6Z"/>',
+  video: '<path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
+  wand: '<path d="m15 4 5 5L8.5 20.5a2.1 2.1 0 0 1-3-3Z"/><path d="m14 7 3 3"/><path d="M5 6v4"/><path d="M3 8h4"/><path d="M19 14v4"/><path d="M17 16h4"/>',
 };
 const icon = (name, cls = "") => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ""}</svg>`;
 
@@ -58,7 +60,7 @@ const I18N = {
     keyHint: "A chave fica salva só no seu computador e só é enviada pro provedor escolhido.",
     model: "Modelo", finishSetup: "Terminar configurações", settings: "Configurações",
     voiceOut: "Responder por voz", add: "Adicionar", save: "Salvar", saved: "Salvo",
-    setupModelsHint: "O modelo Pollinations já funciona sem chave. Outros modelos você conecta depois em Configurações → API Keys.",
+    setupModelsHint: "O Infinity (automático) já funciona sem chave, somando modelos grátis. Outros modelos você conecta depois em Configurações → API Keys.",
     downloading: "Baixando componentes", skipHint: "Esc para pular",
     heroSub: "Modelo grátis pronto pra usar, sem chave. Peça, planeje com /plan e execute com /start.",
     sessions: "Conversas", newChat: "Nova conversa",
@@ -96,7 +98,7 @@ const I18N = {
       "Dica: digite / pra ver todos os comandos.",
       "Dica: /plan planeja sem executar; /start executa o plano.",
       "Dica: Tab alterna Build/Plan. Ctrl+K abre nova conversa.",
-      "Dica: o Pollinations já funciona sem chave (1 resposta a cada ~45s).",
+      "Dica: o Infinity (automático) já funciona sem chave e troca de modelo sozinho no limite.",
       "Dica: nada é escrito ou executado sem a sua aprovação.",
     ],
     cmdDesc: {
@@ -148,7 +150,7 @@ I18N.es = { ...I18N.pt,
   planTitle: "Plan (nada ejecutado aún)", startBtn: "Empezar (/start)", secInfo: "Información",
 };
 
-const SLASH = ["/help","/start","/plan","/build","/spec","/publicar","/backup","/visual","/celular","/agents","/empresa","/github","/projetos","/ide","/assistentes","/equipes","/canvas","/memoria","/tarefas","/navegador","/goal","/stop","/grill-me","/modo","/inbox","/conectores","/banco","/apps","/conta","/paleta","/skill","/skills","/model","/models","/provider","/effort","/mode","/mcp","/mcps","/voice","/settings","/rules","/compact","/usage","/undo","/test","/clear","/reset","/exit"];
+const SLASH = ["/help","/start","/plan","/build","/spec","/publicar","/backup","/visual","/celular","/agents","/empresa","/github","/projetos","/ide","/assistentes","/equipes","/canvas","/memoria","/tarefas","/navegador","/goal","/stop","/grill-me","/modo","/inbox","/conectores","/banco","/apps","/conta","/paleta","/skill","/skills","/model","/models","/provider","/effort","/mode","/mcp","/mcps","/jogo","/video","/show","/apoiadores","/voice","/settings","/rules","/compact","/usage","/undo","/test","/clear","/reset","/exit"];
 
 let state = null;
 let setupLang = "pt";
@@ -424,6 +426,7 @@ function currentModel() {
 /* v1.2 Infinity (v12.js): gancho mínimo pra camada nova aplicar o estado
    devolvido por /api/select-model e /api/state sem recarregar a página. */
 window.fcState = () => state;
+window.fcSendMessage = (text) => sendMessage(text); // v1.3 Modo Jogo: prompts prontos
 window.fcApplyState = (s) => {
   if (!s || typeof s !== "object" || !Array.isArray(s.catalog)) return;
   state = s; renderComposer(); updateBanner();
@@ -432,7 +435,7 @@ function updateBanner() {
   const need = !state.configured;
   $("api-banner").classList.toggle("hidden", !need);
   if (need) $("api-banner-text").textContent =
-    "Esse modelo precisa de chave (ou do endpoint completo, tipo o Account ID da Cloudflare). Conecte em Configurações → API Keys — ou use o Pollinations, que já funciona sem chave.";
+    "Esse modelo precisa de chave (ou do endpoint completo, tipo o Account ID da Cloudflare). Conecte em Configurações → API Keys — ou use o Infinity (automático), que já funciona sem chave.";
 }
 function enterApp() {
   applyI18n(); paintStaticIcons();
@@ -479,10 +482,18 @@ function renderComposer() {
   $("model-label").textContent = cm.name;
   const provName = (state.presets.find((p) => p.id === state.provider) || {}).name ||
     (state.provider === "infinity" ? "Infinity" : state.provider);
-  const mp = $("model-provider"); if (mp) mp.textContent = "· " + provName.replace(/\s*\(.*\)$/, "");
+  /* v1.2.2: provedor repetido no nome (Infinity (automático) · Infinity)
+     não aparece de novo no chip — era o que invadia o esforço (noxx). */
+  const provShort = provName.replace(/\s*\(.*\)$/, "");
+  const provRedundante = !provShort ||
+    cm.name.toLowerCase().includes(provShort.toLowerCase());
+  const mp = $("model-provider");
+  if (mp) mp.textContent = provRedundante ? "" : "· " + provShort;
   $("model-btn").classList.toggle("v12-infinity", state.provider === "infinity");
-  $("model-btn").title = "Modelo atual: " + cm.name + " (" + provName + ") — clique pra trocar";
-  $("model-btn").setAttribute("aria-label", "Modelo atual: " + cm.name + ", provedor " + provName + ". Trocar modelo");
+  $("model-btn").title = "Modelo atual: " + cm.name +
+    (provRedundante ? "" : " (" + provName + ")") + " — clique pra trocar";
+  $("model-btn").setAttribute("aria-label", "Modelo atual: " + cm.name +
+    (provRedundante ? "" : ", provedor " + provName) + ". Trocar modelo");
   $("effort-label").textContent = state.effort;
   $("mode-btn").classList.toggle("plan-active", state.mode === "plan");
   renderBadges();
@@ -1237,6 +1248,9 @@ async function handleSlash(text) {
     }
     case "/mcp": openSettings("mcp"); break;
     case "/mcps": window.fcV11?.open(); break;
+    case "/jogo": window.fcV13?.open(); break;
+    case "/video": window.fcV13?.openVideo(); break;
+    case "/show","/apoiadores": window.fcV14?.open(); break;
     case "/skills": {
       const list = (state.skills || []).map((sk) =>
         `${state.activeSkill === sk.name ? "✓" : "·"} \`${sk.name}\` — ${sk.desc} (${sk.source})`).join("\n");

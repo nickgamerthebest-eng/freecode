@@ -1,0 +1,36 @@
+{
+    "apoiadores": [
+        {
+            "avatar": "apoiadores/noxx.webp",
+            "cargo": "Membro da comunidade",
+            "contribuicoes": [
+                {
+                    "descricao": "Sugeriu trazer o Infinity pro FreeCode \u2014 virou o Modo Infinity da v1.2, somando modelos free e chaves gr\u00e1tis com rota\u00e7\u00e3o autom\u00e1tica.",
+                    "status": "virou recurso",
+                    "titulo": "Ideia do Modo Infinity",
+                    "versao": "v1.2.0"
+                },
+                {
+                    "descricao": "Achou o nome do modelo Infinity sobrepondo o esfor\u00e7o e a barra lateral travada \u2014 os dois corrigidos na v1.2.2.",
+                    "status": "corrigido",
+                    "titulo": "Relato de 2 bugs (chip e barra lateral)",
+                    "versao": "v1.2.2"
+                },
+                {
+                    "descricao": "Dica recebida e registrada. N\u00e3o \u00e9 promessa de implementa\u00e7\u00e3o: jailbreak embutido pode dar ban nas contas de quem usa, ent\u00e3o o caminho do FreeCode \u00e9 modelo aberto e chave pr\u00f3pria.",
+                    "status": "dica recebida",
+                    "titulo": "Sugest\u00e3o de auto JB",
+                    "versao": ""
+                }
+            ],
+            "destaque": true,
+            "nome": "noxx",
+            "selo": "Primeiro apoiador e testador oficial",
+            "tag": "API",
+            "username": "loiringg"
+        }
+    ],
+    "conviteDiscord": "https://discord.gg/EV8SCNb4aD",
+    "subtitulo": "Todo mundo que d\u00e1 dica, testa e ajuda o FreeCode a ficar melhor aparece aqui. Obrigado!",
+    "titulo": "Apoiadores"
+}

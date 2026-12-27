@@ -11,6 +11,8 @@
  * Procura em dist/ os assets da versão alvo:
  *   FreeCode-v<versão>.zip                    (Windows)
  *   FreeCode-v<versão>-linux-amd64.tar.gz     (Linux)
+ *   FreeCode-v<versão>-mac-arm64.zip          (macOS Apple Silicon)
+ *   FreeCode-v<versão>-mac-amd64.zip          (macOS Intel)
  * Se o asset da versão alvo ainda não existir (build final pendente), usa o
  * asset mais novo do mesmo tipo que estiver em dist/ e AVISA alto — nesse
  * caso rode de novo depois do build final, antes de `npm pack`/`npm publish`,
@@ -58,8 +60,10 @@ function acharAsset(nomeAlvo, padrao) {
 }
 
 const alvos = [
-  { asset: `FreeCode-${tag}.zip`, padrao: /^FreeCode-v.+\.zip$/ },
+  { asset: `FreeCode-${tag}.zip`, padrao: /^FreeCode-v[^-]+-beta\.zip$/ },
   { asset: `FreeCode-${tag}-linux-amd64.tar.gz`, padrao: /^FreeCode-v.+-linux-amd64\.tar\.gz$/ },
+  { asset: `FreeCode-${tag}-mac-arm64.zip`, padrao: /^FreeCode-v.+-mac-arm64\.zip$/ },
+  { asset: `FreeCode-${tag}-mac-amd64.zip`, padrao: /^FreeCode-v.+-mac-amd64\.zip$/ },
 ];
 
 const saida = { versao: tag, geradoEm: new Date().toISOString(), arquivos: {} };

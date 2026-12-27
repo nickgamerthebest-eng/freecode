@@ -91,7 +91,7 @@ func runCLI(cfg *Config) {
 		if v, ok := readLine(); ok && v != "" {
 			cfg.Lang = v
 		}
-		fmt.Println("  O modelo Pollinations já funciona sem chave. Chaves de API só em Configurações → API Keys (na janela).")
+		fmt.Println("  O Infinity (automático) já funciona sem chave, somando os modelos free. Chaves de API só em Configurações → API Keys (na janela).")
 		cfg.SetupDone = true
 		_ = cfg.save()
 		fmt.Println("  ✅ Configurações terminadas!")
