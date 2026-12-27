@@ -1,16 +1,16 @@
 {
-  "versao": "v1.2.0-beta",
-  "geradoEm": "2026-12-27T17:49:00.610Z",
+  "versao": "v1.2.1-beta",
+  "geradoEm": "2026-12-27T18:01:14.713Z",
   "arquivos": {
-    "FreeCode-v1.2.0-beta.zip": {
-      "sha256": "abce9e29581e69c2c8d319f4a32f98a6b0d6e1a6bbec8887f214549a5876ce9d",
-      "tamanho": 6381229,
-      "origem": "FreeCode-v1.2.0-beta.zip"
+    "FreeCode-v1.2.1-beta.zip": {
+      "sha256": "c7bae3a57806d0dc5e798ca2d1217c379ea707d5f37d709ec407aa23ec84ac27",
+      "tamanho": 5651758,
+      "origem": "FreeCode-v1.2.1-beta.zip"
     },
-    "FreeCode-v1.2.0-beta-linux-amd64.tar.gz": {
-      "sha256": "f22490eb792ec5de466ece3db3d96559ce5757dacab7bd62a30810d9687c325f",
-      "tamanho": 5370454,
-      "origem": "FreeCode-v1.2.0-beta-linux-amd64.tar.gz"
+    "FreeCode-v1.2.1-beta-linux-amd64.tar.gz": {
+      "sha256": "310104e6c3a332b8b8650fa3f4d8b5febcb3135e510a2da2ce6d12129ab26c40",
+      "tamanho": 5082214,
+      "origem": "FreeCode-v1.2.1-beta-linux-amd64.tar.gz"
     }
   }
 }

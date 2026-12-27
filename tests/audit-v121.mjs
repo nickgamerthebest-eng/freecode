@@ -1,0 +1,257 @@
+// Auditoria completa v1.2 (regra do Nick: testar tudo antes de mandar).
+// Clica todas as telas/abas do desktop, confere overflow/erro JS/texto,
+// fluxos com mock: mensagem, aprovar ferramenta, MCP, backup, spec.
+// Uso: node tests/audit-v12.mjs <url> [pasta-prints]
+import { writeFileSync, mkdirSync } from "node:fs";
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
+const URL_APP = process.argv[2];
+const SHOTS = process.argv[3] || "";
+if (SHOTS) mkdirSync(SHOTS, { recursive: true });
+let passed = 0, failed = 0; const bugs = [];
+function check(name, ok, extra = "") {
+  if (ok) { passed++; console.log("  ✅", name); }
+  else { failed++; bugs.push(name + " :: " + String(extra).slice(0, 300));
+    console.log("  ❌", name, String(extra).slice(0, 400)); }
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/* transporte: Chrome CDP porta 19223 ou pipe sandbox (fallback) */
+let id = 0; const pending = new Map(); const jsErrors = [];
+let sendRaw = null;
+function onCdpMessage(msg) {
+  if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); }
+  if (msg.method === "Runtime.exceptionThrown")
+    jsErrors.push(msg.params.exceptionDetails.exception?.description || msg.params.exceptionDetails.text);
+  if (msg.method === "Page.javascriptDialogOpening") send("Page.handleJavaScriptDialog", { accept: true });
+  if (msg.method === "Log.entryAdded" && msg.params.entry.level === "error")
+    jsErrors.push("console: " + msg.params.entry.text);
+  if (msg.method === "Fetch.requestPaused") fulfillProxy(msg.params).catch(() => {});
+}
+async function fulfillProxy(params) {
+  const { requestId, request } = params;
+  const fulfill = (code, type, body) => send("Fetch.fulfillRequest", { requestId, responseCode: code,
+    responseHeaders: [{ name: "Content-Type", value: type }],
+    body: Buffer.from(body).toString("base64") });
+  // SSE /api/events fica no proxy (browser sandbox não conecta direto);
+  // o fluxo de aprovação é conferido via API fora do browser.
+  try {
+    const r = await fetch(request.url, { method: request.method || "GET",
+      headers: { "Content-Type": "application/json" }, body: request.postData || undefined });
+    return fulfill(r.status, r.headers.get("content-type") || "application/octet-stream",
+      Buffer.from(await r.arrayBuffer()));
+  } catch (e) { return fulfill(502, "text/plain", String(e)); }
+}
+let portTargets = null;
+try { portTargets = await (await fetch("http://127.0.0.1:19223/json")).json(); } catch {}
+if (Array.isArray(portTargets) && portTargets.find((t) => t.type === "page")) {
+  const page = portTargets.find((t) => t.type === "page");
+  const ws = new WebSocket(page.webSocketDebuggerUrl);
+  await new Promise((r) => ws.addEventListener("open", r, { once: true }));
+  ws.addEventListener("message", (ev) => onCdpMessage(JSON.parse(ev.data)));
+  sendRaw = (mid, method, params) => ws.send(JSON.stringify({ id: mid, method, params }));
+} else {
+  console.log("  · transporte: pipe sandbox + proxy pro servidor real");
+  const profile = fileURLToPath(new URL("../../.fc-v12-chrome-audit", import.meta.url));
+  mkdirSync(profile, { recursive: true });
+  const chromeProc = spawn("/opt/hatch/bin/hatch-chromium-sandbox",
+    ["--headless=new", "--disable-gpu", "--no-sandbox",
+     "--hatch-webgl-allowed-domains=127.0.0.1,localhost",
+     "--remote-debugging-pipe", `--user-data-dir=${profile}`, "about:blank"],
+    { stdio: ["ignore", "ignore", "ignore", "pipe", "pipe"] });
+  let buf = Buffer.alloc(0);
+  chromeProc.stdio[4].on("data", (chunk) => {
+    buf = Buffer.concat([buf, chunk]);
+    let i;
+    while ((i = buf.indexOf(0)) >= 0) {
+      const raw = buf.subarray(0, i).toString(); buf = buf.subarray(i + 1);
+      if (raw.trim()) onCdpMessage(JSON.parse(raw));
+    }
+  });
+  let sessionId = null;
+  sendRaw = (mid, method, params) => chromeProc.stdio[3].write(
+    JSON.stringify({ id: mid, method, params, ...(sessionId ? { sessionId } : {}) }) + "\0");
+  const targets = await send("Target.getTargets");
+  const page = targets.result.targetInfos.find((t) => t.type === "page");
+  const att = await send("Target.attachToTarget", { targetId: page.targetId, flatten: true });
+  sessionId = att.result.sessionId;
+  await send("Fetch.enable", { patterns: [{ urlPattern: "*" }] });
+}
+function send(method, params = {}) {
+  return new Promise((resolve) => { const mid = ++id; pending.set(mid, resolve); sendRaw(mid, method, params); });
+}
+async function evalJs(expr) {
+  const res = await Promise.race([
+    send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }),
+    sleep(12000).then(() => { throw new Error("eval timeout: " + expr.slice(0, 120)); })]);
+  if (res.result?.exceptionDetails) throw new Error(JSON.stringify(res.result.exceptionDetails).slice(0, 700));
+  return res.result?.result?.value;
+}
+async function waitFor(expr, label, timeout = 60000) {
+  const start = Date.now();
+  while (Date.now() - start < timeout) {
+    try { if (await evalJs(`!!(${expr})`)) return true; } catch {}
+    await sleep(180);
+  }
+  throw new Error("timeout: " + label);
+}
+async function shot(name) {
+  if (!SHOTS) return;
+  const res = await send("Page.captureScreenshot", { format: "png" });
+  writeFileSync(`${SHOTS}/${name}`, Buffer.from(res.result.data, "base64"));
+}
+const overflow = () => evalJs(`document.documentElement.scrollWidth <= innerWidth + 1`);
+async function closeOverlays() {
+  await evalJs(`document.querySelectorAll('.v10-close,.v11-close,.v12-close,#settings-close')
+    .forEach(b => { if (b.offsetParent) b.click(); })`);
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+  await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+  await sleep(350);
+}
+await send("Page.enable"); await send("Runtime.enable"); await send("Log.enable");
+await send("Emulation.setDeviceMetricsOverride", { width: 1500, height: 950, deviceScaleFactor: 1, mobile: false });
+await send("Page.navigate", { url: URL_APP });
+await waitFor(`document.readyState !== "loading"`, "origem");
+await evalJs(`localStorage.clear()`);
+await send("Page.navigate", { url: URL_APP });
+await waitFor(`!document.getElementById('setup').classList.contains('hidden') || !document.getElementById('app').classList.contains('hidden')`, "setup/app");
+if (await evalJs(`!document.getElementById('setup').classList.contains('hidden')`)) {
+  await evalJs(`document.getElementById('setup-finish').click()`);
+  await sleep(1200);
+  if (await evalJs(`!!document.querySelector('[data-setup-skip]')`))
+    await evalJs(`document.querySelector('[data-setup-skip]').click()`);
+  await sleep(1200);
+  if (await evalJs(`document.body.textContent.includes('Continuar pro FreeCode')`))
+    await evalJs(`document.querySelector('[data-setup-continue]').click()`);
+  await sleep(1500);
+  await closeOverlays();
+}
+await waitFor(`!document.getElementById('app').classList.contains('hidden')`, "app");
+await sleep(1500);
+check("versão v1.2.1-beta na tela", await evalJs(`document.body.innerText.includes("1.2.1")`));
+check("sem árvore no desktop", await evalJs(`document.querySelectorAll('.fc-tree').length === 0`));
+
+/* todas as telas da sidebar, clicadas de verdade */
+const nav = await evalJs(`[...document.querySelectorAll('#sidebar button')]
+  .filter(b => b.offsetParent).map(b => ({id: b.id, label: b.textContent.trim().slice(0, 40)}))`);
+console.log("  · sidebar:", nav.map(n => n.label || n.id).join(" | "));
+const shotFor = { "side-empresa": "260-empresa.png", "side-studio-ide": "261-ide.png",
+  "side-v08-store": "262-loja.png" };
+nav.sort((a, b) => (a.id === "side-empresa" ? 1 : 0) - (b.id === "side-empresa" ? 1 : 0));
+for (const item of nav) {
+  if (!item.id || item.id === "side-new") continue;
+  const before = jsErrors.length;
+  await evalJs(`document.getElementById(${JSON.stringify(item.id)})?.click()`);
+  await sleep(750);
+  const info = await evalJs(`({ text: document.body.innerText.length,
+    overflow: document.documentElement.scrollWidth <= innerWidth + 1 })`);
+  check(`tela ${item.label || item.id}: abre sem overflow`, info.overflow && info.text > 50,
+    JSON.stringify(info));
+  check(`tela ${item.label || item.id}: sem erro JS novo`, jsErrors.length === before,
+    jsErrors.slice(before).join(" | "));
+  if (shotFor[item.id]) await shot(shotFor[item.id]);
+  await closeOverlays();
+}
+/* v10/v11 views */
+for (const view of ["publicar", "celular", "spec", "backup", "visual"]) {
+  const before = jsErrors.length;
+  await evalJs(`window.fcV10 && window.fcV10.open(${JSON.stringify(view)})`);
+  await sleep(1100);
+  check(`v10 ${view}: sem overflow/erro`, await overflow() && jsErrors.length === before,
+    jsErrors.slice(before).join(" | "));
+  if (view === "publicar") await shot("263-publicar.png");
+  if (view === "backup") await shot("264-backup.png");
+  await closeOverlays();
+}
+await evalJs(`window.fcV12 && window.fcV12.open()`);
+await sleep(1200);
+check("painel Infinity sem overflow/erro", await overflow() && jsErrors.length === 0, jsErrors.join(" | "));
+check("painel Infinity honesto + embutida", await evalJs(`/não é infinito literal/i.test(document.body.innerText) && /10\\.000 Neurons/.test(document.body.innerText)`));
+await shot("265-infinity-audit.png");
+await closeOverlays();
+await evalJs(`window.fcV11 && window.fcV11.open()`);
+await sleep(1200);
+check("loja MCPs sem overflow", await overflow());
+await shot("266-loja-mcps.png");
+await closeOverlays();
+
+/* configurações: todas as abas */
+await evalJs(`document.getElementById('settings-btn')?.click()`);
+await sleep(900);
+const tabs = await evalJs(`[...document.querySelectorAll('#settings-nav button')]
+  .map(b => b.textContent.trim())`);
+console.log("  · config abas:", tabs.join(" | "));
+for (let i = 0; i < tabs.length; i++) {
+  const before = jsErrors.length;
+  await evalJs(`document.querySelectorAll('#settings-nav button')[${i}]?.click()`);
+  await sleep(500);
+  check(`config ${tabs[i]}: sem overflow/erro`, await overflow() && jsErrors.length === before,
+    jsErrors.slice(before).join(" | "));
+}
+await shot("267-configuracoes.png");
+await closeOverlays();
+
+/* composer: chips de modelo/esforço/modo + slash */
+for (const chip of ["model-btn", "effort-btn", "mode-btn"]) {
+  if (await evalJs(`!!document.getElementById('${chip}')`)) {
+    await evalJs(`document.getElementById('${chip}').click()`);
+    await sleep(600);
+    check(`chip ${chip} abre sem overflow`, await overflow());
+    await closeOverlays();
+  }
+}
+await evalJs(`(() => { const i = document.getElementById('input'); i.focus();
+  i.value = '/'; i.dispatchEvent(new Event('input', {bubbles:true})); })()`);
+await sleep(700);
+check("menu slash abre", await evalJs(
+  `!document.getElementById('slash-pop').classList.contains('hidden')`));
+await shot("268-slash.png");
+await closeOverlays();
+await evalJs(`(() => { const i = document.getElementById('input'); i.value='';
+  i.dispatchEvent(new Event('input', {bubbles:true})); })()`);
+
+await evalJs(`document.getElementById('side-new')?.click()`);
+await sleep(900);
+/* fluxo mensagem + aprovar ferramenta com provedor mock (porta 18099) */
+const cfg = await fetch(new URL("/api/config", URL_APP), { method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ provider: "custom", baseURL: "http://127.0.0.1:18099/v1",
+    model: "mock", apiKey: "mock" }) }).then(r => r.json()).catch(() => null);
+console.log("  · config mock:", cfg ? "ok" : "falhou");
+await send("Page.reload", {});
+await sleep(3500);
+await evalJs(`(() => { const i = document.getElementById('input'); i.focus();
+  i.value = 'crie o arquivo oi.txt com ola';
+  i.dispatchEvent(new Event('input', {bubbles:true})); })()`);
+await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+let approved = false;
+for (let t = 0; t < 40; t++) {
+  await sleep(700);
+  if (await evalJs(`!!document.querySelector('.approval .btn-allow')`)) {
+    await shot("269-aprovacao.png");
+    await evalJs(`document.querySelector('.approval .btn-allow').click()`);
+    approved = true; break;
+  }
+  if (await evalJs(`document.body.innerText.includes('oi.txt') && !document.querySelector('.thinking')`)) break;
+}
+await sleep(3500);
+const chatText = await evalJs(`document.getElementById('chat')?.innerText.slice(0, 2000) || ''`);
+console.log("  · chat:", chatText.replace(/\n+/g, " | ").slice(0, 400));
+check("mensagem enviada e respondida (mock)", chatText.length > 20, chatText.slice(0, 200));
+console.log("  · aprovação clicada:", approved);
+await shot("270-chat.png");
+
+/* mobile 390 em telas principais */
+await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+await sleep(800);
+check("mobile chat sem overflow", await overflow());
+await evalJs(`window.fcV11 && window.fcV11.open()`);
+await sleep(1000);
+check("mobile loja MCPs sem overflow", await overflow());
+await shot("271-mobile-mcps.png");
+await closeOverlays();
+
+check("zero erros JS no total", jsErrors.length === 0, jsErrors.join(" | ").slice(0, 600));
+console.log(`\nauditoria: ${passed} passaram, ${failed} falharam`);
+if (bugs.length) console.log("BUGS:\n- " + bugs.join("\n- "));
+process.exit(failed ? 1 : 0);

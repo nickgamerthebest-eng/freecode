@@ -1,4 +1,4 @@
-# FreeCode — v1.2.0-beta
+# FreeCode — v1.2.1-beta
 
 ![FreeCode](assets/logo-banner.png)
 
@@ -9,6 +9,11 @@ aceita sua própria API key, tem modos de esforço (low → max), modo
 Build/Plan com `/start`, comandos slash, conversas na lateral, voz,
 MCP e modo CLI — visual só branco, preto e cinza, animações clean, ícones
 SVG e **setup sem login obrigatório** (conta local opcional na v0.7).
+
+**Correção da v1.2.1-beta:** a logo do FreeCode continua sendo o
+símbolo "F" futurista de antes em tudo (app, ícone, instalador e
+celular) — só o servidor do Discord mudou pra Best Code. Todo o
+resto da v1.2 Infinity segue igual.
 
 **Novidades da v1.2.0-beta (Infinity + Cloudflare embutida):**
 _Ideia do membro **noxx** do nosso Discord ("traz o opencode infinity direto ao freecode") — virou ferramenta de verdade. 👏_
@@ -39,8 +44,6 @@ _Ideia do membro **noxx** do nosso Discord ("traz o opencode infinity direto ao 
   testados respondendo: Solar Mini 4.5, Nemotron Nano Omni, Free
   Router, Beam Contributor, Glyph Cluster), organizados por força
   (Código / Rápido / Contexto grande / Geral) no seletor.
-- **Logo nova**: emblema de coroa do Nick (nome continua FreeCode;
-  ícone pequeno usa só a coroa, apresentação usa a arte completa).
 - Celular: Infinity leve com rotação/cooldown, medidor e Cloudflare
   conectável (APK 0.9.2-beta).
 

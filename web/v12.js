@@ -1,5 +1,5 @@
 "use strict";
-/* FreeCode v1.2.0-beta "Infinity" — interface desktop (arquivo próprio,
+/* FreeCode v1.2.1-beta "Infinity" — interface desktop (arquivo próprio,
    no padrão do v10.js/v11.js: overlay próprio, navegação injetada na
    sidebar, sem reescrever o resto do app):
    - Sidebar: item "Infinity" (ícone SVG de infinito desenhado) abre o
@@ -365,7 +365,7 @@
     if (window.innerWidth <= 820) $("app")?.classList.add("sidebar-hidden");
     backEl = document.createElement("div");
     backEl.className = "v12-back";
-    const ver = String(obj(S.data).version || "v1.2.0-beta");
+    const ver = String(obj(S.data).version || "v1.2.1-beta");
     backEl.innerHTML = `<div class="v12-panel" role="dialog" aria-modal="true" aria-label="Infinity">
       <div class="v12-head">
         <div class="v12-head-main">

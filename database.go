@@ -84,7 +84,7 @@ func dbScanFiles(project string) []dbFileInfo {
 	if project == "" {
 		return out
 	}
-	skip := map[string]bool{"node_modules": true, ".git": true, "dist": true, "vendor": true}
+	skip := map[string]bool{"node_modules": true, ".git": true, "dist": true, "vendor": true, ".freecode": true}
 	_ = filepath.WalkDir(project, func(path string, d os.DirEntry, err error) error {
 		if err != nil {
 			return nil
