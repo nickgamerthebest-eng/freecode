@@ -414,9 +414,20 @@ function recordMsg(role, text) {
 /* ---------------- App / composer ---------------- */
 function currentModel() {
   const pc = state.providers[state.provider] || {};
-  return state.catalog.find((m) => m.provider === state.provider && m.id === pc.model) ||
-    { id: pc.model || "modelo", name: pc.model || "Modelo", provider: state.provider };
+  const found = state.catalog.find((m) => m.provider === state.provider && m.id === pc.model);
+  if (found) return found;
+  // v1.2 Infinity: nome inteiro no chip mesmo se o catálogo não trouxer a entrada
+  if (state.provider === "infinity")
+    return { id: "infinity-auto", name: "Infinity (automático)", provider: "infinity" };
+  return { id: pc.model || "modelo", name: pc.model || "Modelo", provider: state.provider };
 }
+/* v1.2 Infinity (v12.js): gancho mínimo pra camada nova aplicar o estado
+   devolvido por /api/select-model e /api/state sem recarregar a página. */
+window.fcState = () => state;
+window.fcApplyState = (s) => {
+  if (!s || typeof s !== "object" || !Array.isArray(s.catalog)) return;
+  state = s; renderComposer(); updateBanner();
+};
 function updateBanner() {
   const need = !state.configured;
   $("api-banner").classList.toggle("hidden", !need);
@@ -466,8 +477,10 @@ function renderComposer() {
   if ($("mode-icon").dataset.ic !== mi) { $("mode-icon").innerHTML = icon(mi, "sm"); $("mode-icon").dataset.ic = mi; }
   const cm = currentModel();
   $("model-label").textContent = cm.name;
-  const provName = (state.presets.find((p) => p.id === state.provider) || {}).name || state.provider;
+  const provName = (state.presets.find((p) => p.id === state.provider) || {}).name ||
+    (state.provider === "infinity" ? "Infinity" : state.provider);
   const mp = $("model-provider"); if (mp) mp.textContent = "· " + provName.replace(/\s*\(.*\)$/, "");
+  $("model-btn").classList.toggle("v12-infinity", state.provider === "infinity");
   $("model-btn").title = "Modelo atual: " + cm.name + " (" + provName + ") — clique pra trocar";
   $("model-btn").setAttribute("aria-label", "Modelo atual: " + cm.name + ", provedor " + provName + ". Trocar modelo");
   $("effort-label").textContent = state.effort;

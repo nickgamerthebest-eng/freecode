@@ -6,9 +6,9 @@ roteiro pra quando o Nick aprovar.
 
 ## Antes de publicar (obrigatório)
 
-1. Build final da versão pronto e **release `v1.1.0-beta` publicada no GitHub**
-   com os assets `FreeCode-v1.1.0-beta.zip` (Windows) e
-   `FreeCode-v1.1.0-beta-linux-amd64.tar.gz` (Linux) — é de lá que o pacote
+1. Build final da versão pronto e **release `v1.2.0-beta` publicada no GitHub**
+   com os assets `FreeCode-v1.2.0-beta.zip` (Windows) e
+   `FreeCode-v1.2.0-beta-linux-amd64.tar.gz` (Linux) — é de lá que o pacote
    baixa o binário na primeira vez.
 2. Regenerar os checksums a partir dos assets finais em `dist/`:
 
@@ -46,7 +46,7 @@ roteiro pra quando o Nick aprovar.
    ```
 
    Nota: como é a primeira versão, ela vira a `latest` mesmo sendo
-   `1.1.0-beta`. Se preferir segurar o `latest` pra uma versão estável
+   `1.2.0-beta`. Se preferir segurar o `latest` pra uma versão estável
    futura, publique com `npm publish --access public --tag beta` — aí
    `npm install -g freecode` **não** pega esta versão (só
    `freecode@beta`); decida antes.
@@ -55,18 +55,18 @@ roteiro pra quando o Nick aprovar.
 
    ```bash
    npm view freecode
-   npx freecode@1.1.0-beta version
+   npx freecode@1.2.0-beta version
    ```
 
    E abrir https://www.npmjs.com/package/freecode pra ver a página.
 
 ## Alternativa sem publicar: instalar do .tgz local
 
-O `npm pack` gera `freecode-1.1.0-beta.tgz` (também copiado pra `dist/`).
+O `npm pack` gera `freecode-1.2.0-beta.tgz` (também copiado pra `dist/`).
 Dá pra mandar esse arquivo pra alguém instalar direto, sem conta no npm:
 
 ```bash
-npm install -g ./freecode-1.1.0-beta.tgz
+npm install -g ./freecode-1.2.0-beta.tgz
 freecode version
 ```
 

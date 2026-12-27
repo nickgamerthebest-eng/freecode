@@ -28,8 +28,14 @@ package main
 //     rota free real em outro provedor (Flint 1.1 e Nemotron no OpenRouter,
 //     North Mini Code na Cohere) e entram por lá.
 //   - Descartados por não terem mais free de API em dez/2026: GitHub Models
-//     (aposentado em jul/2026), Hugging Face Inference (sem créditos free),
-//     Mistral (API sem free tier) e Cerebras (só trial com cartão).
+//     (aposentado em jul/2026), Hugging Face Inference (sem créditos free)
+//     e Mistral (API sem free tier). Cerebras (só trial com cartão) entrou
+//     na v1.2 rotulada trial, FORA da promessa de grátis permanente.
+//   - v1.2 "Infinity": 25 Ready sem chave (Pollinations 1, Kilo 14,
+//     OVH 10). Os 5 novos do Kilo responderam "ok" ao vivo sem chave em
+//     2026-12-27. OVH novos deram 429 anônimo compartilhado e ficaram
+//     fora até teste limpo. O Infinity soma essas fontes + chaves
+//     conectadas e troca no limite — não é ilimitado de verdade.
 type CatalogModel struct {
 	ID           string `json:"id"`
 	Name         string `json:"name"`
@@ -43,6 +49,9 @@ type CatalogModel struct {
 	Local        bool   `json:"local"` // roda no PC do usuário (Ollama/FreeLLMAPI)
 	Note         string `json:"note"`
 	Vision       bool   `json:"vision"` // enxerga imagem anexada
+	// v1.2: faixa do modelo pro seletor/painel Infinity:
+	// "codigo" | "rapido" | "contexto" | "geral" (preenchido no init).
+	Tier string `json:"tier"`
 }
 
 func readyModel(id, name, prov, provName, note string) CatalogModel {
@@ -58,25 +67,37 @@ func localModel(id, name, prov, provName, note string, vision bool) CatalogModel
 		Free: true, NeedEndpoint: true, Local: true, Note: note, Vision: vision}
 }
 
+// trialModel: NÃO é free permanente (ex.: Cerebras). Free=false de
+// propósito, pra UI nunca vender como grátis pra sempre.
+func trialModel(id, name, prov, provName, note string, vision bool) CatalogModel {
+	return CatalogModel{ID: id, Name: name, Provider: prov, ProviderName: provName,
+		Free: false, NeedKey: true, Note: note, Vision: vision}
+}
+
 const (
 	noteOR     = "Chave grátis do OpenRouter. Plano free: 20 pedidos/min e 50/dia (1.000/dia se já comprou US$ 10 de crédito)."
 	noteGroq   = "Chave grátis do Groq (console.groq.com), sem cartão. Plano free com limite por minuto/dia."
 	noteGemini = "Chave grátis do Google AI Studio (aistudio.google.com), sem cartão. Cota free por projeto."
 	noteNvidia = "Chave grátis do NVIDIA Build (build.nvidia.com), sem cartão. Endpoints free pra prototipar, com limite de ritmo."
 	noteCohere = "Chave trial grátis da Cohere (dashboard.cohere.com), sem cartão: 1.000 chamadas/mês, uso pessoal/avaliação."
-	noteCF     = "Token grátis da Cloudflare + seu Account ID no endpoint (Configurações → API Keys). 10.000 Neurons grátis/dia."
+	noteCF     = "Token grátis da Cloudflare + Account ID (painel Infinity monta o endpoint). Limite real: 10.000 Neurons/dia somando todos os modelos, reset 00:00 UTC; no plano Free, acima disso o pedido falha (não cobra). Não é ilimitado."
+	noteCereb  = "TRIAL com cartão, NÃO é free permanente: US$ 5 de crédito por 30 dias depois de cadastrar método de pagamento (cloud.cerebras.ai)."
 	noteSamba  = "Chave grátis da SambaNova (cloud.sambanova.ai), sem cartão. Free bem apertado: 20 pedidos/dia."
 	noteZai    = "Chave grátis da Z.AI (z.ai), sem cartão. Modelos Flash a US$ 0, com limite de concorrência."
 )
 
 var Catalog = []CatalogModel{
-	// Pollinations — o único pronto sem chave (catálogo anônimo conferido)
-	func() CatalogModel {
-		m := readyModel("openai", "Nemotron Lightning", "pollinations", "Pollinations",
-			"Pronto pra usar: sem chave e sem cadastro. Limite de 1 resposta a cada ~45s e 100/dia por rede.")
-		m.Default = true
-		return m
-	}(),
+	// v1.2 Infinity — provedor pseudo: soma chaves conectadas + 25
+	// modelos sem chave e troca sozinho no limite/cooldown. Ready=false
+	// de propósito (não é um modelo a mais sem chave; é a rotação), pra
+	// contagem honesta de 25 Ready não inflar. Padrão de instalação nova.
+	{ID: "infinity-auto", Name: "Infinity (automático)", Provider: "infinity", ProviderName: "Infinity",
+		Free: true, Default: true, Tier: "geral",
+		Note: "Um modelo só, várias fontes grátis: suas chaves conectadas primeiro, depois 25 modelos sem chave. Troca sozinho quando uma fonte bate no limite. Não é ilimitado de verdade — cada fonte tem cota e reset."},
+
+	// Pollinations — pronto sem chave (catálogo anônimo conferido)
+	readyModel("openai", "Nemotron Lightning", "pollinations", "Pollinations",
+		"Pronto pra usar: sem chave e sem cadastro. Limite de 1 resposta a cada ~45s e 100/dia por rede."),
 
 	// Kilo Gateway — modelos :free SEM chave (200 pedidos/h por IP)
 	readyModel("kilo-auto/free", "Auto Free (Kilo)", "kilo", "Kilo Gateway",
@@ -97,6 +118,17 @@ var Catalog = []CatalogModel{
 		"Sem chave pelo Kilo, especialista em ferramentas. Limite anônimo de 200 pedidos/h por rede."),
 	readyModel("liquid/lfm-3-1.7b:free", "LFM3 1.7B (Kilo)", "kilo", "Kilo Gateway",
 		"Sem chave pelo Kilo, pequenininho e rápido. Limite anônimo de 200 pedidos/h por rede."),
+	// v1.2: testados ao vivo sem chave em 2026-12-27 (responderam "ok")
+	readyModel("upstage/solar-mini-4-5-free", "Solar Mini 4.5 (Kilo)", "kilo", "Kilo Gateway",
+		"Sem chave pelo Kilo, contexto de 524K. Limite anônimo de 200 pedidos/h por rede."),
+	readyModel("nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", "Nemotron 3 Nano Omni (Kilo)", "kilo", "Kilo Gateway",
+		"Sem chave pelo Kilo, multimodal com raciocínio. Limite anônimo de 200 pedidos/h por rede."),
+	readyModel("openrouter/free", "Free Router (Kilo)", "kilo", "Kilo Gateway",
+		"Sem chave pelo Kilo: escolhe sozinho um modelo grátis disponível. Limite anônimo de 200 pedidos/h por rede."),
+	readyModel("reflection/beam-contributor", "Beam Contributor (Kilo)", "kilo", "Kilo Gateway",
+		"Sem chave pelo Kilo. Limite anônimo de 200 pedidos/h por rede."),
+	readyModel("stealth/glyph-cluster", "Glyph Cluster (Kilo)", "kilo", "Kilo Gateway",
+		"Sem chave pelo Kilo. Limite anônimo de 200 pedidos/h por rede."),
 
 	// OVHcloud AI Endpoints — catálogo anônimo SEM chave (2 pedidos/min por modelo)
 	readyModel("Qwen3.8-27B", "Qwen3.8 27B (OVH)", "ovh", "OVHcloud",
@@ -210,7 +242,9 @@ var Catalog = []CatalogModel{
 	keyModel("command-r7b-12-2024", "Command R7B", "cohere", "Cohere",
 		"Pequeno e rápido. "+noteCohere, false),
 
-	// Cloudflare Workers AI — 10.000 Neurons/dia grátis (precisa Account ID)
+	// Cloudflare Workers AI — embutido no FreeCode (HTTPS direto, sem
+	// instalar programa nenhum): token + Account ID no painel Infinity.
+	// 10.000 Neurons/dia somando modelos, reset 00:00 UTC, não ilimitado.
 	keyModel("@cf/openai/gpt-oss-120b", "GPT-OSS 120B (Cloudflare)", "cloudflare", "Cloudflare",
 		"Raciocínio forte dentro da cota diária. "+noteCF, false),
 	keyModel("@cf/openai/gpt-oss-20b", "GPT-OSS 20B (Cloudflare)", "cloudflare", "Cloudflare",
@@ -239,6 +273,14 @@ var Catalog = []CatalogModel{
 		"GLM free rápido. "+noteZai, false),
 	keyModel("glm-4.6v-flash", "GLM-4.6V-Flash", "zai", "Z.AI",
 		"GLM free que enxerga imagem. "+noteZai, true),
+
+	// Cerebras — TRIAL com cartão, não é free permanente (v1.2)
+	trialModel("gpt-oss-120b", "GPT-OSS 120B (Cerebras trial)", "cerebras", "Cerebras",
+		"Velocidade extrema no trial. "+noteCereb, false),
+	trialModel("qwen-3.8-27b", "Qwen3.8 27B (Cerebras trial)", "cerebras", "Cerebras",
+		"Qwen rápido no trial. "+noteCereb, false),
+	trialModel("inkling-2-small", "Inkling 2 Small (Cerebras trial)", "cerebras", "Cerebras",
+		"Modelo da Thinking Machines no trial. "+noteCereb, false),
 
 	// FreeLLMAPI local — gateway que soma provedores grátis
 	localModel("auto", "Auto (melhor grátis)", "freellmapi", "FreeLLMAPI",
@@ -278,13 +320,66 @@ var Catalog = []CatalogModel{
 
 func init() {
 	for i := range Catalog {
-		if Catalog[i].Provider == "kilo" && (Catalog[i].ID == "particle-ai/particle-1:free" || Catalog[i].ID == "nvidia/nemotron-3.5-super-vl:free") {
+		if Catalog[i].Provider == "kilo" && (Catalog[i].ID == "particle-ai/particle-1:free" || Catalog[i].ID == "nvidia/nemotron-3.5-super-vl:free" || Catalog[i].ID == "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free") {
 			Catalog[i].Vision = true
 		}
 		if Catalog[i].Provider == "ovh" && (Catalog[i].ID == "gemma-4-26b-a4b" || Catalog[i].ID == "qwen3-vl-30b-a3b") {
 			Catalog[i].Vision = true
 		}
+		if Catalog[i].Tier == "" {
+			Catalog[i].Tier = tierForModel(Catalog[i])
+		}
 	}
+}
+
+// tierForModel classifica o modelo numa faixa do seletor v1.2:
+// "codigo" (feito pra programar/agente), "contexto" (janela gigante),
+// "rapido" (leve/veloz) ou "geral". Regra por nome/nota do catálogo —
+// todo modelo sai com tier preenchido.
+func tierForModel(m CatalogModel) string {
+	id := lowerASCII(m.ID)
+	note := lowerASCII(m.Note)
+	switch {
+	case containsAny(id, "coder", "code", "flint", "laguna", "north-mini", "toolcall", "kimi", "glm-"):
+		return "codigo"
+	case containsAny(note, "contexto de 1m", "contexto de 524k", "contexto 262k", "contexto de 262k", "contexto de 256k") ||
+		containsAny(id, "intellect", "ultra", "particle", "solar-mini"):
+		return "contexto"
+	case containsAny(id, "flash-lite", "lightning", "lfm", "nano", "mini", "small", "20b", "fast", "scout", "r7b", "1.7b", "xs-"):
+		return "rapido"
+	default:
+		return "geral"
+	}
+}
+
+func lowerASCII(s string) string {
+	b := []byte(s)
+	for i, c := range b {
+		if c >= 'A' && c <= 'Z' {
+			b[i] = c + 32
+		}
+	}
+	return string(b)
+}
+
+func containsAny(s string, subs ...string) bool {
+	for _, sub := range subs {
+		if containsFold(s, sub) {
+			return true
+		}
+	}
+	return false
+}
+
+// readyModelCount: quantos modelos funcionam agora sem chave (25 na v1.2).
+func readyModelCount() int {
+	n := 0
+	for _, m := range Catalog {
+		if m.Ready {
+			n++
+		}
+	}
+	return n
 }
 
 func catalogModel(provider, id string) *CatalogModel {

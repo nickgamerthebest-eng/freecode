@@ -106,32 +106,40 @@ func providerCandidates(cfg *Config) []providerCand {
 // providerCandidatesFor: começa no provedor/modelo pedidos (subagente) e
 // segue a fila de fallback. Modelo pedido entra mesmo se o provedor não
 // estiver "conectado" no seletor (Free-Models prontos não precisam).
+//
+// v1.2: se o pedido é o Infinity (provedor pseudo "infinity"), a fila é
+// a rotação model-level de infinityCandidates. Modelo específico mantém
+// o comportamento de sempre, mas provedor em cooldown vai pro fim da
+// fila quando há alternativa (applyCooldownOrder).
 func providerCandidatesFor(cfg *Config, startID, startModel string) []providerCand {
+	if startID == infinityProviderID || (startID == "" && cfg.Provider == infinityProviderID) {
+		return infinityCandidates(cfg)
+	}
 	var out []providerCand
 	seen := map[string]bool{}
 	add := func(id string) {
-		if seen[id] {
+		if seen[id] || id == infinityProviderID {
 			return
 		}
 		pc, ok := cfg.Providers[id]
-		if !ok || pc.BaseURL == "" || pc.Model == "" || strings.Contains(pc.BaseURL, "{account_id}") {
+		if !ok {
 			return
 		}
-		if presetByID(id).NeedKey && pc.APIKey == "" {
+		pc = resolvedProviderCfg(cfg, id, pc)
+		if !providerUsable(cfg, id, pc) {
 			return
 		}
 		seen[id] = true
 		out = append(out, providerCand{id, pc})
 	}
 	if startID != "" {
-		if pc, ok := cfg.Providers[startID]; ok && pc.BaseURL != "" && !strings.Contains(pc.BaseURL, "{account_id}") && !(presetByID(startID).NeedKey && pc.APIKey == "") {
-			if startModel != "" {
-				pc.Model = startModel
-			}
-			if pc.Model != "" {
-				seen[startID] = true
-				out = append(out, providerCand{startID, pc})
-			}
+		pc := resolvedProviderCfg(cfg, startID, cfg.Providers[startID])
+		if startModel != "" {
+			pc.Model = startModel
+		}
+		if providerUsable(cfg, startID, pc) {
+			seen[startID] = true
+			out = append(out, providerCand{startID, pc})
 		}
 	}
 	add(cfg.Provider)
@@ -140,7 +148,7 @@ func providerCandidatesFor(cfg *Config, startID, startModel string) []providerCa
 			add(id)
 		}
 	}
-	return out
+	return applyCooldownOrder(out)
 }
 
 func isFallbackWorthy(err error) bool {
@@ -262,9 +270,9 @@ func runAgent(cfgIn *Config, history []Message, userText string, opts agentOptio
 	msgs := []Message{{Role: "system", Content: sysPrompt}}
 	msgs = append(msgs, history...)
 	msgs = append(msgs, Message{Role: "user", Content: userText, Images: opts.Images})
-	candidates := providerCandidatesFor(cfg, opts.ProviderID, opts.ModelID)
-	if len(candidates) == 0 {
-		return "", history, &ProviderError{"needs_key", "Nenhum provedor configurado. Abra Configurações → API Keys — ou use o Pollinations, que funciona sem chave."}
+	infinityMode := cfg.Provider == infinityProviderID
+	if len(providerCandidatesFor(cfg, opts.ProviderID, opts.ModelID)) == 0 {
+		return "", history, &ProviderError{Kind: "needs_key", Msg: "Nenhum provedor configurado. Abra Configurações → API Keys — ou use o Infinity, que funciona sem chave."}
 	}
 	for round := 0; round < eff.MaxRounds; round++ {
 		if opts.WaitIfPaused != nil && !opts.WaitIfPaused() {
@@ -273,6 +281,10 @@ func runAgent(cfgIn *Config, history []Message, userText string, opts agentOptio
 		if opts.Cancelled != nil && opts.Cancelled() {
 			return "", history, fmt.Errorf("cancelado pelo usuário")
 		}
+		// Fila recalculada a cada volta: quem falhou entrou em cooldown
+		// (infinity.json) e sai da frente; quem voltou do cooldown
+		// reentra sozinho.
+		candidates := providerCandidatesFor(cfg, opts.ProviderID, opts.ModelID)
 		var reply Message
 		var lastErr error
 		answered := false
@@ -282,9 +294,14 @@ func runAgent(cfgIn *Config, history []Message, userText string, opts agentOptio
 			})
 			if err != nil {
 				lastErr = err
+				recordInfinityFailure(cand.ID, err)
 				if isFallbackWorthy(err) && ci < len(candidates)-1 {
 					next := candidates[ci+1]
-					emit(AgentEvent{Type: "info", Text: fmt.Sprintf("O provedor %s falhou (%s). Tentando o próximo da fila de fallback: %s (%s)…", presetByID(cand.ID).Name, shortErr(err), presetByID(next.ID).Name, next.PC.Model)})
+					if infinityMode {
+						emit(AgentEvent{Type: "info", Text: fmt.Sprintf("Infinity: %s falhou (%s) e entrou em cooldown. Trocando pra %s (%s)…", presetByID(cand.ID).Name, shortErr(err), presetByID(next.ID).Name, next.PC.Model)})
+					} else {
+						emit(AgentEvent{Type: "info", Text: fmt.Sprintf("O provedor %s falhou (%s). Tentando o próximo da fila de fallback: %s (%s)…", presetByID(cand.ID).Name, shortErr(err), presetByID(next.ID).Name, next.PC.Model)})
+					}
 					continue
 				}
 				break
@@ -300,10 +317,15 @@ func runAgent(cfgIn *Config, history []Message, userText string, opts agentOptio
 				u.PromptTokens = estimateTokens(msgsText(msgs))
 				u.CompletionTokens = estimateTokens(reply.Content)
 			}
+			recordInfinitySuccess(cand.ID, u.PromptTokens+u.CompletionTokens)
 			summary := recordUsage(cand.ID, u)
 			emit(AgentEvent{Type: "usage", Usage: &u, Summary: summary, Provider: cand.ID, Model: cand.PC.Model})
 			if ci > 0 {
-				emit(AgentEvent{Type: "info", Text: fmt.Sprintf("Quem respondeu foi %s (%s), pelo fallback automático.", presetByID(cand.ID).Name, cand.PC.Model)})
+				if infinityMode {
+					emit(AgentEvent{Type: "info", Text: fmt.Sprintf("Infinity: quem respondeu foi %s (%s).", presetByID(cand.ID).Name, cand.PC.Model)})
+				} else {
+					emit(AgentEvent{Type: "info", Text: fmt.Sprintf("Quem respondeu foi %s (%s), pelo fallback automático.", presetByID(cand.ID).Name, cand.PC.Model)})
+				}
 			}
 			break
 		}

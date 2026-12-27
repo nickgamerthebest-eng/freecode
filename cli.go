@@ -17,6 +17,7 @@ var slashCommands = []struct{ Name, Desc string }{
 	{"/model", "ver/trocar o modelo: /model [nome]"},
 	{"/models", "listar os modelos embutidos"},
 	{"/provider", "ver/trocar o provedor: /provider [id]"},
+	{"/infinity", "modo Infinity: fontes/cotas e ativar a rotação automática"},
 	{"/effort", "esforço: /effort [low|medium|high|xhigh|max]"},
 	{"/mode", "ver/trocar o modo: /mode [build|plan|spec]"},
 	{"/spec", "Modo Spec: /spec [ideia] gera SPEC.md; /spec aprovar|executar"},
@@ -165,6 +166,26 @@ func runCLI(cfg *Config) {
 					_ = cfg.save()
 				}
 				fmt.Println("  Provedor:", cfg.Provider, "· modelo:", cfg.activeProvider().Model)
+			case "/infinity":
+				st := infinityStatePayload(cfg)
+				fmt.Printf("  Infinity: %d/%d fontes ativas · %d modelos sem chave · %d provedores com chave conectados\n",
+					st["activeSources"], st["totalSources"], st["readyModels"], st["connectedKeyProviders"])
+				fmt.Println("  Não é ilimitado de verdade: soma as cotas grátis e troca sozinho no limite (cada fonte tem reset).")
+				fmt.Println("  Cloudflare já vem embutida (sem instalar programa): cole Account ID + token na janela, Configurações → API Keys.")
+				if cfg.Provider == infinityProviderID {
+					fmt.Println("  Infinity já está em uso.")
+				} else if len(parts) > 1 && parts[1] == "on" {
+					cfg.Provider = infinityProviderID
+					pc := cfg.Providers[infinityProviderID]
+					pc.Model = infinityModelID
+					pc.BaseURL = ""
+					cfg.Providers[infinityProviderID] = pc
+					cfg.touchRecent(infinityProviderID, infinityModelID)
+					_ = cfg.save()
+					fmt.Println("  Infinity (automático) ativado.")
+				} else {
+					fmt.Println("  Ative com /infinity on (ou /provider infinity).")
+				}
 			case "/effort":
 				if len(parts) > 1 {
 					cfg.Effort = parts[1]
@@ -197,7 +218,7 @@ func runCLI(cfg *Config) {
 				fmt.Println("  Free-Models (sem chave) + provedores conectados:")
 				for _, m := range Catalog {
 					pc := cfg.Providers[m.Provider]
-					if !m.Ready && !pc.Connected && pc.APIKey == "" {
+					if m.Provider != infinityProviderID && !m.Ready && !pc.Connected && pc.APIKey == "" {
 						continue
 					}
 					mark := " "
@@ -205,14 +226,20 @@ func runCLI(cfg *Config) {
 						mark = "✓"
 					}
 					need := ""
-					if m.Ready {
+					price := "Grátis"
+					if m.Provider == infinityProviderID {
+						need = " · rotação automática das fontes grátis"
+					} else if m.Ready {
 						need = " · Free-Models, sem chave"
 					} else if m.NeedKey {
 						need = " · precisa de chave"
 					} else if m.NeedEndpoint {
 						need = " · precisa de serviço local"
 					}
-					fmt.Printf("  %s %-34s %s · Grátis%s\n", mark, m.Name, m.ProviderName, need)
+					if !m.Free {
+						price = "Trial com cartão (não é free permanente)"
+					}
+					fmt.Printf("  %s %-34s %s · %s%s\n", mark, m.Name, m.ProviderName, price, need)
 				}
 				fmt.Println("  Troque com /provider <id> e /model <id>. Chaves só em Configurações → API Keys (na janela).")
 			case "/mode":

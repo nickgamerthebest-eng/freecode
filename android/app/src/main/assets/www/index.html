@@ -707,6 +707,40 @@ body.noanim .emp-building *,body.noanim .emp-building *::before,body.noanim .emp
 .route b{display:block;margin-bottom:4px}
 .route small{color:var(--mut);line-height:1.5;display:block}
 
+/* ---- v0.9.1: MCPs leve (catalogo do PC, sem fingir instalar no celular) ---- */
+.mcpcard{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:var(--card)}
+.mcpcard b{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mcpcard small{display:block;color:var(--mut);line-height:1.5;margin-top:4px}
+.mcpcmd{background:#111111;border:1px solid #3a3a3a;border-radius:10px;padding:9px 11px;font-family:ui-monospace,monospace;font-size:11.5px;line-height:1.55;overflow-x:auto;white-space:pre-wrap;word-break:break-all;margin-top:8px;color:#d9d9d9}
+.mcpstatus{border:1px dashed #4a4a4a;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:12.5px;line-height:1.5;color:var(--mut)}
+.mcpstatus.on{border-style:solid;border-color:#c8c8c8;color:var(--txt)}
+.mcpcat{font-size:11px;border:1px solid #444444;border-radius:999px;padding:2px 8px;color:var(--mut);white-space:nowrap}
+html[data-theme="claro"] .mcpcmd{background:#f2f2f2;border-color:#c7c7c7;color:#1a1a1a}
+html[data-theme="claro"] .mcpstatus{border-color:#a3a3a3}
+html[data-theme="claro"] .mcpstatus.on{border-color:#404040}
+html[data-theme="claro"] .mcpcat{border-color:#c7c7c7}
+
+/* ---- v0.9.2: Infinity leve (medidor + fontes, so cinza) ---- */
+.infmeter{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:var(--card)}
+.infgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.infnum{border:1px solid #4a4a4a;border-radius:12px;padding:10px 8px;text-align:center;min-width:0}
+.infnum b{display:block;font-size:22px;line-height:1.1}
+.infnum small{display:block;color:var(--mut);font-size:11.5px;line-height:1.35;margin-top:3px;overflow-wrap:anywhere}
+.infbar{height:10px;border:1px solid #4a4a4a;border-radius:999px;overflow:hidden;margin-top:10px;background:#1a1a1a}
+.infbar i{display:block;height:100%;background:#c8c8c8}
+html[data-theme="claro"] .infbar{background:#e8e8e8;border-color:#a3a3a3}
+html[data-theme="claro"] .infbar i{background:#404040}
+html[data-theme="claro"] .infnum{border-color:#a3a3a3}
+.infcard{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:var(--card);overflow-wrap:anywhere}
+.infcard b{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.infcard small{display:block;color:var(--mut);line-height:1.5;margin-top:4px}
+.infstatus{font-size:11px;border:1px solid #c8c8c8;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.infstatus.cd{border-style:dashed;border-color:#6b6b6b;color:var(--mut)}
+.infstatus.off{border-style:dotted;border-color:#6b6b6b;color:var(--mut)}
+html[data-theme="claro"] .infstatus{border-color:#404040}
+html[data-theme="claro"] .infstatus.cd,html[data-theme="claro"] .infstatus.off{border-color:#8a8a8a}
+@media(max-width:560px){.infgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.infnum b{font-size:18px}}
+
 </style></head><body>
 <script>try{var __t=localStorage.getItem('fc_theme_global');
 var __legacy={'roxo':'escuro','oceano':'escuro','floresta':'escuro','por-do-sol':'escuro'};
@@ -724,7 +758,7 @@ if(__b){var __m=String(__b).match(/^#([0-9a-f]{6})$/i);
 <div id="bg"></div>
 
 <div class="screen" id="scr-setup"><div class="center">
-<img class="logo-full" src="logo-full.png" alt="FreeCode"><div style="margin-top:10px"><span class="ver">0.9.0-beta</span></div>
+<img class="logo-full" src="logo-full.png" alt="FreeCode"><div style="margin-top:10px"><span class="ver">0.9.2-beta</span></div>
 <p class="sub">Seu agente de código grátis, agora no celular. Conta local opcional ou convidado — já vem com modelo grátis pronto pra usar.</p>
 <button class="btn" onclick="startDownload()">Terminar configurações</button>
 <p class="sub" style="font-size:12px">No celular ele conversa, planeja e CRIA OS ARQUIVOS de verdade no projeto (site, app, jogo, documento, imagem, som). Com o Conectar ao PC, você também manda tarefas pro computador.</p>
@@ -737,7 +771,7 @@ if(__b){var __m=String(__b).match(/^#([0-9a-f]{6})$/i);
 </div></div>
 
 <div class="screen" id="scr-app">
-<header><img src="logo.png"><b>FreeCode <span class="ver">0.9.0-beta</span></b>
+<header><img src="logo.png"><b>FreeCode <span class="ver">0.9.2-beta</span></b>
 <button class="iconbtn" onclick="openEmpresa()" title="Empresa (equipe de agentes)"><svg viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M16 9h3a1 1 0 0 1 1 1v11"/><path d="M2 21h20"/><path d="M8 7h2M8 11h2M8 15h2M12 7h0M12 11h0"/></svg></button>
 <button class="iconbtn" onclick="openRemote()" title="Conectar ao PC"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
 <button class="iconbtn" onclick="newChat()" title="Nova conversa"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -752,7 +786,7 @@ if(__b){var __m=String(__b).match(/^#([0-9a-f]{6})$/i);
 <div id="chat"></div>
 <div id="composer"><div class="box">
 <div id="attachPrev"><img id="attachImg" alt="Imagem anexada"><div class="ainfo"><span id="attachName"></span><small id="attachInfo"></small></div><button class="chip" onclick="clearAttach()" title="Remover imagem">Remover</button></div>
-<textarea id="prompt" rows="1" placeholder="Me explique… ou digite / para comandos"></textarea>
+<textarea id="prompt" rows="1" placeholder="Me explique… ou digite / para comandos"></textarea><div id="charCount" style="display:none;font-size:11.5px;opacity:.65;text-align:right;padding:2px 6px 0"></div>
 <div class="controls">
 <button class="chip" id="modeChip" onclick="togglePop('popMode')"><svg viewBox="0 0 24 24"><path d="m14.5 12.5-8.2 8.2a2.05 2.05 0 0 1-2.9-2.9l8.2-8.2"/><path d="M17.4 3.6a4.3 4.3 0 0 0-5.9 5.3l2.4 2.4 2.3-2.3a4.3 4.3 0 0 0 1.2-5.4Z"/><path d="m13.4 7.6 3 3"/></svg><span id="modeLbl">Build</span><svg class="chev" viewBox="0 0 24 24"><path d="m7 9.5 5 5 5-5"/></svg></button>
 <button class="chip" id="modelChip" onclick="togglePop('popModels')" title="Modelo atual — toque pra trocar"><svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/><rect x="10" y="10" width="4" height="4" rx="1"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/></svg><span id="modelLbl">Nemotron Lightning</span><svg class="chev" viewBox="0 0 24 24"><path d="m7 9.5 5 5 5-5"/></svg></button>
@@ -807,9 +841,16 @@ if(__b){var __m=String(__b).match(/^#([0-9a-f]{6})$/i);
 <p class="sub" style="text-align:left">Único lugar pra configurar chaves. Fica só neste aparelho. Sem chave, o seletor mostra só os <b>Free-Models</b> (prontos pra usar). Conecte um provedor aqui com a chave grátis dele e os modelos dele aparecem no seletor.</p>
 <label>Provedor</label><select id="cfgProvider" onchange="fillProvider()"></select>
 <p class="sub" id="cfgProvDesc" style="text-align:left"></p>
+<div id="cfgGeneric">
 <label>Endpoint (base URL)</label><input type="text" id="cfgEndpoint" placeholder="https://openrouter.ai/api/v1">
-<label>Chave de API</label><input type="password" id="cfgKey" placeholder="cole sua chave grátis aqui">
+<label>Chave de API</label><input type="password" id="cfgKey" placeholder="cole sua chave grátis aqui" autocomplete="off">
 <label>Modelo</label><input type="text" id="cfgModel" placeholder="openrouter/free">
+</div>
+<div id="cfgCloudflare" style="display:none">
+<label>Cloudflare Account ID</label><input type="text" id="cfAccountId" placeholder="cole seu Account ID" autocomplete="off" autocapitalize="none">
+<label>Token da Cloudflare (Workers AI)</label><input type="password" id="cfToken" placeholder="cole o token aqui" autocomplete="off">
+<p class="sub" style="text-align:left;max-width:none"><b>Passos:</b> 1) dash.cloudflare.com (conta grátis); 2) copie o <b>Account ID</b> da página inicial; 3) <b>AI → Workers AI</b> → crie um <b>token de API</b> e copie; 4) cole os dois aqui e toque em Conectar provedor. Limite: <b>10.000 Neurons grátis/dia, reset 00:00 UTC</b> (não é ilimitado). Modelos que entram: @cf/openai/gpt-oss-20b, @cf/qwen/qwen2.5-coder-32b-instruct, @cf/meta/llama-3.3-70b-instruct-fp8-fast e outros. O token fica só neste aparelho e <b>nunca é reexibido</b>: campo vazio ao salvar mantém o token já guardado.</p>
+</div>
 <p class="sub" id="cfgKeyLink" style="text-align:left"></p>
 <div style="height:14px"></div><button class="btn" onclick="saveApi()">Conectar provedor</button>
 <button class="btn btn2" id="cfgDisconnect" onclick="disconnectProvider()" style="margin-top:10px;display:none">Desconectar (apaga a chave e tira do seletor)</button>
@@ -833,7 +874,7 @@ if(__b){var __m=String(__b).match(/^#([0-9a-f]{6})$/i);
 <div id="ghStatus" class="sub" style="text-align:left;margin-top:10px"></div>
 <h3 style="margin:22px 0 4px">Informações</h3>
 <div id="infoBox"></div>
-<p class="sub" style="text-align:left;margin-top:18px">FreeCode 0.9.0-beta para Android. NOVO: Precisa de você sincronizado com o PC pareado (aprovar/recusar do celular, diff resumido, notificação local; sem push — fora da Wi-Fi/app fechado sincroniza ao abrir), Modo Spec (/spec), Backup do aparelho (/backup), Publicar (/publicar) e Teste visual (/visual). Antes, na 0.8.3: arvorezinha pixelada em cima da caixa de texto. Na 0.8.0: a IA gera os ARQUIVOS de verdade no celular — workspace por projeto no armazenamento interno do app (Mais → Arquivos ou /arquivos): explorador em árvore, editor com salvar de verdade, preview ao vivo (HTML com CSS/JS do projeto, imagem, áudio, CSV, JSON), cartão de aprovação com diff antes de gravar, checkpoint/desfazer, importar do celular, compartilhar arquivo, salvar em Downloads (seletor do Android), zip do projeto e Enviar pro PC pelo pareamento existente. Chat em Build, Empresa e Projeto v2 gravam arquivos (código, .md/.txt, .json/.csv, SVG/PNG, som .wav simples); Plan só planeja e /start executa criando os arquivos. Honesto: o celular não compila exe/APK nem roda servidor — exporte o zip ou use o PC. Empresa leve como prédio colorido em cartões e o resto do app monocromático (branco, preto e cinza fora do prédio), pontinhos pensando animados, fontes/organização da 0.7.4, temas, Loja leve, Modo Call, Best-of-N, conta, conectores, banco, aplicativos e fila só neste aparelho (por conta), sem sincronizar automaticamente com o PC.</p>
+<p class="sub" style="text-align:left;margin-top:18px">FreeCode 0.9.2-beta para Android. NOVO: Infinity leve (aba Infinity ou /infinity) — soma os 25 Free-Models sem chave com suas chaves grátis conectadas, roda em rotação automática quando uma fonte bate no limite (429) com cooldown por provedor, medidor de fontes e Cloudflare Workers AI conectável com Account ID + token (10.000 Neurons/dia, reset 00:00 UTC; soma de limites, não é infinito literal). Antes, na 0.9.1: aba MCPs (/mcps) com o catálogo leve da Loja de MCPs do PC (REA, Ghidra e outros) — MCP de verdade roda no PC e o celular pareado usa os MCPs de lá, sem fingir instalar no celular; com PC pareado dá pra ver o status. Antes, na 0.9.0: Precisa de você sincronizado com o PC pareado (aprovar/recusar do celular, diff resumido, notificação local; sem push — fora da Wi-Fi/app fechado sincroniza ao abrir), Modo Spec (/spec), Backup do aparelho (/backup), Publicar (/publicar) e Teste visual (/visual). Antes, na 0.8.3: arvorezinha pixelada em cima da caixa de texto. Na 0.8.0: a IA gera os ARQUIVOS de verdade no celular — workspace por projeto no armazenamento interno do app (Mais → Arquivos ou /arquivos): explorador em árvore, editor com salvar de verdade, preview ao vivo (HTML com CSS/JS do projeto, imagem, áudio, CSV, JSON), cartão de aprovação com diff antes de gravar, checkpoint/desfazer, importar do celular, compartilhar arquivo, salvar em Downloads (seletor do Android), zip do projeto e Enviar pro PC pelo pareamento existente. Chat em Build, Empresa e Projeto v2 gravam arquivos (código, .md/.txt, .json/.csv, SVG/PNG, som .wav simples); Plan só planeja e /start executa criando os arquivos. Honesto: o celular não compila exe/APK nem roda servidor — exporte o zip ou use o PC. Empresa leve como prédio colorido em cartões e o resto do app monocromático (branco, preto e cinza fora do prédio), pontinhos pensando animados, fontes/organização da 0.7.4, temas, Loja leve, Modo Call, Best-of-N, conta, conectores, banco, aplicativos e fila só neste aparelho (por conta), sem sincronizar automaticamente com o PC.</p>
 </div></div>
 
 
@@ -887,6 +928,8 @@ if(__b){var __m=String(__b).match(/^#([0-9a-f]{6})$/i);
 <button class="hubtab" data-tab="backup" onclick="openHubTab('backup')">Backup</button>
 <button class="hubtab" data-tab="publicar" onclick="openHubTab('publicar')">Publicar</button>
 <button class="hubtab" data-tab="visual" onclick="openHubTab('visual')">Visual</button>
+<button class="hubtab" data-tab="mcps" onclick="openHubTab('mcps')">MCPs</button>
+<button class="hubtab" data-tab="infinity" onclick="openHubTab('infinity')">Infinity</button>
 </div>
 <div class="body">
 <div class="panel" id="panel-projetos">
@@ -1228,6 +1271,28 @@ if(__b){var __m=String(__b).match(/^#([0-9a-f]{6})$/i);
 <div id="visDiff" class="countline"></div>
 <div class="honest"><b>Limite honesto:</b> print (screenshot) de verdade do preview não sai daqui — o preview roda em sandbox isolado e o WebView não deixa desenhar esse iframe num canvas. O que guardamos é o <b>HTML antes/depois</b> pra comparar renderizado lado a lado e por linhas. As capturas ficam só nesta sessão do app.</div>
 </div>
+<div class="panel" id="panel-mcps">
+<p class="sub" style="text-align:left;max-width:none">Catálogo leve da <b>Loja de MCPs</b> do FreeCode do PC: REA, Ghidra e outros MCPs que dão ferramentas novas pra IA.</p>
+<div class="honest"><b>MCP de verdade roda no PC.</b> Um MCP executa um comando local no computador (npx, uvx, Java/Ghidra…), então <b>não instala no celular</b> — aqui você só vê o catálogo. Com o <b>PC pareado</b> (Conectar ao PC, mesma Wi-Fi), o celular usa os MCPs instalados lá e dá pra ver o status aqui embaixo. Instalar, ativar e remover é na <b>Loja de MCPs do PC</b> (botão MCPs na lateral ou <b>/mcps</b> lá), confirmando o comando exato.</div>
+<label>Buscar no catálogo</label><input type="text" id="mcpSearch" placeholder="Ex.: ghidra, arquivos, busca, github" autocomplete="off" oninput="renderMcps()">
+<div class="btnrow"><button class="btn" onclick="checkMcpsPC()">Ver status no PC pareado</button><button class="btn btn2" onclick="openRemote()">Conectar ao PC</button></div>
+<div id="mcpPcMsg" class="countline"></div>
+<div id="mcpList"></div>
+<div class="honest"><b>Engenharia reversa (REA/Ghidra):</b> só pra software seu, open-source ou autorizado — nada de crackear programa dos outros. No PC eles podem demorar pra baixar na primeira vez e usar bastante RAM; o Ghidra pede Java/JDK e o próprio Ghidra instalados. Baixe só da fonte oficial mostrada em cada cartão.</div>
+</div>
+</div>
+<div class="panel" id="panel-infinity">
+<p class="sub" style="text-align:left;max-width:none"><b>Infinity leve:</b> soma os <b>25 Free-Models sem chave</b> com as <b>suas chaves grátis conectadas</b> e, quando uma fonte bate no limite (429), troca pra próxima sozinho.</p>
+<div class="honest"><b>Honesto:</b> não é infinito literal — é a <b>soma dos limites</b> de cada fonte. A rotação é só entre os modelos sem chave e as <b>suas próprias chaves</b> (nada de chave de outra pessoa). Fonte que bate no limite entra em <b>cooldown</b> aqui no aparelho e volta sozinha quando o tempo passa. Se todas baterem no limite ao mesmo tempo, a resposta espera — aí é aguardar o reset de alguma fonte.</div>
+<div id="infMeter"></div>
+<div class="btnrow"><button class="btn" onclick="useInfinity()">Usar Infinity (automático)</button><button class="btn btn2" onclick="renderInfinity()">Atualizar medidor</button></div>
+<h3 class="hubh">Fontes (na ordem da rotação)</h3>
+<div id="infProvList"></div>
+<h3 class="hubh">Cloudflare Workers AI (grátis, com sua conta)</h3>
+<div class="honest"><b>Limite honesto:</b> <b>10.000 Neurons grátis por dia</b>, com reset às <b>00:00 UTC</b> — não é ilimitado, mas entra na soma do Infinity. Modelos: <b>@cf/openai/gpt-oss-20b</b>, <b>@cf/qwen/qwen2.5-coder-32b-instruct</b> e <b>@cf/meta/llama-3.3-70b-instruct-fp8-fast</b> (e outros no seletor depois de conectar).<br><b>A Cloudflare já vem embutida no FreeCode — você não instala nenhum programa extra (nada de cloudflared/Wrangler).</b> Só criar a conta grátis e colar Account ID + token.<br><b>Pra pegar:</b> 1) crie/entre na conta grátis em dash.cloudflare.com; 2) copie o <b>Account ID</b> (na página inicial da conta); 3) em <b>AI → Workers AI</b>, crie um <b>token de API</b> e copie; 4) cole os dois em <b>Configurações → API Keys → Cloudflare</b>. O token fica só neste aparelho e <b>nunca aparece na tela depois de salvo</b>.</div>
+<div class="btnrow"><button class="btn btn2" onclick="openCloudflareSettings()">Conectar Cloudflare (API Keys)</button></div>
+<p class="countline">Cerebras ficou de fora de propósito: lá o grátis é trial com cartão, não plano free permanente. As chaves continuam só em Configurações → API Keys, uma por provedor, guardadas neste aparelho.</p>
+</div>
 </div>
 </div></div>
 <div class="sheet" id="account">
@@ -1312,8 +1377,8 @@ let curAccountId=(__acctSess&&__acctSess.accountId&&__acctReg.find(a=>a.id===__a
 let acctLocked=!!(curAccountId&&__acctSess&&__acctSess.locked);
 const ACCT_PREFIX=curAccountId?('fc_a_'+curAccountId+'_'):'fc_';
 const store={get(k,d){try{const v=localStorage.getItem(ACCT_PREFIX+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(ACCT_PREFIX+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(ACCT_PREFIX+k)}catch(e){}}};
-const PROVIDERS=[{"id": "pollinations", "name": "Pollinations (grátis, sem chave)", "desc": "Pronto pra usar sem chave nem cadastro — limite de 1 resposta a cada ~45s e 100/dia por rede", "url": "https://text.pollinations.ai/openai", "model": "openai", "needKey": false, "keyUrl": "https://enter.pollinations.ai", "keyLabel": "Pollinations: chave opcional (mais limite)"}, {"id": "kilo", "name": "Kilo Gateway (grátis, sem chave)", "desc": "Modelos :free sem chave nem cadastro — limite anônimo de 200 pedidos/h por rede", "url": "https://ai-gateway.kilo.ai/api/v1", "model": "kilo-auto/free", "needKey": false, "keyUrl": "", "keyLabel": ""}, {"id": "ovh", "name": "OVHcloud (grátis, sem chave)", "desc": "Catálogo anônimo sem chave (Europa) — limite de 2 pedidos/min por modelo", "url": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1", "model": "Qwen3.8-27B", "needKey": false, "keyUrl": "", "keyLabel": ""}, {"id": "openrouter", "name": "OpenRouter (grátis)", "desc": "13 modelos :free — precisa de chave grátis do OpenRouter (20/min, 50/dia no free)", "url": "https://openrouter.ai/api/v1", "model": "openrouter/free", "needKey": true, "keyUrl": "https://openrouter.ai/keys", "keyLabel": "Pegar chave grátis do OpenRouter"}, {"id": "groq", "name": "Groq (grátis)", "desc": "GPT-OSS e Qwen3.8 em velocidade extrema — chave grátis, sem cartão", "url": "https://api.groq.com/openai/v1", "model": "openai/gpt-oss-120b", "needKey": true, "keyUrl": "https://console.groq.com/keys", "keyLabel": "Pegar chave grátis do Groq"}, {"id": "gemini", "name": "Google Gemini (grátis)", "desc": "Gemini 4/3.x Flash e Gemma 4 no free tier — chave grátis do AI Studio, sem cartão", "url": "https://generativelanguage.googleapis.com/v1beta/openai", "model": "gemini-3.8-flash", "needKey": true, "keyUrl": "https://aistudio.google.com/apikey", "keyLabel": "Pegar chave grátis do Gemini"}, {"id": "nvidia", "name": "NVIDIA Build (grátis)", "desc": "Nemotron, GLM, Kimi e mais nos endpoints free — chave grátis, sem cartão", "url": "https://integrate.api.nvidia.com/v1", "model": "nvidia/nemotron-3.5-lightning-30b-a3b", "needKey": true, "keyUrl": "https://build.nvidia.com", "keyLabel": "Pegar chave grátis da NVIDIA"}, {"id": "cohere", "name": "Cohere (grátis)", "desc": "North Mini Code e Command — chave trial grátis, 1.000 chamadas/mês, sem cartão", "url": "https://api.cohere.com/compatibility/v1", "model": "north-mini-code-1.0", "needKey": true, "keyUrl": "https://dashboard.cohere.com/api-keys", "keyLabel": "Pegar chave trial grátis da Cohere"}, {"id": "cloudflare", "name": "Cloudflare Workers AI (grátis)", "desc": "10.000 Neurons grátis/dia — troque {account_id} no endpoint pelo seu Account ID e cole o token", "url": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1", "model": "@cf/openai/gpt-oss-20b", "needKey": true, "keyUrl": "https://dash.cloudflare.com", "keyLabel": "Criar token grátis na Cloudflare (AI → Workers AI)"}, {"id": "sambanova", "name": "SambaNova (grátis)", "desc": "GPT-OSS 120B e Gemma 4 — chave grátis, sem cartão (20 pedidos/dia)", "url": "https://api.sambanova.ai/v1", "model": "gpt-oss-120b", "needKey": true, "keyUrl": "https://cloud.sambanova.ai", "keyLabel": "Pegar chave grátis da SambaNova"}, {"id": "zai", "name": "Z.AI GLM (grátis)", "desc": "GLM Flash a US$ 0 — chave grátis, sem cartão", "url": "https://api.z.ai/api/paas/v4", "model": "glm-4.7-flash", "needKey": true, "keyUrl": "https://z.ai/manage-apikey/apikey-list", "keyLabel": "Pegar chave grátis da Z.AI"}, {"id": "custom", "name": "Personalizado (sua chave)", "desc": "Qualquer API compatível com OpenAI: sua base URL, chave e modelo", "url": "", "model": "", "needKey": false, "keyUrl": "", "keyLabel": ""}];
-const MODELS=[{"key": "pollinations/openai", "id": "openai", "name": "Nemotron Lightning", "prov": "pollinations", "provName": "Pollinations", "free": true, "ready": true, "needKey": false, "vision": false, "desc": "Pronto pra usar: sem chave e sem cadastro. Limite de 1 resposta a cada ~45s e 100/dia por rede."}, {"key": "kilo/kilo-auto/free", "id": "kilo-auto/free", "name": "Auto Free (Kilo)", "prov": "kilo", "provName": "Kilo Gateway", "free": true, "ready": true, "needKey": false, "vision": false, "desc": "Sem chave: o gateway escolhe um modelo grátis. Limite anônimo de 200 pedidos/h por rede."}, {"key": "kilo/nvidia/nemotron-3.5-super-vl:free", "id": "nvidia/nemotron-3.5-super-vl:free", "name": "Nemotron 3.5 Super VL (Kilo)", "prov": "kilo", "provName": "Kilo Gateway", "free": true, "ready": true, "needKey": false, "vision": true, "desc": "Sem chave pelo Kilo, enxerga imagem. Limite anônimo de 200 pedidos/h por rede."}, {"key": "kilo/prime-intellect/intellect-4:free", "id": "prime-intellect/intellect-4:free", "name": "INTELLECT-4 (Kilo)", "prov": "kilo", "provName": "Kilo Gateway", "free": true, "ready": true, "needKey": false, "vision": false, "desc": "Sem chave pelo Kilo, contexto de 1M. Limite anônimo de 200 pedidos/h por rede."}, {"key": "kilo/recursive/flint-v1.1:free", "id": "recursive/flint-v1.1:free", "name": "Flint 1.1 (Kilo)", "prov": "kilo", "provName": "Kilo Gateway", "free": true, "ready": true, "needKey": false, "vision": false, "desc": "Sem chave pelo Kilo, feito pra código. Limite anônimo de 200 pedidos/h por rede."}, {"key": "kilo/nvidia/nemotron-3-ultra-550b-a55b:free", "id": "nvidia/nemotron-3-ultra-550b-a55b:free", "name": "Nemotron 3 Ultra (Kilo)", "prov": "kilo", "provName": "Kilo Gateway", "free": true, "ready": true, "needKey": false, "vision": false, "desc": "Sem chave pelo Kilo, contexto de 1M. Limite anônimo de 200 pedidos/h por rede."}, {"key": "kilo/nvidia/nemotron-3.5-lightning:free", "id": "nvidia/nemotron-3.5-lightning:free", "name": "Nemotron 3.5 Lightning (Kilo)", "prov": "kilo", "provName": "Kilo Gateway", "free": true, "ready": true, "needKey": false, "vision": false, "desc": "Sem chave pelo Kilo, rápido. Limite anônimo de 200 pedidos/h por rede."}, {"key": "kilo/particle-ai/particle-1:free", "id": "particle-ai/particle-1:free", "name": "Particle-1 (Kilo)", "prov": "kilo", "provName": "Kilo Gateway", "free": true, "ready": true, "needKey": false, "vision": true, "desc": "Sem chave pelo Kilo, enxerga imagem. Limite anônimo de 200 pedidos/h por rede."}, {"key": "kilo/scaledown/toolcall:free", "id": "scaledown/toolcall:free", "name": "Toolcall (Kilo)", "prov": "kilo", "provName": "Kilo Gateway", "free": true, "ready": true, "needKey": false, "vision": false, "desc": "Sem chave pelo Kilo, especialista em ferramentas. Limite anônimo de 200 pedidos/h por rede."}, {"key": "kilo/liquid/lfm-3-1.7b:free", "id": "liquid/lfm-3-1.7b:free", "name": "LFM3 1.7B (Kilo)", "prov": "kilo", "provName": "Kilo Gateway", "free": true, "ready": true, "needKey": false, "vision": false, "desc": "Sem chave pelo Kilo, pequenininho e rápido. Limite anônimo de 200 pedidos/h por rede."}, {"key": "ovh/Qwen3.8-27B", "id": "Qwen3.8-27B", "name": "Qwen3.8 27B (OVH)", "prov": "ovh", "provName": "OVHcloud", "free": true, "ready": true, "needKey": false, "vision": false, "desc": "Sem chave na OVHcloud (Europa). Limite anônimo: 2 pedidos/min por modelo."}, {"key": "ovh/Qwen3.5-397B-A17B", "id": "Qwen3.5-397B-A17B", "name": "Qwen3.5 397B (OVH)", "prov": "ovh", "provName": "OVHcloud", "free": true, "ready": true, "needKey": false, "vision": false, "desc": "Sem chave na OVHcloud, gigante de contexto 262K. Limite anônimo: 2 pedidos/min por modelo."}, {"key": "ovh/DeepSeek-V4.1-Flash-1017", "id": "DeepSeek-V4.1-Flash-1017", "name": "DeepSeek V4.1 Flash (OVH)", "prov": "ovh", "provName": "OVHcloud", "free": true, "ready": true, "needKey": false, "vision": false, "desc": "Sem chave na OVHcloud. Limite anônimo: 2 pedidos/min por modelo."}, {"key": "ovh/gpt-oss-120b", "id": "gpt-oss-120b", "name": "GPT-OSS 120B (OVH)", "prov": "ovh", "provName": "OVHcloud", "free": true, "ready": true, "needKey": false, "vision": false, "desc": "Sem chave na OVHcloud, raciocínio forte. Limite anônimo: 2 pedidos/min por modelo."}, {"key": "ovh/gpt-oss-20b", "id": "gpt-oss-20b", "name": "GPT-OSS 20B (OVH)", "prov": "ovh", "provName": "OVHcloud", "free": true, "ready": true, "needKey": false, "vision": false, "desc": "Sem chave na OVHcloud, leve e rápido. Limite anônimo: 2 pedidos/min por modelo."}, {"key": "ovh/Meta-Llama-3_3-70B-Instruct", "id": "Meta-Llama-3_3-70B-Instruct", "name": "Llama 3.3 70B (OVH)", "prov": "ovh", "provName": "OVHcloud", "free": true, "ready": true, "needKey": false, "vision": false, "desc": "Sem chave na OVHcloud. Limite anônimo: 2 pedidos/min por modelo."}, {"key": "ovh/Mistral-Small-3.2-24B-Instruct-2506", "id": "Mistral-Small-3.2-24B-Instruct-2506", "name": "Mistral Small 3.2 (OVH)", "prov": "ovh", "provName": "OVHcloud", "free": true, "ready": true, "needKey": false, "vision": false, "desc": "Sem chave na OVHcloud. Limite anônimo: 2 pedidos/min por modelo."}, {"key": "ovh/gemma-4-26b-a4b", "id": "gemma-4-26b-a4b", "name": "Gemma 4 26B (OVH)", "prov": "ovh", "provName": "OVHcloud", "free": true, "ready": true, "needKey": false, "vision": true, "desc": "Sem chave na OVHcloud, multimodal. Limite anônimo: 2 pedidos/min por modelo."}, {"key": "ovh/qwen3-vl-30b-a3b", "id": "qwen3-vl-30b-a3b", "name": "Qwen3-VL 30B (OVH)", "prov": "ovh", "provName": "OVHcloud", "free": true, "ready": true, "needKey": false, "vision": true, "desc": "Sem chave na OVHcloud, enxerga imagem. Limite anônimo: 2 pedidos/min por modelo."}, {"key": "ovh/laguna-xs-2.1", "id": "laguna-xs-2.1", "name": "Laguna XS 2.1 (OVH)", "prov": "ovh", "provName": "OVHcloud", "free": true, "ready": true, "needKey": false, "vision": false, "desc": "Sem chave na OVHcloud, feito pra código. Limite anônimo: 2 pedidos/min por modelo."}, {"key": "openrouter/openrouter/free", "id": "openrouter/free", "name": "Free Router", "prov": "openrouter", "provName": "OpenRouter", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Escolhe sozinho um modelo grátis disponível. Chave grátis do OpenRouter. Plano free: 20 pedidos/min e 50/dia (1.000/dia se já comprou US$ 10 de crédito)."}, {"key": "openrouter/z-ai/glm-5.3:free", "id": "z-ai/glm-5.3:free", "name": "GLM 5.3", "prov": "openrouter", "provName": "OpenRouter", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Contexto de 1M, forte em código e agente. Chave grátis do OpenRouter. Plano free: 20 pedidos/min e 50/dia (1.000/dia se já comprou US$ 10 de crédito)."}, {"key": "openrouter/prime-intellect/intellect-4:free", "id": "prime-intellect/intellect-4:free", "name": "INTELLECT-4", "prov": "openrouter", "provName": "OpenRouter", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Contexto de 1M, feito pra tarefas longas de agente. Chave grátis do OpenRouter. Plano free: 20 pedidos/min e 50/dia (1.000/dia se já comprou US$ 10 de crédito)."}, {"key": "openrouter/particle-ai/particle-1:free", "id": "particle-ai/particle-1:free", "name": "Particle-1", "prov": "openrouter", "provName": "OpenRouter", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Contexto de 1M, enxerga imagem. Chave grátis do OpenRouter. Plano free: 20 pedidos/min e 50/dia (1.000/dia se já comprou US$ 10 de crédito)."}, {"key": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free", "id": "nvidia/nemotron-3-ultra-550b-a55b:free", "name": "Nemotron 3 Ultra 550B", "prov": "openrouter", "provName": "OpenRouter", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Modelo gigante da NVIDIA, contexto de 1M. Chave grátis do OpenRouter. Plano free: 20 pedidos/min e 50/dia (1.000/dia se já comprou US$ 10 de crédito)."}, {"key": "openrouter/nvidia/nemotron-3.5-lightning:free", "id": "nvidia/nemotron-3.5-lightning:free", "name": "Nemotron 3.5 Lightning", "prov": "openrouter", "provName": "OpenRouter", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Rápido, contexto de 1M, bom com ferramentas. Chave grátis do OpenRouter. Plano free: 20 pedidos/min e 50/dia (1.000/dia se já comprou US$ 10 de crédito)."}, {"key": "openrouter/nvidia/nemotron-3.5-super-vl:free", "id": "nvidia/nemotron-3.5-super-vl:free", "name": "Nemotron 3.5 Super VL", "prov": "openrouter", "provName": "OpenRouter", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Contexto de 1M e enxerga imagem/vídeo. Chave grátis do OpenRouter. Plano free: 20 pedidos/min e 50/dia (1.000/dia se já comprou US$ 10 de crédito)."}, {"key": "openrouter/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", "name": "Nemotron 3 Nano Omni", "prov": "openrouter", "provName": "OpenRouter", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Multimodal (imagem/áudio/vídeo), raciocínio. Chave grátis do OpenRouter. Plano free: 20 pedidos/min e 50/dia (1.000/dia se já comprou US$ 10 de crédito)."}, {"key": "openrouter/recursive/flint-v1.1:free", "id": "recursive/flint-v1.1:free", "name": "Flint 1.1", "prov": "openrouter", "provName": "OpenRouter", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Feito pra agentes de código (o mesmo do OpenCode Free, por aqui com chave). Chave grátis do OpenRouter. Plano free: 20 pedidos/min e 50/dia (1.000/dia se já comprou US$ 10 de crédito)."}, {"key": "openrouter/scaledown/toolcall:free", "id": "scaledown/toolcall:free", "name": "Toolcall", "prov": "openrouter", "provName": "OpenRouter", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Especialista em chamada de ferramentas, contexto de 1M. Chave grátis do OpenRouter. Plano free: 20 pedidos/min e 50/dia (1.000/dia se já comprou US$ 10 de crédito)."}, {"key": "openrouter/google/gemma-4-31b-it:free", "id": "google/gemma-4-31b-it:free", "name": "Gemma 4 31B", "prov": "openrouter", "provName": "OpenRouter", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Modelo aberto do Google, multimodal. Chave grátis do OpenRouter. Plano free: 20 pedidos/min e 50/dia (1.000/dia se já comprou US$ 10 de crédito)."}, {"key": "openrouter/google/gemma-4-26b-a4b-it:free", "id": "google/gemma-4-26b-a4b-it:free", "name": "Gemma 4 26B", "prov": "openrouter", "provName": "OpenRouter", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Versão leve do Gemma 4, multimodal. Chave grátis do OpenRouter. Plano free: 20 pedidos/min e 50/dia (1.000/dia se já comprou US$ 10 de crédito)."}, {"key": "openrouter/liquid/lfm-3-1.7b:free", "id": "liquid/lfm-3-1.7b:free", "name": "LFM3 1.7B", "prov": "openrouter", "provName": "OpenRouter", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Pequenininho e rápido pra tarefas simples. Chave grátis do OpenRouter. Plano free: 20 pedidos/min e 50/dia (1.000/dia se já comprou US$ 10 de crédito)."}, {"key": "groq/openai/gpt-oss-120b", "id": "openai/gpt-oss-120b", "name": "GPT-OSS 120B", "prov": "groq", "provName": "Groq", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Raciocínio forte e velocidade absurda. Chave grátis do Groq (console.groq.com), sem cartão. Plano free com limite por minuto/dia."}, {"key": "groq/openai/gpt-oss-20b", "id": "openai/gpt-oss-20b", "name": "GPT-OSS 20B", "prov": "groq", "provName": "Groq", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Leve e muito rápido. Chave grátis do Groq (console.groq.com), sem cartão. Plano free com limite por minuto/dia."}, {"key": "groq/qwen/qwen3.8-27b", "id": "qwen/qwen3.8-27b", "name": "Qwen3.8 27B", "prov": "groq", "provName": "Groq", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Multimodal, enxerga imagem. Chave grátis do Groq (console.groq.com), sem cartão. Plano free com limite por minuto/dia."}, {"key": "gemini/gemini-4-hydrogen", "id": "gemini-4-hydrogen", "name": "Gemini 4 Hydrogen", "prov": "gemini", "provName": "Google Gemini", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Geração nova do Google no free tier, multimodal. Chave grátis do Google AI Studio (aistudio.google.com), sem cartão. Cota free por projeto."}, {"key": "gemini/gemini-3.8-flash", "id": "gemini-3.8-flash", "name": "Gemini 3.8 Flash", "prov": "gemini", "provName": "Google Gemini", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Contexto de 1M, multimodal, forte em código. Chave grátis do Google AI Studio (aistudio.google.com), sem cartão. Cota free por projeto."}, {"key": "gemini/gemini-3.6-flash", "id": "gemini-3.6-flash", "name": "Gemini 3.6 Flash", "prov": "gemini", "provName": "Google Gemini", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Contexto de 1M, multimodal. Chave grátis do Google AI Studio (aistudio.google.com), sem cartão. Cota free por projeto."}, {"key": "gemini/gemini-3.5-flash-lite", "id": "gemini-3.5-flash-lite", "name": "Gemini 3.5 Flash-Lite", "prov": "gemini", "provName": "Google Gemini", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Rápido e econômico na cota, multimodal. Chave grátis do Google AI Studio (aistudio.google.com), sem cartão. Cota free por projeto."}, {"key": "gemini/gemini-3.1-flash-lite", "id": "gemini-3.1-flash-lite", "name": "Gemini 3.1 Flash-Lite", "prov": "gemini", "provName": "Google Gemini", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Leve pra tarefas do dia a dia, multimodal. Chave grátis do Google AI Studio (aistudio.google.com), sem cartão. Cota free por projeto."}, {"key": "gemini/gemma-4-31b-it", "id": "gemma-4-31b-it", "name": "Gemma 4 31B (Google)", "prov": "gemini", "provName": "Google Gemini", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Modelo aberto do Google pela API do Gemini. Chave grátis do Google AI Studio (aistudio.google.com), sem cartão. Cota free por projeto."}, {"key": "nvidia/nvidia/nemotron-3-ultra-550b-a55b", "id": "nvidia/nemotron-3-ultra-550b-a55b", "name": "Nemotron 3 Ultra (NVIDIA)", "prov": "nvidia", "provName": "NVIDIA", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "550B MoE, contexto de até 1M. Chave grátis do NVIDIA Build (build.nvidia.com), sem cartão. Endpoints free pra prototipar, com limite de ritmo."}, {"key": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b", "id": "nvidia/nemotron-3.5-lightning-30b-a3b", "name": "Nemotron 3.5 Lightning (NVIDIA)", "prov": "nvidia", "provName": "NVIDIA", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Rápido, bom com ferramentas. Chave grátis do NVIDIA Build (build.nvidia.com), sem cartão. Endpoints free pra prototipar, com limite de ritmo."}, {"key": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b", "id": "nvidia/nemotron-3.5-super-vl-120b-a12b", "name": "Nemotron 3.5 Super VL (NVIDIA)", "prov": "nvidia", "provName": "NVIDIA", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Enxerga imagem. Chave grátis do NVIDIA Build (build.nvidia.com), sem cartão. Endpoints free pra prototipar, com limite de ritmo."}, {"key": "nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning", "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning", "name": "Nemotron 3 Nano Omni (NVIDIA)", "prov": "nvidia", "provName": "NVIDIA", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Multimodal com raciocínio. Chave grátis do NVIDIA Build (build.nvidia.com), sem cartão. Endpoints free pra prototipar, com limite de ritmo."}, {"key": "nvidia/z-ai/glm-5.3-flash", "id": "z-ai/glm-5.3-flash", "name": "GLM 5.3 Flash (NVIDIA)", "prov": "nvidia", "provName": "NVIDIA", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "GLM rápido pra código. Chave grátis do NVIDIA Build (build.nvidia.com), sem cartão. Endpoints free pra prototipar, com limite de ritmo."}, {"key": "nvidia/moonshotai/kimi-k3.1-pro", "id": "moonshotai/kimi-k3.1-pro", "name": "Kimi K3.1 Pro (NVIDIA)", "prov": "nvidia", "provName": "NVIDIA", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Kimi forte em código e agente. Chave grátis do NVIDIA Build (build.nvidia.com), sem cartão. Endpoints free pra prototipar, com limite de ritmo."}, {"key": "nvidia/minimaxai/minimax-m3.1-flash", "id": "minimaxai/minimax-m3.1-flash", "name": "MiniMax M3.1 Flash (NVIDIA)", "prov": "nvidia", "provName": "NVIDIA", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "MiniMax rápido. Chave grátis do NVIDIA Build (build.nvidia.com), sem cartão. Endpoints free pra prototipar, com limite de ritmo."}, {"key": "nvidia/thinkingmachines/inkling-2-small", "id": "thinkingmachines/inkling-2-small", "name": "Inkling 2 Small (NVIDIA)", "prov": "nvidia", "provName": "NVIDIA", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Modelo da Thinking Machines. Chave grátis do NVIDIA Build (build.nvidia.com), sem cartão. Endpoints free pra prototipar, com limite de ritmo."}, {"key": "nvidia/poolside/laguna-xs-2.1", "id": "poolside/laguna-xs-2.1", "name": "Laguna XS 2.1 (NVIDIA)", "prov": "nvidia", "provName": "NVIDIA", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Feito pra código. Chave grátis do NVIDIA Build (build.nvidia.com), sem cartão. Endpoints free pra prototipar, com limite de ritmo."}, {"key": "nvidia/stepfun-ai/step-5-preview", "id": "stepfun-ai/step-5-preview", "name": "Step 5 Preview (NVIDIA)", "prov": "nvidia", "provName": "NVIDIA", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Preview gigante da StepFun. Chave grátis do NVIDIA Build (build.nvidia.com), sem cartão. Endpoints free pra prototipar, com limite de ritmo."}, {"key": "cohere/north-mini-code-1.0", "id": "north-mini-code-1.0", "name": "North Mini Code", "prov": "cohere", "provName": "Cohere", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Especialista em código agêntico, grátis na Cohere. Chave trial grátis da Cohere (dashboard.cohere.com), sem cartão: 1.000 chamadas/mês, uso pessoal/avaliação."}, {"key": "cohere/command-a-plus-05-2026", "id": "command-a-plus-05-2026", "name": "Command A+", "prov": "cohere", "provName": "Cohere", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Flagship da Cohere. Chave trial grátis da Cohere (dashboard.cohere.com), sem cartão: 1.000 chamadas/mês, uso pessoal/avaliação."}, {"key": "cohere/command-a-03-2025", "id": "command-a-03-2025", "name": "Command A", "prov": "cohere", "provName": "Cohere", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Contexto de 256K, forte em agente. Chave trial grátis da Cohere (dashboard.cohere.com), sem cartão: 1.000 chamadas/mês, uso pessoal/avaliação."}, {"key": "cohere/command-a-reasoning-08-2025", "id": "command-a-reasoning-08-2025", "name": "Command A Reasoning", "prov": "cohere", "provName": "Cohere", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Versão de raciocínio do Command A. Chave trial grátis da Cohere (dashboard.cohere.com), sem cartão: 1.000 chamadas/mês, uso pessoal/avaliação."}, {"key": "cohere/command-a-vision-07-2025", "id": "command-a-vision-07-2025", "name": "Command A Vision", "prov": "cohere", "provName": "Cohere", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Enxerga imagem. Chave trial grátis da Cohere (dashboard.cohere.com), sem cartão: 1.000 chamadas/mês, uso pessoal/avaliação."}, {"key": "cohere/command-r-plus-08-2024", "id": "command-r-plus-08-2024", "name": "Command R+", "prov": "cohere", "provName": "Cohere", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Clássico forte em RAG e ferramentas. Chave trial grátis da Cohere (dashboard.cohere.com), sem cartão: 1.000 chamadas/mês, uso pessoal/avaliação."}, {"key": "cohere/command-r-08-2024", "id": "command-r-08-2024", "name": "Command R", "prov": "cohere", "provName": "Cohere", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Equilíbrio de qualidade e velocidade. Chave trial grátis da Cohere (dashboard.cohere.com), sem cartão: 1.000 chamadas/mês, uso pessoal/avaliação."}, {"key": "cohere/command-r7b-12-2024", "id": "command-r7b-12-2024", "name": "Command R7B", "prov": "cohere", "provName": "Cohere", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Pequeno e rápido. Chave trial grátis da Cohere (dashboard.cohere.com), sem cartão: 1.000 chamadas/mês, uso pessoal/avaliação."}, {"key": "cloudflare/@cf/openai/gpt-oss-120b", "id": "@cf/openai/gpt-oss-120b", "name": "GPT-OSS 120B (Cloudflare)", "prov": "cloudflare", "provName": "Cloudflare", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Raciocínio forte dentro da cota diária. Token grátis da Cloudflare + seu Account ID no endpoint (Configurações → API Keys). 10.000 Neurons grátis/dia."}, {"key": "cloudflare/@cf/openai/gpt-oss-20b", "id": "@cf/openai/gpt-oss-20b", "name": "GPT-OSS 20B (Cloudflare)", "prov": "cloudflare", "provName": "Cloudflare", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Leve, gasta pouca cota. Token grátis da Cloudflare + seu Account ID no endpoint (Configurações → API Keys). 10.000 Neurons grátis/dia."}, {"key": "cloudflare/@cf/qwen/qwen3.8-27b", "id": "@cf/qwen/qwen3.8-27b", "name": "Qwen3.8 27B (Cloudflare)", "prov": "cloudflare", "provName": "Cloudflare", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Contexto de 262K, multimodal. Token grátis da Cloudflare + seu Account ID no endpoint (Configurações → API Keys). 10.000 Neurons grátis/dia."}, {"key": "cloudflare/@cf/qwen/qwen2.5-coder-32b-instruct", "id": "@cf/qwen/qwen2.5-coder-32b-instruct", "name": "Qwen2.5 Coder 32B (Cloudflare)", "prov": "cloudflare", "provName": "Cloudflare", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Especialista em código. Token grátis da Cloudflare + seu Account ID no endpoint (Configurações → API Keys). 10.000 Neurons grátis/dia."}, {"key": "cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast", "id": "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "name": "Llama 3.3 70B (Cloudflare)", "prov": "cloudflare", "provName": "Cloudflare", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Llama grande e rápido. Token grátis da Cloudflare + seu Account ID no endpoint (Configurações → API Keys). 10.000 Neurons grátis/dia."}, {"key": "cloudflare/@cf/meta/llama-4-scout-17b-16e-instruct", "id": "@cf/meta/llama-4-scout-17b-16e-instruct", "name": "Llama 4 Scout (Cloudflare)", "prov": "cloudflare", "provName": "Cloudflare", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Multimodal, contexto de 131K. Token grátis da Cloudflare + seu Account ID no endpoint (Configurações → API Keys). 10.000 Neurons grátis/dia."}, {"key": "cloudflare/@cf/google/gemma-4-26b-a4b-it", "id": "@cf/google/gemma-4-26b-a4b-it", "name": "Gemma 4 26B (Cloudflare)", "prov": "cloudflare", "provName": "Cloudflare", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Gemma leve e multimodal. Token grátis da Cloudflare + seu Account ID no endpoint (Configurações → API Keys). 10.000 Neurons grátis/dia."}, {"key": "sambanova/gpt-oss-120b", "id": "gpt-oss-120b", "name": "GPT-OSS 120B (SambaNova)", "prov": "sambanova", "provName": "SambaNova", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Velocidade extrema no chip RDU. Chave grátis da SambaNova (cloud.sambanova.ai), sem cartão. Free bem apertado: 20 pedidos/dia."}, {"key": "sambanova/gemma-4-31B-it", "id": "gemma-4-31B-it", "name": "Gemma 4 31B (SambaNova)", "prov": "sambanova", "provName": "SambaNova", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Multimodal. Chave grátis da SambaNova (cloud.sambanova.ai), sem cartão. Free bem apertado: 20 pedidos/dia."}, {"key": "zai/glm-4.7-flash", "id": "glm-4.7-flash", "name": "GLM-4.7-Flash", "prov": "zai", "provName": "Z.AI", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "GLM free pra código e agente. Chave grátis da Z.AI (z.ai), sem cartão. Modelos Flash a US$ 0, com limite de concorrência."}, {"key": "zai/glm-4.5-flash", "id": "glm-4.5-flash", "name": "GLM-4.5-Flash", "prov": "zai", "provName": "Z.AI", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "GLM free rápido. Chave grátis da Z.AI (z.ai), sem cartão. Modelos Flash a US$ 0, com limite de concorrência."}, {"key": "zai/glm-4.6v-flash", "id": "glm-4.6v-flash", "name": "GLM-4.6V-Flash", "prov": "zai", "provName": "Z.AI", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "GLM free que enxerga imagem. Chave grátis da Z.AI (z.ai), sem cartão. Modelos Flash a US$ 0, com limite de concorrência."}, {"key": "custom/custom", "id": "custom", "name": "Personalizado (sua chave)", "prov": "custom", "provName": "Sua chave", "free": false, "ready": false, "needKey": true, "vision": false, "desc": "Qualquer API compatível com OpenAI: endpoint, chave e modelo em Configurações → API Keys."}];
+const PROVIDERS=[{"id": "pollinations", "name": "Pollinations (grátis, sem chave)", "desc": "Pronto pra usar sem chave nem cadastro — limite de 1 resposta a cada ~45s e 100/dia por rede", "url": "https://text.pollinations.ai/openai", "model": "openai", "needKey": false, "keyUrl": "https://enter.pollinations.ai", "keyLabel": "Pollinations: chave opcional (mais limite)"}, {"id": "kilo", "name": "Kilo Gateway (grátis, sem chave)", "desc": "Modelos :free sem chave nem cadastro — limite anônimo de 200 pedidos/h por rede", "url": "https://ai-gateway.kilo.ai/api/v1", "model": "kilo-auto/free", "needKey": false, "keyUrl": "", "keyLabel": ""}, {"id": "ovh", "name": "OVHcloud (grátis, sem chave)", "desc": "Catálogo anônimo sem chave (Europa) — limite de 2 pedidos/min por modelo", "url": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1", "model": "Qwen3.8-27B", "needKey": false, "keyUrl": "", "keyLabel": ""}, {"id": "openrouter", "name": "OpenRouter (grátis)", "desc": "13 modelos :free — precisa de chave grátis do OpenRouter (20/min, 50/dia no free)", "url": "https://openrouter.ai/api/v1", "model": "openrouter/free", "needKey": true, "keyUrl": "https://openrouter.ai/keys", "keyLabel": "Pegar chave grátis do OpenRouter"}, {"id": "groq", "name": "Groq (grátis)", "desc": "GPT-OSS e Qwen3.8 em velocidade extrema — chave grátis, sem cartão", "url": "https://api.groq.com/openai/v1", "model": "openai/gpt-oss-120b", "needKey": true, "keyUrl": "https://console.groq.com/keys", "keyLabel": "Pegar chave grátis do Groq"}, {"id": "gemini", "name": "Google Gemini (grátis)", "desc": "Gemini 4/3.x Flash e Gemma 4 no free tier — chave grátis do AI Studio, sem cartão", "url": "https://generativelanguage.googleapis.com/v1beta/openai", "model": "gemini-3.8-flash", "needKey": true, "keyUrl": "https://aistudio.google.com/apikey", "keyLabel": "Pegar chave grátis do Gemini"}, {"id": "nvidia", "name": "NVIDIA Build (grátis)", "desc": "Nemotron, GLM, Kimi e mais nos endpoints free — chave grátis, sem cartão", "url": "https://integrate.api.nvidia.com/v1", "model": "nvidia/nemotron-3.5-lightning-30b-a3b", "needKey": true, "keyUrl": "https://build.nvidia.com", "keyLabel": "Pegar chave grátis da NVIDIA"}, {"id": "cohere", "name": "Cohere (grátis)", "desc": "North Mini Code e Command — chave trial grátis, 1.000 chamadas/mês, sem cartão", "url": "https://api.cohere.com/compatibility/v1", "model": "north-mini-code-1.0", "needKey": true, "keyUrl": "https://dashboard.cohere.com/api-keys", "keyLabel": "Pegar chave trial grátis da Cohere"}, {"id": "cloudflare", "name": "Cloudflare Workers AI (grátis)", "desc": "10.000 Neurons grátis/dia (reset 00:00 UTC; não é ilimitado) — conecte com seu Account ID + token em Configurações → API Keys", "url": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1", "model": "@cf/openai/gpt-oss-20b", "needKey": true, "keyUrl": "https://dash.cloudflare.com", "keyLabel": "Criar token grátis na Cloudflare (AI → Workers AI)"}, {"id": "sambanova", "name": "SambaNova (grátis)", "desc": "GPT-OSS 120B e Gemma 4 — chave grátis, sem cartão (20 pedidos/dia)", "url": "https://api.sambanova.ai/v1", "model": "gpt-oss-120b", "needKey": true, "keyUrl": "https://cloud.sambanova.ai", "keyLabel": "Pegar chave grátis da SambaNova"}, {"id": "zai", "name": "Z.AI GLM (grátis)", "desc": "GLM Flash a US$ 0 — chave grátis, sem cartão", "url": "https://api.z.ai/api/paas/v4", "model": "glm-4.7-flash", "needKey": true, "keyUrl": "https://z.ai/manage-apikey/apikey-list", "keyLabel": "Pegar chave grátis da Z.AI"}, {"id": "custom", "name": "Personalizado (sua chave)", "desc": "Qualquer API compatível com OpenAI: sua base URL, chave e modelo", "url": "", "model": "", "needKey": false, "keyUrl": "", "keyLabel": ""}];
+const MODELS=[{"key": "pollinations/openai", "id": "openai", "name": "Nemotron Lightning", "prov": "pollinations", "provName": "Pollinations", "free": true, "ready": true, "needKey": false, "vision": false, "desc": "Pronto pra usar: sem chave e sem cadastro. Limite de 1 resposta a cada ~45s e 100/dia por rede."}, {"key": "kilo/kilo-auto/free", "id": "kilo-auto/free", "name": "Auto Free (Kilo)", "prov": "kilo", "provName": "Kilo Gateway", "free": true, "ready": true, "needKey": false, "vision": false, "desc": "Sem chave: o gateway escolhe um modelo grátis. Limite anônimo de 200 pedidos/h por rede."}, {"key": "kilo/nvidia/nemotron-3.5-super-vl:free", "id": "nvidia/nemotron-3.5-super-vl:free", "name": "Nemotron 3.5 Super VL (Kilo)", "prov": "kilo", "provName": "Kilo Gateway", "free": true, "ready": true, "needKey": false, "vision": true, "desc": "Sem chave pelo Kilo, enxerga imagem. Limite anônimo de 200 pedidos/h por rede."}, {"key": "kilo/prime-intellect/intellect-4:free", "id": "prime-intellect/intellect-4:free", "name": "INTELLECT-4 (Kilo)", "prov": "kilo", "provName": "Kilo Gateway", "free": true, "ready": true, "needKey": false, "vision": false, "desc": "Sem chave pelo Kilo, contexto de 1M. Limite anônimo de 200 pedidos/h por rede."}, {"key": "kilo/recursive/flint-v1.1:free", "id": "recursive/flint-v1.1:free", "name": "Flint 1.1 (Kilo)", "prov": "kilo", "provName": "Kilo Gateway", "free": true, "ready": true, "needKey": false, "vision": false, "desc": "Sem chave pelo Kilo, feito pra código. Limite anônimo de 200 pedidos/h por rede."}, {"key": "kilo/nvidia/nemotron-3-ultra-550b-a55b:free", "id": "nvidia/nemotron-3-ultra-550b-a55b:free", "name": "Nemotron 3 Ultra (Kilo)", "prov": "kilo", "provName": "Kilo Gateway", "free": true, "ready": true, "needKey": false, "vision": false, "desc": "Sem chave pelo Kilo, contexto de 1M. Limite anônimo de 200 pedidos/h por rede."}, {"key": "kilo/nvidia/nemotron-3.5-lightning:free", "id": "nvidia/nemotron-3.5-lightning:free", "name": "Nemotron 3.5 Lightning (Kilo)", "prov": "kilo", "provName": "Kilo Gateway", "free": true, "ready": true, "needKey": false, "vision": false, "desc": "Sem chave pelo Kilo, rápido. Limite anônimo de 200 pedidos/h por rede."}, {"key": "kilo/particle-ai/particle-1:free", "id": "particle-ai/particle-1:free", "name": "Particle-1 (Kilo)", "prov": "kilo", "provName": "Kilo Gateway", "free": true, "ready": true, "needKey": false, "vision": true, "desc": "Sem chave pelo Kilo, enxerga imagem. Limite anônimo de 200 pedidos/h por rede."}, {"key": "kilo/scaledown/toolcall:free", "id": "scaledown/toolcall:free", "name": "Toolcall (Kilo)", "prov": "kilo", "provName": "Kilo Gateway", "free": true, "ready": true, "needKey": false, "vision": false, "desc": "Sem chave pelo Kilo, especialista em ferramentas. Limite anônimo de 200 pedidos/h por rede."}, {"key": "kilo/liquid/lfm-3-1.7b:free", "id": "liquid/lfm-3-1.7b:free", "name": "LFM3 1.7B (Kilo)", "prov": "kilo", "provName": "Kilo Gateway", "free": true, "ready": true, "needKey": false, "vision": false, "desc": "Sem chave pelo Kilo, pequenininho e rápido. Limite anônimo de 200 pedidos/h por rede."}, {"key": "kilo/upstage/solar-mini-4-5-free", "id": "upstage/solar-mini-4-5-free", "name": "Solar Mini 4.5 (Kilo)", "prov": "kilo", "provName": "Kilo Gateway", "free": true, "ready": true, "needKey": false, "vision": false, "desc": "Sem chave pelo Kilo. Limite anônimo de 200 pedidos/h por rede."}, {"key": "kilo/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", "name": "Nemotron 3 Nano Omni (Kilo)", "prov": "kilo", "provName": "Kilo Gateway", "free": true, "ready": true, "needKey": false, "vision": true, "desc": "Sem chave pelo Kilo, multimodal com raciocínio. Limite anônimo de 200 pedidos/h por rede."}, {"key": "kilo/openrouter/free", "id": "openrouter/free", "name": "OpenRouter Free (Kilo)", "prov": "kilo", "provName": "Kilo Gateway", "free": true, "ready": true, "needKey": false, "vision": false, "desc": "Sem chave pelo Kilo: o gateway escolhe um modelo grátis do OpenRouter. Limite anônimo de 200 pedidos/h por rede."}, {"key": "kilo/reflection/beam-contributor", "id": "reflection/beam-contributor", "name": "Beam Contributor (Kilo)", "prov": "kilo", "provName": "Kilo Gateway", "free": true, "ready": true, "needKey": false, "vision": false, "desc": "Sem chave pelo Kilo. Limite anônimo de 200 pedidos/h por rede."}, {"key": "kilo/stealth/glyph-cluster", "id": "stealth/glyph-cluster", "name": "Glyph Cluster (Kilo)", "prov": "kilo", "provName": "Kilo Gateway", "free": true, "ready": true, "needKey": false, "vision": false, "desc": "Sem chave pelo Kilo. Limite anônimo de 200 pedidos/h por rede."}, {"key": "ovh/Qwen3.8-27B", "id": "Qwen3.8-27B", "name": "Qwen3.8 27B (OVH)", "prov": "ovh", "provName": "OVHcloud", "free": true, "ready": true, "needKey": false, "vision": false, "desc": "Sem chave na OVHcloud (Europa). Limite anônimo: 2 pedidos/min por modelo."}, {"key": "ovh/Qwen3.5-397B-A17B", "id": "Qwen3.5-397B-A17B", "name": "Qwen3.5 397B (OVH)", "prov": "ovh", "provName": "OVHcloud", "free": true, "ready": true, "needKey": false, "vision": false, "desc": "Sem chave na OVHcloud, gigante de contexto 262K. Limite anônimo: 2 pedidos/min por modelo."}, {"key": "ovh/DeepSeek-V4.1-Flash-1017", "id": "DeepSeek-V4.1-Flash-1017", "name": "DeepSeek V4.1 Flash (OVH)", "prov": "ovh", "provName": "OVHcloud", "free": true, "ready": true, "needKey": false, "vision": false, "desc": "Sem chave na OVHcloud. Limite anônimo: 2 pedidos/min por modelo."}, {"key": "ovh/gpt-oss-120b", "id": "gpt-oss-120b", "name": "GPT-OSS 120B (OVH)", "prov": "ovh", "provName": "OVHcloud", "free": true, "ready": true, "needKey": false, "vision": false, "desc": "Sem chave na OVHcloud, raciocínio forte. Limite anônimo: 2 pedidos/min por modelo."}, {"key": "ovh/gpt-oss-20b", "id": "gpt-oss-20b", "name": "GPT-OSS 20B (OVH)", "prov": "ovh", "provName": "OVHcloud", "free": true, "ready": true, "needKey": false, "vision": false, "desc": "Sem chave na OVHcloud, leve e rápido. Limite anônimo: 2 pedidos/min por modelo."}, {"key": "ovh/Meta-Llama-3_3-70B-Instruct", "id": "Meta-Llama-3_3-70B-Instruct", "name": "Llama 3.3 70B (OVH)", "prov": "ovh", "provName": "OVHcloud", "free": true, "ready": true, "needKey": false, "vision": false, "desc": "Sem chave na OVHcloud. Limite anônimo: 2 pedidos/min por modelo."}, {"key": "ovh/Mistral-Small-3.2-24B-Instruct-2506", "id": "Mistral-Small-3.2-24B-Instruct-2506", "name": "Mistral Small 3.2 (OVH)", "prov": "ovh", "provName": "OVHcloud", "free": true, "ready": true, "needKey": false, "vision": false, "desc": "Sem chave na OVHcloud. Limite anônimo: 2 pedidos/min por modelo."}, {"key": "ovh/gemma-4-26b-a4b", "id": "gemma-4-26b-a4b", "name": "Gemma 4 26B (OVH)", "prov": "ovh", "provName": "OVHcloud", "free": true, "ready": true, "needKey": false, "vision": true, "desc": "Sem chave na OVHcloud, multimodal. Limite anônimo: 2 pedidos/min por modelo."}, {"key": "ovh/qwen3-vl-30b-a3b", "id": "qwen3-vl-30b-a3b", "name": "Qwen3-VL 30B (OVH)", "prov": "ovh", "provName": "OVHcloud", "free": true, "ready": true, "needKey": false, "vision": true, "desc": "Sem chave na OVHcloud, enxerga imagem. Limite anônimo: 2 pedidos/min por modelo."}, {"key": "ovh/laguna-xs-2.1", "id": "laguna-xs-2.1", "name": "Laguna XS 2.1 (OVH)", "prov": "ovh", "provName": "OVHcloud", "free": true, "ready": true, "needKey": false, "vision": false, "desc": "Sem chave na OVHcloud, feito pra código. Limite anônimo: 2 pedidos/min por modelo."}, {"key": "openrouter/openrouter/free", "id": "openrouter/free", "name": "Free Router", "prov": "openrouter", "provName": "OpenRouter", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Escolhe sozinho um modelo grátis disponível. Chave grátis do OpenRouter. Plano free: 20 pedidos/min e 50/dia (1.000/dia se já comprou US$ 10 de crédito)."}, {"key": "openrouter/z-ai/glm-5.3:free", "id": "z-ai/glm-5.3:free", "name": "GLM 5.3", "prov": "openrouter", "provName": "OpenRouter", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Contexto de 1M, forte em código e agente. Chave grátis do OpenRouter. Plano free: 20 pedidos/min e 50/dia (1.000/dia se já comprou US$ 10 de crédito)."}, {"key": "openrouter/prime-intellect/intellect-4:free", "id": "prime-intellect/intellect-4:free", "name": "INTELLECT-4", "prov": "openrouter", "provName": "OpenRouter", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Contexto de 1M, feito pra tarefas longas de agente. Chave grátis do OpenRouter. Plano free: 20 pedidos/min e 50/dia (1.000/dia se já comprou US$ 10 de crédito)."}, {"key": "openrouter/particle-ai/particle-1:free", "id": "particle-ai/particle-1:free", "name": "Particle-1", "prov": "openrouter", "provName": "OpenRouter", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Contexto de 1M, enxerga imagem. Chave grátis do OpenRouter. Plano free: 20 pedidos/min e 50/dia (1.000/dia se já comprou US$ 10 de crédito)."}, {"key": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free", "id": "nvidia/nemotron-3-ultra-550b-a55b:free", "name": "Nemotron 3 Ultra 550B", "prov": "openrouter", "provName": "OpenRouter", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Modelo gigante da NVIDIA, contexto de 1M. Chave grátis do OpenRouter. Plano free: 20 pedidos/min e 50/dia (1.000/dia se já comprou US$ 10 de crédito)."}, {"key": "openrouter/nvidia/nemotron-3.5-lightning:free", "id": "nvidia/nemotron-3.5-lightning:free", "name": "Nemotron 3.5 Lightning", "prov": "openrouter", "provName": "OpenRouter", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Rápido, contexto de 1M, bom com ferramentas. Chave grátis do OpenRouter. Plano free: 20 pedidos/min e 50/dia (1.000/dia se já comprou US$ 10 de crédito)."}, {"key": "openrouter/nvidia/nemotron-3.5-super-vl:free", "id": "nvidia/nemotron-3.5-super-vl:free", "name": "Nemotron 3.5 Super VL", "prov": "openrouter", "provName": "OpenRouter", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Contexto de 1M e enxerga imagem/vídeo. Chave grátis do OpenRouter. Plano free: 20 pedidos/min e 50/dia (1.000/dia se já comprou US$ 10 de crédito)."}, {"key": "openrouter/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", "name": "Nemotron 3 Nano Omni", "prov": "openrouter", "provName": "OpenRouter", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Multimodal (imagem/áudio/vídeo), raciocínio. Chave grátis do OpenRouter. Plano free: 20 pedidos/min e 50/dia (1.000/dia se já comprou US$ 10 de crédito)."}, {"key": "openrouter/recursive/flint-v1.1:free", "id": "recursive/flint-v1.1:free", "name": "Flint 1.1", "prov": "openrouter", "provName": "OpenRouter", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Feito pra agentes de código (o mesmo do OpenCode Free, por aqui com chave). Chave grátis do OpenRouter. Plano free: 20 pedidos/min e 50/dia (1.000/dia se já comprou US$ 10 de crédito)."}, {"key": "openrouter/scaledown/toolcall:free", "id": "scaledown/toolcall:free", "name": "Toolcall", "prov": "openrouter", "provName": "OpenRouter", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Especialista em chamada de ferramentas, contexto de 1M. Chave grátis do OpenRouter. Plano free: 20 pedidos/min e 50/dia (1.000/dia se já comprou US$ 10 de crédito)."}, {"key": "openrouter/google/gemma-4-31b-it:free", "id": "google/gemma-4-31b-it:free", "name": "Gemma 4 31B", "prov": "openrouter", "provName": "OpenRouter", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Modelo aberto do Google, multimodal. Chave grátis do OpenRouter. Plano free: 20 pedidos/min e 50/dia (1.000/dia se já comprou US$ 10 de crédito)."}, {"key": "openrouter/google/gemma-4-26b-a4b-it:free", "id": "google/gemma-4-26b-a4b-it:free", "name": "Gemma 4 26B", "prov": "openrouter", "provName": "OpenRouter", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Versão leve do Gemma 4, multimodal. Chave grátis do OpenRouter. Plano free: 20 pedidos/min e 50/dia (1.000/dia se já comprou US$ 10 de crédito)."}, {"key": "openrouter/liquid/lfm-3-1.7b:free", "id": "liquid/lfm-3-1.7b:free", "name": "LFM3 1.7B", "prov": "openrouter", "provName": "OpenRouter", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Pequenininho e rápido pra tarefas simples. Chave grátis do OpenRouter. Plano free: 20 pedidos/min e 50/dia (1.000/dia se já comprou US$ 10 de crédito)."}, {"key": "groq/openai/gpt-oss-120b", "id": "openai/gpt-oss-120b", "name": "GPT-OSS 120B", "prov": "groq", "provName": "Groq", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Raciocínio forte e velocidade absurda. Chave grátis do Groq (console.groq.com), sem cartão. Plano free com limite por minuto/dia."}, {"key": "groq/openai/gpt-oss-20b", "id": "openai/gpt-oss-20b", "name": "GPT-OSS 20B", "prov": "groq", "provName": "Groq", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Leve e muito rápido. Chave grátis do Groq (console.groq.com), sem cartão. Plano free com limite por minuto/dia."}, {"key": "groq/qwen/qwen3.8-27b", "id": "qwen/qwen3.8-27b", "name": "Qwen3.8 27B", "prov": "groq", "provName": "Groq", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Multimodal, enxerga imagem. Chave grátis do Groq (console.groq.com), sem cartão. Plano free com limite por minuto/dia."}, {"key": "gemini/gemini-4-hydrogen", "id": "gemini-4-hydrogen", "name": "Gemini 4 Hydrogen", "prov": "gemini", "provName": "Google Gemini", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Geração nova do Google no free tier, multimodal. Chave grátis do Google AI Studio (aistudio.google.com), sem cartão. Cota free por projeto."}, {"key": "gemini/gemini-3.8-flash", "id": "gemini-3.8-flash", "name": "Gemini 3.8 Flash", "prov": "gemini", "provName": "Google Gemini", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Contexto de 1M, multimodal, forte em código. Chave grátis do Google AI Studio (aistudio.google.com), sem cartão. Cota free por projeto."}, {"key": "gemini/gemini-3.6-flash", "id": "gemini-3.6-flash", "name": "Gemini 3.6 Flash", "prov": "gemini", "provName": "Google Gemini", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Contexto de 1M, multimodal. Chave grátis do Google AI Studio (aistudio.google.com), sem cartão. Cota free por projeto."}, {"key": "gemini/gemini-3.5-flash-lite", "id": "gemini-3.5-flash-lite", "name": "Gemini 3.5 Flash-Lite", "prov": "gemini", "provName": "Google Gemini", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Rápido e econômico na cota, multimodal. Chave grátis do Google AI Studio (aistudio.google.com), sem cartão. Cota free por projeto."}, {"key": "gemini/gemini-3.1-flash-lite", "id": "gemini-3.1-flash-lite", "name": "Gemini 3.1 Flash-Lite", "prov": "gemini", "provName": "Google Gemini", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Leve pra tarefas do dia a dia, multimodal. Chave grátis do Google AI Studio (aistudio.google.com), sem cartão. Cota free por projeto."}, {"key": "gemini/gemma-4-31b-it", "id": "gemma-4-31b-it", "name": "Gemma 4 31B (Google)", "prov": "gemini", "provName": "Google Gemini", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Modelo aberto do Google pela API do Gemini. Chave grátis do Google AI Studio (aistudio.google.com), sem cartão. Cota free por projeto."}, {"key": "nvidia/nvidia/nemotron-3-ultra-550b-a55b", "id": "nvidia/nemotron-3-ultra-550b-a55b", "name": "Nemotron 3 Ultra (NVIDIA)", "prov": "nvidia", "provName": "NVIDIA", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "550B MoE, contexto de até 1M. Chave grátis do NVIDIA Build (build.nvidia.com), sem cartão. Endpoints free pra prototipar, com limite de ritmo."}, {"key": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b", "id": "nvidia/nemotron-3.5-lightning-30b-a3b", "name": "Nemotron 3.5 Lightning (NVIDIA)", "prov": "nvidia", "provName": "NVIDIA", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Rápido, bom com ferramentas. Chave grátis do NVIDIA Build (build.nvidia.com), sem cartão. Endpoints free pra prototipar, com limite de ritmo."}, {"key": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b", "id": "nvidia/nemotron-3.5-super-vl-120b-a12b", "name": "Nemotron 3.5 Super VL (NVIDIA)", "prov": "nvidia", "provName": "NVIDIA", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Enxerga imagem. Chave grátis do NVIDIA Build (build.nvidia.com), sem cartão. Endpoints free pra prototipar, com limite de ritmo."}, {"key": "nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning", "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning", "name": "Nemotron 3 Nano Omni (NVIDIA)", "prov": "nvidia", "provName": "NVIDIA", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Multimodal com raciocínio. Chave grátis do NVIDIA Build (build.nvidia.com), sem cartão. Endpoints free pra prototipar, com limite de ritmo."}, {"key": "nvidia/z-ai/glm-5.3-flash", "id": "z-ai/glm-5.3-flash", "name": "GLM 5.3 Flash (NVIDIA)", "prov": "nvidia", "provName": "NVIDIA", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "GLM rápido pra código. Chave grátis do NVIDIA Build (build.nvidia.com), sem cartão. Endpoints free pra prototipar, com limite de ritmo."}, {"key": "nvidia/moonshotai/kimi-k3.1-pro", "id": "moonshotai/kimi-k3.1-pro", "name": "Kimi K3.1 Pro (NVIDIA)", "prov": "nvidia", "provName": "NVIDIA", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Kimi forte em código e agente. Chave grátis do NVIDIA Build (build.nvidia.com), sem cartão. Endpoints free pra prototipar, com limite de ritmo."}, {"key": "nvidia/minimaxai/minimax-m3.1-flash", "id": "minimaxai/minimax-m3.1-flash", "name": "MiniMax M3.1 Flash (NVIDIA)", "prov": "nvidia", "provName": "NVIDIA", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "MiniMax rápido. Chave grátis do NVIDIA Build (build.nvidia.com), sem cartão. Endpoints free pra prototipar, com limite de ritmo."}, {"key": "nvidia/thinkingmachines/inkling-2-small", "id": "thinkingmachines/inkling-2-small", "name": "Inkling 2 Small (NVIDIA)", "prov": "nvidia", "provName": "NVIDIA", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Modelo da Thinking Machines. Chave grátis do NVIDIA Build (build.nvidia.com), sem cartão. Endpoints free pra prototipar, com limite de ritmo."}, {"key": "nvidia/poolside/laguna-xs-2.1", "id": "poolside/laguna-xs-2.1", "name": "Laguna XS 2.1 (NVIDIA)", "prov": "nvidia", "provName": "NVIDIA", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Feito pra código. Chave grátis do NVIDIA Build (build.nvidia.com), sem cartão. Endpoints free pra prototipar, com limite de ritmo."}, {"key": "nvidia/stepfun-ai/step-5-preview", "id": "stepfun-ai/step-5-preview", "name": "Step 5 Preview (NVIDIA)", "prov": "nvidia", "provName": "NVIDIA", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Preview gigante da StepFun. Chave grátis do NVIDIA Build (build.nvidia.com), sem cartão. Endpoints free pra prototipar, com limite de ritmo."}, {"key": "cohere/north-mini-code-1.0", "id": "north-mini-code-1.0", "name": "North Mini Code", "prov": "cohere", "provName": "Cohere", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Especialista em código agêntico, grátis na Cohere. Chave trial grátis da Cohere (dashboard.cohere.com), sem cartão: 1.000 chamadas/mês, uso pessoal/avaliação."}, {"key": "cohere/command-a-plus-05-2026", "id": "command-a-plus-05-2026", "name": "Command A+", "prov": "cohere", "provName": "Cohere", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Flagship da Cohere. Chave trial grátis da Cohere (dashboard.cohere.com), sem cartão: 1.000 chamadas/mês, uso pessoal/avaliação."}, {"key": "cohere/command-a-03-2025", "id": "command-a-03-2025", "name": "Command A", "prov": "cohere", "provName": "Cohere", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Contexto de 256K, forte em agente. Chave trial grátis da Cohere (dashboard.cohere.com), sem cartão: 1.000 chamadas/mês, uso pessoal/avaliação."}, {"key": "cohere/command-a-reasoning-08-2025", "id": "command-a-reasoning-08-2025", "name": "Command A Reasoning", "prov": "cohere", "provName": "Cohere", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Versão de raciocínio do Command A. Chave trial grátis da Cohere (dashboard.cohere.com), sem cartão: 1.000 chamadas/mês, uso pessoal/avaliação."}, {"key": "cohere/command-a-vision-07-2025", "id": "command-a-vision-07-2025", "name": "Command A Vision", "prov": "cohere", "provName": "Cohere", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Enxerga imagem. Chave trial grátis da Cohere (dashboard.cohere.com), sem cartão: 1.000 chamadas/mês, uso pessoal/avaliação."}, {"key": "cohere/command-r-plus-08-2024", "id": "command-r-plus-08-2024", "name": "Command R+", "prov": "cohere", "provName": "Cohere", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Clássico forte em RAG e ferramentas. Chave trial grátis da Cohere (dashboard.cohere.com), sem cartão: 1.000 chamadas/mês, uso pessoal/avaliação."}, {"key": "cohere/command-r-08-2024", "id": "command-r-08-2024", "name": "Command R", "prov": "cohere", "provName": "Cohere", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Equilíbrio de qualidade e velocidade. Chave trial grátis da Cohere (dashboard.cohere.com), sem cartão: 1.000 chamadas/mês, uso pessoal/avaliação."}, {"key": "cohere/command-r7b-12-2024", "id": "command-r7b-12-2024", "name": "Command R7B", "prov": "cohere", "provName": "Cohere", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Pequeno e rápido. Chave trial grátis da Cohere (dashboard.cohere.com), sem cartão: 1.000 chamadas/mês, uso pessoal/avaliação."}, {"key": "cloudflare/@cf/openai/gpt-oss-120b", "id": "@cf/openai/gpt-oss-120b", "name": "GPT-OSS 120B (Cloudflare)", "prov": "cloudflare", "provName": "Cloudflare", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Raciocínio forte dentro da cota diária. Token grátis da Cloudflare + seu Account ID no endpoint (Configurações → API Keys). 10.000 Neurons grátis/dia, reset 00:00 UTC (não é ilimitado)."}, {"key": "cloudflare/@cf/openai/gpt-oss-20b", "id": "@cf/openai/gpt-oss-20b", "name": "GPT-OSS 20B (Cloudflare)", "prov": "cloudflare", "provName": "Cloudflare", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Leve, gasta pouca cota. Token grátis da Cloudflare + seu Account ID no endpoint (Configurações → API Keys). 10.000 Neurons grátis/dia, reset 00:00 UTC (não é ilimitado)."}, {"key": "cloudflare/@cf/qwen/qwen3.8-27b", "id": "@cf/qwen/qwen3.8-27b", "name": "Qwen3.8 27B (Cloudflare)", "prov": "cloudflare", "provName": "Cloudflare", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Contexto de 262K, multimodal. Token grátis da Cloudflare + seu Account ID no endpoint (Configurações → API Keys). 10.000 Neurons grátis/dia, reset 00:00 UTC (não é ilimitado)."}, {"key": "cloudflare/@cf/qwen/qwen2.5-coder-32b-instruct", "id": "@cf/qwen/qwen2.5-coder-32b-instruct", "name": "Qwen2.5 Coder 32B (Cloudflare)", "prov": "cloudflare", "provName": "Cloudflare", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Especialista em código. Token grátis da Cloudflare + seu Account ID no endpoint (Configurações → API Keys). 10.000 Neurons grátis/dia, reset 00:00 UTC (não é ilimitado)."}, {"key": "cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast", "id": "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "name": "Llama 3.3 70B (Cloudflare)", "prov": "cloudflare", "provName": "Cloudflare", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Llama grande e rápido. Token grátis da Cloudflare + seu Account ID no endpoint (Configurações → API Keys). 10.000 Neurons grátis/dia, reset 00:00 UTC (não é ilimitado)."}, {"key": "cloudflare/@cf/meta/llama-4-scout-17b-16e-instruct", "id": "@cf/meta/llama-4-scout-17b-16e-instruct", "name": "Llama 4 Scout (Cloudflare)", "prov": "cloudflare", "provName": "Cloudflare", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Multimodal, contexto de 131K. Token grátis da Cloudflare + seu Account ID no endpoint (Configurações → API Keys). 10.000 Neurons grátis/dia, reset 00:00 UTC (não é ilimitado)."}, {"key": "cloudflare/@cf/google/gemma-4-26b-a4b-it", "id": "@cf/google/gemma-4-26b-a4b-it", "name": "Gemma 4 26B (Cloudflare)", "prov": "cloudflare", "provName": "Cloudflare", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Gemma leve e multimodal. Token grátis da Cloudflare + seu Account ID no endpoint (Configurações → API Keys). 10.000 Neurons grátis/dia, reset 00:00 UTC (não é ilimitado)."}, {"key": "sambanova/gpt-oss-120b", "id": "gpt-oss-120b", "name": "GPT-OSS 120B (SambaNova)", "prov": "sambanova", "provName": "SambaNova", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "Velocidade extrema no chip RDU. Chave grátis da SambaNova (cloud.sambanova.ai), sem cartão. Free bem apertado: 20 pedidos/dia."}, {"key": "sambanova/gemma-4-31B-it", "id": "gemma-4-31B-it", "name": "Gemma 4 31B (SambaNova)", "prov": "sambanova", "provName": "SambaNova", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "Multimodal. Chave grátis da SambaNova (cloud.sambanova.ai), sem cartão. Free bem apertado: 20 pedidos/dia."}, {"key": "zai/glm-4.7-flash", "id": "glm-4.7-flash", "name": "GLM-4.7-Flash", "prov": "zai", "provName": "Z.AI", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "GLM free pra código e agente. Chave grátis da Z.AI (z.ai), sem cartão. Modelos Flash a US$ 0, com limite de concorrência."}, {"key": "zai/glm-4.5-flash", "id": "glm-4.5-flash", "name": "GLM-4.5-Flash", "prov": "zai", "provName": "Z.AI", "free": true, "ready": false, "needKey": true, "vision": false, "desc": "GLM free rápido. Chave grátis da Z.AI (z.ai), sem cartão. Modelos Flash a US$ 0, com limite de concorrência."}, {"key": "zai/glm-4.6v-flash", "id": "glm-4.6v-flash", "name": "GLM-4.6V-Flash", "prov": "zai", "provName": "Z.AI", "free": true, "ready": false, "needKey": true, "vision": true, "desc": "GLM free que enxerga imagem. Chave grátis da Z.AI (z.ai), sem cartão. Modelos Flash a US$ 0, com limite de concorrência."}, {"key": "custom/custom", "id": "custom", "name": "Personalizado (sua chave)", "prov": "custom", "provName": "Sua chave", "free": false, "ready": false, "needKey": true, "vision": false, "desc": "Qualquer API compatível com OpenAI: endpoint, chave e modelo em Configurações → API Keys."}];
 const EFFORTS={low:{t:700,r:'low',d:'Rápido e direto'},medium:{t:1500,r:'medium',d:'Equilíbrio'},high:{t:3000,r:'high',d:'Pensa mais fundo'},xhigh:{t:6000,r:'high',d:'Planeja e revisa'},max:{t:9000,r:'high',d:'Máximo: plano, código e revisão'}};
 const SKILLS={
 'revisao-de-codigo':{d:'Revisa código: bugs, riscos e melhorias',p:'SKILL ATIVA: revisão de código. Ao receber código, revise com olhar crítico e organizado: primeiro bugs e riscos reais (com trecho e porquê), depois segurança, depois legibilidade/performance. Sugira a correção mínima de cada ponto, sem reescrever tudo sem necessidade. Se estiver bom, diga o que está bom.'},
@@ -1325,11 +1390,130 @@ const SKILLS={
 let S={model:store.get('model','pollinations/openai'),effort:store.get('effort','medium'),mode:'Build',voice:store.get('voice',false),plan:null,busy:false,skill:store.get('skill',null),attach:null,remBusy:false};
 if(S.skill&&!SKILLS[S.skill]&&!(store.get('storeState',{installed:[]}).installed||[]).includes('skill:'+S.skill))S.skill=null;
 if(S.model==='pollinations')S.model='pollinations/openai';
-if(!MODELS.find(m=>m.key===S.model)&&S.model!=='custom/custom')S.model='pollinations/openai';
+if(!MODELS.find(m=>m.key===S.model)&&S.model!=='custom/custom'&&S.model!=='infinity/auto')S.model='pollinations/openai';
 function provKeys(){return store.get('provKeys',{})}
 function provConnected(pid){const k=provKeys()[pid];return !!(k&&(k.key||k.connected))}
 function modelVisible(m){return m.ready||provConnected(m.prov)}
-function curModel(){return MODELS.find(m=>m.key===S.model)||MODELS[0]}
+function curModel(){if(S.model===INFINITY_KEY)return INFINITY_MODEL;
+ return MODELS.find(m=>m.key===S.model)||MODELS[0]}
+/*PURE92-START*/
+/* ---- v0.9.2: Infinity leve — soma de limites, nao infinito literal.
+   Fontes = provedores: primeiro as chaves grátis do proprio usuario
+   conectadas, depois os Free-Models sem chave (um modelo representativo
+   por provedor, porque o limite anonimo e por rede/provedor). Em 429/
+   erro de limite a fonte entra em cooldown local e a rotacao segue pra
+   proxima; passado o tempo ela volta sozinha. Funcoes puras (testaveis
+   em node: android/test-v92.mjs); a chamada de rede reaproveita o
+   cliente que ja existia (callModelOnce/callModelDirectOnce). */
+const INFINITY_KEY='infinity/auto';
+const INFINITY_MODEL={key:INFINITY_KEY,id:'auto',name:'Infinity (automático)',
+ prov:'infinity',provName:'Infinity',free:true,ready:false,needKey:false,vision:true,
+ desc:'Soma suas chaves grátis conectadas + 25 Free-Models sem chave e troca de fonte sozinho no limite (429). Soma de limites, não é infinito literal.'};
+const CF_MODELS=['@cf/openai/gpt-oss-20b','@cf/qwen/qwen2.5-coder-32b-instruct',
+ '@cf/meta/llama-3.3-70b-instruct-fp8-fast'];
+function cfEndpoint(accountId){
+ const id=String(accountId||'').trim();
+ return id?'https://api.cloudflare.com/client/v4/accounts/'+encodeURIComponent(id)+'/ai/v1':''}
+function cfAccountFromEndpoint(endpoint){
+ const m=String(endpoint||'').match(/accounts\/([^/]+)\/ai/);
+ return m&&m[1]!=='{account_id}'?decodeURIComponent(m[1]):''}
+function provEndpoint(p,saved){
+ saved=saved||{};
+ if(p&&p.id==='cloudflare'){
+  const id=saved.accountId||cfAccountFromEndpoint(saved.endpoint);
+  if(id)return cfEndpoint(id)}
+ let ep=String(saved.endpoint||(p&&p.url)||'').replace(/\/$/,'');
+ if(saved.accountId)ep=ep.replace(/\{account_id\}/gi,encodeURIComponent(saved.accountId));
+ return ep}
+function infIsLimitError(status,text){
+ if(status===429||status===402)return true;
+ return /rate.?limit|too many requests|quota|neurons|limite (diario|atingido|excedido)|exceeded/i
+  .test(String(text||''))}
+function infCooldownUntil(status,retryAfterSec,now,text){
+ now=Number(now)||Date.now();
+ if(retryAfterSec&&Number(retryAfterSec)>0)
+  return now+Math.min(Number(retryAfterSec),6*3600)*1000;
+ /* cota diaria (ex.: Neurons da Cloudflare) volta no reset 00:00 UTC */
+ if(/neurons|quota|daily|diario/i.test(String(text||''))){
+  const d=new Date(now);
+  return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+1)}
+ return now+120*1000}
+function infPickModel(models,provId,saved,vision){
+ const ms=(models||[]).filter(m=>m.prov===provId&&(!vision||m.vision));
+ if(!ms.length)return null;
+ const wanted=[saved&&saved.model].concat(
+  provId==='cloudflare'?CF_MODELS:
+  provId==='kilo'?['kilo-auto/free','particle-ai/particle-1:free']:
+  provId==='ovh'?['Qwen3.8-27B','gemma-4-26b-a4b']:
+  provId==='pollinations'?['openai']:[]);
+ for(const id of wanted){const hit=ms.find(m=>m.id===id);if(hit)return hit}
+ return ms.find(m=>m.ready)||ms[0]}
+/* fontes na ordem da rotacao + estado pra tela do medidor */
+function infSources(models,providers,keys,cooldowns,now,vision){
+ now=Number(now)||Date.now();keys=keys||{};cooldowns=cooldowns||{};
+ const out=[];
+ (providers||[]).forEach(p=>{
+  if(p.id==='infinity')return;
+  const saved=keys[p.id]||{};
+  const connected=!!(saved.key||saved.connected)&&
+   (p.id!=='cloudflare'||!!(saved.accountId||cfAccountFromEndpoint(saved.endpoint)));
+  const keyless=(models||[]).some(m=>m.prov===p.id&&m.ready);
+  const model=infPickModel(models,p.id,saved,vision);
+  const until=Number(cooldowns[p.id])||0;
+  const cd=until>now?until:0;
+  let kind=null,status='sem-chave-conectada';
+  if(connected&&(saved.key||(p.id==='custom'&&saved.endpoint))){kind='chave';status=cd?'cooldown':'ativa'}
+  else if(keyless){kind='sem-chave';status=cd?'cooldown':'ativa'}
+  if(kind&&vision&&!model)status='sem-visao';
+  out.push({prov:p.id,provName:String(p.name||p.id).replace(/ \(grátis.*$/,''),
+   kind:kind,status:status,cooldownUntil:cd,
+   modelKey:model?model.key:'',modelName:model?model.name:'',
+   readyCount:(models||[]).filter(m=>m.prov===p.id&&m.ready).length,
+   desc:p.desc||''})});
+ const rank=s=>s.kind==='chave'?0:s.kind==='sem-chave'?1:2;
+ return out.sort((a,b)=>rank(a)-rank(b)||
+  (a.status==='cooldown')-(b.status==='cooldown'))}
+function infMeter(sources,models){
+ const usable=(sources||[]).filter(s=>s.kind);
+ return{ativas:usable.filter(s=>s.status==='ativa').length,
+  fontes:usable.length,
+  emCooldown:usable.filter(s=>s.status==='cooldown').length,
+  chaves:(sources||[]).filter(s=>s.kind==='chave').length,
+  semChaveModelos:(models||[]).filter(m=>m.ready).length}}
+/* rotacao: tenta cada fonte ativa; limite -> cooldown + proxima */
+async function infRotate(sources,tryFn,onCooldown){
+ const attempts=[];let lastErr=null;
+ for(const s of (sources||[])){
+  if(!s.kind||s.status==='cooldown'||!s.modelKey)continue;
+  try{const text=await tryFn(s);
+   return{text:text,source:s,attempts:attempts,switched:attempts.length>0}}
+  catch(e){
+   attempts.push({prov:s.prov,status:(e&&e.status)||0,
+    limit:!!(e&&e.limit)});
+   lastErr=e;
+   if(e&&e.limit&&onCooldown)onCooldown(s,e)}}
+ const err=lastErr||new Error('Nenhuma fonte do Infinity respondeu agora.');
+ err.attempts=attempts;throw err}
+function infStatusLabel(s,now){
+ if(!s||!s.kind)return'Sem chave conectada';
+ if(s.status==='sem-visao')return'Sem modelo com visão';
+ if(s.status==='cooldown'){
+  const min=Math.max(1,Math.ceil(((s.cooldownUntil||0)-(now||Date.now()))/60000));
+  return'Cooldown · volta em ~'+min+' min'}
+ return s.kind==='chave'?(s.prov==='custom'?'Ativa · seu endpoint':'Ativa · sua chave'):'Ativa · sem chave'}
+/*PURE92-END*/
+/* cooldown local por provedor (neste aparelho, por conta) */
+function infCooldowns(){const c=store.get('infCooldowns',{})||{};
+ const now=Date.now();let dirty=false;
+ Object.keys(c).forEach(k=>{if(!(Number(c[k])>now)){delete c[k];dirty=true}});
+ if(dirty)store.set('infCooldowns',c);return c}
+function infSetCooldown(prov,until){const c=infCooldowns();c[prov]=until;
+ store.set('infCooldowns',c)}
+function infCurrentSources(vision){
+ return infSources(MODELS,PROVIDERS,provKeys(),infCooldowns(),Date.now(),!!vision)}
+function infRecordLimit(prov,e){
+ infSetCooldown(prov,infCooldownUntil(e&&e.status,e&&e.retryAfter,
+  Date.now(),e&&e.limitText))}
 /*PURE-START*/
 function normSkillName(s){return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()}
 function modelIdHasVision(id){return /gemma|vision|multimodal|llava|pixtral|gpt-4o|gpt-5|claude|gemini|qwen[^ ]*vl|[-/]vl[-:]/.test((id||'').toLowerCase())}
@@ -1367,7 +1551,7 @@ function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function fmt(s){return esc(s).replace(/```(\w*)\n?([\s\S]*?)```/g,(m,l,c)=>'<pre><code>'+c+'</code></pre><button class="copybtn" onclick="copyCode(this)">Copiar código</button>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
 function copyCode(b){const t=b.previousElementSibling.innerText;navigator.clipboard&&navigator.clipboard.writeText(t);b.textContent='Copiado!';setTimeout(()=>b.textContent='Copiar código',1500)}
 function renderChat(){const c=$('chat'),msgs=sessions[cur].msgs;
-if(!msgs.length){c.innerHTML='<div class="hero"><img src="logo-full.png" alt="FreeCode"><div style="margin-top:8px"><span class="ver">0.9.0-beta</span></div><p class="sub">Peça um site, app, jogo ou documento: eu crio os arquivos de verdade no projeto. Modelo grátis já pronto, sem chave.</p></div>';return}
+if(!msgs.length){c.innerHTML='<div class="hero"><img src="logo-full.png" alt="FreeCode"><div style="margin-top:8px"><span class="ver">0.9.2-beta</span></div><p class="sub">Peça um site, app, jogo ou documento: eu crio os arquivos de verdade no projeto. Modelo grátis já pronto, sem chave.</p></div>';return}
 c.innerHTML=msgs.map(m=>'<div class="msg '+(m.r==='user'?'me':'ai')+(m.err?' err':'')+'">'+(m.img?'<img class="msgimg" src="'+m.img+'" alt="Imagem enviada">':'')+fmt(m.c)+'</div>').join('');c.scrollTop=c.scrollHeight}
 function renderAll(){$('modelLbl').textContent=curModel().name;$('effLbl').textContent=S.effort;$('modeLbl').textContent=S.mode;
 $('swVoice').classList.toggle('on',S.voice);$('sessInfo').textContent=sessions.filter(s=>s.project===curProject).length+' conversa(s) no projeto atual ('+sessions.length+' no total)';renderProjBar();
@@ -1386,7 +1570,11 @@ if(id==='popModels')p.innerHTML='<input class="search" placeholder="Buscar model
 p.classList.add('on')}
 function modelRow(m){return '<div class="item '+(S.model===m.key?'sel':'')+'" onclick="setModel(\''+m.key.replace(/'/g,"\\'")+'\')"><div>'+esc(m.name)+'<small>'+esc(m.provName)+' · '+esc(m.desc)+'</small></div><span class="tag '+(m.ready?'free':'')+'">'+(m.ready?'Grátis · pronto':m.prov==='custom'?'Sua chave':'Grátis · conectado')+(m.vision?' · visão':'')+'</span></div>'}
 function modelList(q){q=(q||'').toLowerCase();const match=m=>modelVisible(m)&&(m.name+' '+m.id+' '+m.provName).toLowerCase().includes(q);
-let html='';const free=MODELS.filter(m=>m.ready&&match(m));
+let html='';
+if(!q||'infinity automatico rotacao'.includes(q)||q.includes('inf')){
+ const mt=infMeter(infCurrentSources(false),MODELS);
+ html+='<h3>Infinity leve</h3><div class="item '+(S.model===INFINITY_KEY?'sel':'')+'" onclick="setModel(\''+INFINITY_KEY+'\')"><div>Infinity (automático)<small>Soma suas chaves grátis + '+mt.semChaveModelos+' Free-Models sem chave; no limite (429) troca de fonte sozinho. '+mt.ativas+' de '+mt.fontes+' fonte(s) ativa(s) agora'+(mt.emCooldown?' · '+mt.emCooldown+' em cooldown':'')+'. Soma de limites, não é infinito literal.</small></div><span class="tag free">automático</span></div>'}
+const free=MODELS.filter(m=>m.ready&&match(m));
 if(free.length)html+='<h3>Free-Models · '+free.length+' modelos sem chave</h3>'+free.map(modelRow).join('');
 [...new Set(MODELS.map(m=>m.prov))].forEach(pid=>{if(!provConnected(pid))return;
 const ms=MODELS.filter(m=>m.prov===pid&&!m.ready&&match(m));if(!ms.length)return;
@@ -1399,7 +1587,14 @@ function setEffort(e){S.effort=e;store.set('effort',e);closePops();renderAll()}
 function setModel(key){S.model=key;store.set('model',key);closePops();renderAll()}
 function fillProvider(){const pid=$('cfgProvider').value;const p=PROVIDERS.find(x=>x.id===pid);const k=provKeys()[pid]||{};
 $('cfgProvDesc').textContent=p?p.desc:'';$('cfgEndpoint').value=k.endpoint||(p?p.url:'');
-$('cfgKey').value=k.key||'';$('cfgModel').value=k.model||(p?p.model:'');
+$('cfgKey').value='';$('cfgKey').placeholder=k.key?'chave já salva (nunca reexibida) — cole outra pra trocar':'cole sua chave grátis aqui';
+$('cfgModel').value=k.model||(p?p.model:'');
+const isCf=pid==='cloudflare';
+if($('cfgGeneric'))$('cfgGeneric').style.display=isCf?'none':'block';
+if($('cfgCloudflare'))$('cfgCloudflare').style.display=isCf?'block':'none';
+if(isCf){$('cfAccountId').value=k.accountId||cfAccountFromEndpoint(k.endpoint)||'';
+ $('cfToken').value='';
+ $('cfToken').placeholder=k.key?'token já salvo (nunca reexibido) — cole outro pra trocar':'cole o token aqui'}
 $('cfgKeyLink').innerHTML=p&&p.keyUrl?'<a href="'+p.keyUrl+'" target="_blank" rel="noreferrer" style="color:#b3b3b3">'+esc(p.keyLabel||p.keyUrl)+'</a>':'';
 $('cfgDisconnect').style.display=provConnected(pid)?'block':'none'}
 function openSheet(id){closePops();const sel=$('cfgProvider');
@@ -1407,7 +1602,19 @@ if(sel&&!sel.options.length){PROVIDERS.forEach(p=>{const o=document.createElemen
 if(sel)fillProvider();if(id==='settings')ghRender();$(id).classList.add('on');renderAll()}
 function closeSheet(id){$(id).classList.remove('on')}
 function saveApi(){const pid=$('cfgProvider').value;const p=PROVIDERS.find(x=>x.id===pid);
-const keys=provKeys();keys[pid]={endpoint:$('cfgEndpoint').value.trim(),key:$('cfgKey').value.trim(),model:$('cfgModel').value.trim(),connected:true};
+const keys=provKeys();const prev=keys[pid]||{};
+if(pid==='cloudflare'){
+ const accountId=$('cfAccountId').value.trim();
+ const token=$('cfToken').value.trim()||prev.key||'';
+ $('cfToken').value='';
+ if(!/^[A-Za-z0-9_-]{8,}$/.test(accountId)||!token){
+  return sysMsg('Cloudflare: faltou '+(accountId?'o token':'o Account ID')+'. Pegue em dash.cloudflare.com (Account ID na página inicial; token em AI → Workers AI) e cole os dois aqui. Sem isso ela não entra no seletor nem no Infinity — os Free-Models sem chave continuam funcionando.')}
+ keys[pid]={accountId:accountId,endpoint:cfEndpoint(accountId),key:token,
+  model:prev.model||CF_MODELS[0],connected:true};
+ store.set('provKeys',keys);closeSheet('settings');renderAll();
+ return sysMsg('Cloudflare conectada! Ela entrou no seletor e na rotação do Infinity. Limite honesto: 10.000 Neurons grátis/dia, reset 00:00 UTC — soma de limites, não é ilimitado. O token não aparece mais na tela.')}
+keys[pid]={endpoint:$('cfgEndpoint').value.trim(),key:$('cfgKey').value.trim()||prev.key||'',model:$('cfgModel').value.trim(),connected:true};
+$('cfgKey').value='';
 if(p&&p.needKey&&!keys[pid].key){keys[pid].connected=false;store.set('provKeys',keys);
 return sysMsg('Falta a chave: cole a chave grátis do provedor pra conectar. Sem ela, ele não aparece no seletor — os Free-Models continuam funcionando sem chave.')}
 store.set('provKeys',keys);closeSheet('settings');renderAll();
@@ -1418,7 +1625,7 @@ fillProvider();renderAll();sysMsg('Desconectado: a chave foi apagada e o provedo
 function toggleVoice(){S.voice=!S.voice;store.set('voice',S.voice);renderAll();if(!S.voice&&window.AndroidBridge)AndroidBridge.stopSpeak()}
 function toggleAnim(){const on=$('swAnim').classList.toggle('on');document.body.classList.toggle('noanim',!on);store.set('anim',on)}
 function renderInfo(){const b=$('infoBox');if(!b)return;const m=curModel();
-const rows=[['Versão','0.9.0-beta (Android)'],['Modelo atual',m?m.name:S.model],['Modo',S.mode==='Plan'?'Plan (só planeja; /start executa)':'Build'],['Esforço',S.effort],['Skill ativa',S.skill||'nenhuma (ative com /skill nome)'],['Projeto atual',curProj().name],['Especialista',activeSpecName||'nenhum (ative em Mais → Especialistas)'],['Conta',curAccount()?curAccount().name+' (local neste aparelho)':'convidado'],['Objetivo (/goal)',store.get('goal','')||'nenhum (defina com /goal <objetivo>)'],['Precisa de você',inboxPendingCount(inboxItems())+' pendente(s) · '+queuePending(queueJobs()).length+' na fila'],['Conversas salvas',sessions.length+' neste aparelho'],['Atalhos','/ comandos · /conta · /precisa · /conectores · /banco · /apps · /paleta · /goal · /grill-me · /modo'],['Limites do celular','Cria arquivos de verdade no projeto (codigo, documentos, dados, imagem, som, zip). Nao compila exe/APK nem roda servidor: isso e no PC (zip ou Conectar ao PC). Sem sincronizar automatico; segundo plano de verdade e no PC.']];
+const rows=[['Versão','0.9.2-beta (Android)'],['Modelo atual',m?m.name:S.model],['Modo',S.mode==='Plan'?'Plan (só planeja; /start executa)':'Build'],['Esforço',S.effort],['Skill ativa',S.skill||'nenhuma (ative com /skill nome)'],['Projeto atual',curProj().name],['Especialista',activeSpecName||'nenhum (ative em Mais → Especialistas)'],['Conta',curAccount()?curAccount().name+' (local neste aparelho)':'convidado'],['Objetivo (/goal)',store.get('goal','')||'nenhum (defina com /goal <objetivo>)'],['Precisa de você',inboxPendingCount(inboxItems())+' pendente(s) · '+queuePending(queueJobs()).length+' na fila'],['Conversas salvas',sessions.length+' neste aparelho'],['Atalhos','/ comandos · /conta · /precisa · /conectores · /banco · /apps · /paleta · /goal · /grill-me · /modo'],['Limites do celular','Cria arquivos de verdade no projeto (codigo, documentos, dados, imagem, som, zip). Nao compila exe/APK nem roda servidor: isso e no PC (zip ou Conectar ao PC). Sem sincronizar automatico; segundo plano de verdade e no PC.']];
 b.innerHTML=rows.map(r=>'<div class="info-row'+(r[0]==='Skill ativa'&&S.skill?' hl':'')+'"><span class="k"></span><span class="v"></span></div>').join('');
 b.querySelectorAll('.info-row').forEach((row,i)=>{row.querySelector('.k').textContent=rows[i][0];row.querySelector('.v').textContent=rows[i][1]})}
 function spawnRipple(x,y){if(document.body.classList.contains('noanim'))return;
@@ -1437,7 +1644,10 @@ window.__voiceResult=t=>{$('prompt').value=t;autoGrow();send()};
 window.__voiceError=()=>sysMsg('Não consegui abrir o reconhecimento de voz neste aparelho. Você pode digitar normalmente.');
 window.__back=()=>{closePops();closeSheet('settings');closeSheet('remote');closeSheet('empresa');closeSheet('hub')};
 const ta=$('prompt');
-function autoGrow(){ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,110)+'px'}
+function autoGrow(){ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,110)+'px';ta.style.overflowY=ta.scrollHeight>110?'auto':'hidden';
+const cc=document.getElementById('charCount');if(cc){const n=ta.value.length;
+if(n<2000)cc.style.display='none';else{cc.style.display='block';
+cc.textContent=n.toLocaleString('pt-BR')+' caracteres'+(n>60000?' — texto bem longo, o modelo grátis pode recusar; se recusar, envie em partes':'')}}}
 ta.addEventListener('input',()=>{autoGrow();const v=ta.value;const p=$('popSlash');
 const skillArg=v.match(/^\/skill\s+(\S*)$/);
 if(skillArg){const q=normSkillName(skillArg[1]);
@@ -1501,6 +1711,7 @@ if(c==='/grill-me'||c==='/grill')return cmdGrill(full.slice(c.length));
 if(c==='/modo')return cmdModo(full.slice(c.length));
 sysMsg('Comando não reconhecido. Digite /help.')}
 function currentModelHasVision(){const m=curModel();
+if(m&&m.key===INFINITY_KEY)return infCurrentSources(true).some(s=>s.kind&&s.status==='ativa');
 if(m&&m.vision)return true;
 if(m&&m.prov==='custom')return modelIdHasVision((provKeys().custom||{}).model||'');
 return modelIdHasVision(S.model)}
@@ -1535,36 +1746,71 @@ wsFileProtocolNote()+' Para pergunta ou explicacao sem arquivo, responda normal 
 (S.skill&&SKILLS[S.skill]?' '+SKILLS[S.skill].p:'')+contextForPrompt(text);
 let histMsgs=sessions[cur].msgs.slice(-12);
 if(histMsgs.length&&histMsgs[histMsgs.length-1].r==='user'&&histMsgs[histMsgs.length-1].c===text)histMsgs=histMsgs.slice(0,-1);
-const hist=histMsgs.map(m=>({role:m.r==='user'?'user':'assistant',content:m.c}));
+const hist=histMsgs.map(m=>({role:m.r==='user'?'user':'assistant',content:String(m.c).length>8000?String(m.c).slice(0,8000)+'\n…(mensagem antiga longa cortada no histórico)':m.c}));
 const userContent=img?[{type:'text',text:text},{type:'image_url',image_url:{url:img}}]:text;
+if(S.model===INFINITY_KEY){
+ /* Infinity leve: chaves conectadas primeiro, depois sem chave;
+    429/limite -> cooldown local do provedor + proxima fonte. */
+ const sources=infCurrentSources(!!img);
+ try{
+  const r=await infRotate(sources,
+   s=>{const m=MODELS.find(x=>x.key===s.modelKey);
+    return callModelOnce(m,sys,hist,userContent,eff)},
+   (s,e)=>infRecordLimit(s.prov,e));
+  return r.text+'\n\n— Infinity: respondeu '+r.source.modelName+
+   ' ('+r.source.provName+(r.source.prov==='custom'?', seu endpoint':r.source.kind==='chave'?', sua chave':', sem chave')+')'+
+   (r.switched?' depois de trocar de fonte por limite.':'.')}
+ catch(e){
+  if(e&&e.attempts&&e.attempts.length)
+   throw new Error('Infinity: todas as fontes ativas bateram no limite ou falharam agora ('+
+    e.attempts.map(a=>a.prov+(a.status?' HTTP '+a.status:'')).join(', ')+
+    '). As que bateram no limite entraram em cooldown e voltam sozinhas — veja o medidor em Mais → Infinity, espere um pouco ou conecte mais uma chave grátis em Configurações → API Keys.');
+  throw e}}
 const first=curModel();
 // Fallback: se o escolhido bater no limite, tenta outros Free-Models prontos
 const fallbacks=['pollinations/openai','kilo/kilo-auto/free','ovh/Qwen3.8-27B']
  .map(k=>MODELS.find(m=>m.key===k)).filter(m=>m&&m.key!==first.key&&(!img||m.vision));
-const candidates=[first,...fallbacks];
 let lastErr=null;
-for(const m of candidates){
+for(const m of [first,...fallbacks]){
+ try{return await callModelOnce(m,sys,hist,userContent,eff)}
+ catch(e){lastErr=e;if(e&&e.limit)infRecordLimit(m.prov,e)}}
+throw lastErr||new Error('Nenhum modelo respondeu. Tente de novo.')}
+/* uma tentativa no cliente que ja existia (chat e Infinity usam o mesmo) */
+async function callModelOnce(m,sys,hist,userContent,eff){
  const p=PROVIDERS.find(x=>x.id===m.prov)||{};const saved=provKeys()[m.prov]||{};
- const endpoint=(saved.endpoint||p.url||'').replace(/\/$/,'');
- if(!endpoint||endpoint.includes('{account_id}')){lastErr=new Error('Configure o endpoint completo (com seu Account ID) em Configurações → API Keys.');continue}
- if(p.needKey&&!saved.key){lastErr=new Error('Esse modelo precisa de chave. Conecte o provedor em Configurações → API Keys — ou use um Free-Model, que funciona sem chave.');continue}
+ const endpoint=provEndpoint(p,saved);
+ const fail=(msg,status,extra)=>{const e=new Error(msg);e.status=status||0;
+  e.limit=infIsLimitError(status,extra&&extra.text);
+  e.retryAfter=extra&&extra.retryAfter;e.limitText=extra&&extra.text;return e};
+ if(!endpoint||endpoint.includes('{account_id}'))
+  throw fail(m.prov==='cloudflare'
+   ?'Cloudflare sem Account ID: conecte em Configurações → API Keys → Cloudflare (Account ID + token).'
+   :'Configure o endpoint completo em Configurações → API Keys.');
+ if(p.needKey&&!saved.key)
+  throw fail('Esse modelo precisa de chave. Conecte o provedor em Configurações → API Keys — ou use um Free-Model, que funciona sem chave.');
  const url=m.prov==='pollinations'?endpoint:endpoint+(endpoint.includes('/chat/completions')?'':'/chat/completions');
  const headers={'Content-Type':'application/json'};
  if(saved.key)headers.Authorization='Bearer '+saved.key;
- const modelId=m.prov==='custom'?(saved.model||m.id):m.id;
- const body={model:modelId,messages:[{role:'system',content:sys},...hist,{role:'user',content:userContent}],
+ const body={model:m.prov==='custom'?(saved.model||m.id):m.id,
+  messages:[{role:'system',content:sys},...hist,{role:'user',content:userContent}],
   max_tokens:m.prov==='pollinations'?Math.min(eff.t,2048):eff.t};
  if(m.prov!=='pollinations')body.reasoning_effort=eff.r;
  let r;try{r=await fetch(url,{method:'POST',headers,body:JSON.stringify(body)})}
- catch(e){lastErr=new Error('Não consegui falar com o provedor. Confira sua internet e tente de novo.');continue}
- if(r.status===401||r.status===403){lastErr=new Error('A chave não foi aceita. Confira em Configurações → API Keys — ou use um Free-Model sem chave.');continue}
- if(r.status===429||r.status===402){lastErr=new Error('Limite do modelo grátis atingido por agora. Espere um pouco, troque de Free-Model no seletor ou conecte sua chave em Configurações → API Keys.');continue}
- if(!r.ok){lastErr=new Error('O provedor recusou o pedido (HTTP '+r.status+'). Tente outro modelo no seletor.');continue}
+ catch(e){throw fail('Não consegui falar com o provedor. Confira sua internet e tente de novo.')}
+ if(!r.ok){
+  const ra=r.headers&&r.headers.get?r.headers.get('retry-after'):null;
+  const txt=await r.text().catch(()=>'');
+  const extra={retryAfter:ra&&/^\d+$/.test(ra)?Number(ra):0,
+   text:String(txt||'').slice(0,300)};
+  if(r.status===401||r.status===403)
+   throw fail('A chave não foi aceita. Confira em Configurações → API Keys — ou use um Free-Model sem chave.',r.status,extra);
+  if(infIsLimitError(r.status,extra.text))
+   throw fail('Limite do modelo grátis atingido por agora. Espere um pouco, troque de Free-Model no seletor, use o Infinity (automático) ou conecte sua chave em Configurações → API Keys.',r.status,extra);
+  throw fail('O provedor recusou o pedido (HTTP '+r.status+'). Tente outro modelo no seletor.',r.status,extra)}
  const data=await r.json().catch(()=>null);
  const out=data&&data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
  if(out)return out;
- lastErr=new Error('O modelo respondeu vazio. Tente de novo.')}
-throw lastErr||new Error('Nenhum modelo respondeu. Tente de novo.')}
+ throw fail('O modelo respondeu vazio. Tente de novo.')}
 /* ---- Imagem da galeria ---- */
 const IMG_MAX_BYTES=4*1024*1024;
 function renderAttach(){const p=$('attachPrev');if(!p)return;
@@ -1896,19 +2142,37 @@ function empBuildingHTML(agents,roles){
 /*PURE72-END*/
 function empRender(agents){try{$('empAgents').innerHTML=empBuildingHTML(agents,EMP_ROLES)}catch(e){$('empAgents').innerHTML='<div class="emp-result">A vista da Empresa tropeçou ('+esc(e.message||e)+') — o resto do app segue normal.</div>'}}
 async function callModelDirect(m,sys,user,signal){
+ /* Infinity tambem vale fora do chat (Empresa, canvas, ligacao...):
+    mesma rotacao, mesmo cliente de baixo. */
+ if(m&&m.key===INFINITY_KEY){
+  const r=await infRotate(infCurrentSources(false),
+   s=>callModelDirectOnce(MODELS.find(x=>x.key===s.modelKey),sys,user,signal),
+   (s,e)=>infRecordLimit(s.prov,e));
+  return r.text}
+ try{return await callModelDirectOnce(m,sys,user,signal)}
+ catch(e){if(e&&e.limit&&m)infRecordLimit(m.prov,e);throw e}}
+async function callModelDirectOnce(m,sys,user,signal){
  const p=PROVIDERS.find(x=>x.id===m.prov)||{};const saved=provKeys()[m.prov]||{};
- const endpoint=(saved.endpoint||p.url||'').replace(/\/$/,'');
- if(!endpoint||endpoint.includes('{account_id}'))throw new Error('endpoint incompleto');
- if(p.needKey&&!saved.key)throw new Error('precisa de chave');
+ const endpoint=provEndpoint(p,saved);
+ const fail=(msg,status,extra)=>{const e=new Error(msg);e.status=status||0;
+  e.limit=infIsLimitError(status,extra&&extra.text);
+  e.retryAfter=extra&&extra.retryAfter;e.limitText=extra&&extra.text;return e};
+ if(!endpoint||endpoint.includes('{account_id}'))throw fail('endpoint incompleto');
+ if(p.needKey&&!saved.key)throw fail('precisa de chave');
  const url=m.prov==='pollinations'?endpoint:endpoint+(endpoint.includes('/chat/completions')?'':'/chat/completions');
  const headers={'Content-Type':'application/json'};if(saved.key)headers.Authorization='Bearer '+saved.key;
  const r=await fetch(url,{method:'POST',headers,signal,body:JSON.stringify({
   model:m.prov==='custom'?(saved.model||m.id):m.id,
   messages:[{role:'system',content:sys},{role:'user',content:user}],max_tokens:2048})});
- if(!r.ok)throw new Error('HTTP '+r.status);
+ if(!r.ok){
+  const ra=r.headers&&r.headers.get?r.headers.get('retry-after'):null;
+  const txt=await r.text().catch(()=>'');
+  throw fail('HTTP '+r.status,r.status,
+   {retryAfter:ra&&/^\d+$/.test(ra)?Number(ra):0,
+    text:String(txt||'').slice(0,300)})}
  const data=await r.json().catch(()=>null);
  const out=data&&data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
- if(!out)throw new Error('resposta vazia');return out}
+ if(!out)throw fail('resposta vazia');return out}
 async function startEmpresa(){
  const task=$('empTask').value.trim();if(!task){$('empResult').innerHTML='<div class="emp-result">Digite a tarefa primeiro.</div>';return}
  if(S.mode==='Plan'){$('empResult').innerHTML='<div class="emp-result">Modo Plan não executa. Troque pra Build pra equipe trabalhar.</div>';return}
@@ -3507,7 +3771,7 @@ function transToChat(){
 
 /*PURE6-START*/
 /* ---- v0.6.0 funcoes puras (testaveis em node: android/test-v6.mjs) ---- */
-const APP_VERSION='0.9.0-beta';
+const APP_VERSION='0.9.2-beta';
 const THEMES=[
  {id:'escuro',name:'Branco e Preto',desc:'Padrao monocromatico: fundo quase preto, texto branco',light:false,sw:['#0d0d0d','#171717','#ffffff']},
  {id:'claro',name:'Branco e Preto Claro',desc:'Monocromatico claro, pra usar no sol',light:true,sw:['#f4f4f4','#ffffff','#161616']},
@@ -7179,6 +7443,240 @@ function bootV90(){
 const __enterAppV90=enterApp;
 enterApp=function(){__enterAppV90();bootV90()};
 bootV90();
+
+/* ---- v0.9.1: MCPs leve — catalogo estatico espelhando a Loja de MCPs
+   do PC (mesmos ids/nomes/descricoes/comandos). MCP de verdade roda no
+   PC; o celular pareado usa os MCPs do PC. Status via canal existente
+   do pareamento: GET /api/remote/mcp/catalog com Bearer; 404/401 = aviso
+   claro, sem fingir. Nada instala no celular. */
+/*PURE91-START*/
+const MCP_CATALOG=[
+ {id:'rea',name:'REA',category:'Engenharia reversa',setupChoice:'rea',
+  desc:'Engenharia reversa com IA: investiga binários, lista funções e explica o que o programa faz. Só software seu, open-source ou autorizado.',
+  command:'npx',args:['-y','rea-agents@latest','mcp'],envKeys:[],
+  source:'https://github.com/morluto/rea',
+  note:'Fonte oficial: github.com/morluto/rea, rea.tools ou o pacote npm rea-agents. Cuidado com cópia falsa.'},
+ {id:'ghidra',name:'Ghidra (GhidraMCP)',category:'Engenharia reversa',setupChoice:'ghidra',
+  desc:'O descompilador da NSA via MCP: a IA lê funções e código descompilado do binário aberto no Ghidra. Só software seu, open-source ou autorizado.',
+  command:'uvx',args:['--from','git+https://github.com/LaurieWired/GhidraMCP','ghidra-mcp','--ghidra-server','http://127.0.0.1:8080/'],envKeys:[],
+  source:'https://github.com/LaurieWired/GhidraMCP',
+  note:'Precisa do Ghidra instalado (com a extensão GhidraMCP) e Java/JDK no PC; o Ghidra oficial é ghidra-sre.org.'},
+ {id:'filesystem',name:'Arquivos (Filesystem)',category:'Arquivos',
+  desc:'Ler, buscar e organizar arquivos das pastas que você liberar no PC, com aprovação.',
+  command:'npx',args:['-y','@modelcontextprotocol/server-filesystem','<pasta-do-projeto>'],envKeys:[],
+  source:'https://github.com/modelcontextprotocol/servers',
+  note:'No PC, <pasta-do-projeto> vira a pasta liberada de verdade.'},
+ {id:'github',name:'GitHub',category:'Código',
+  desc:'Repositórios, issues e pull requests do GitHub direto pela IA.',
+  command:'docker',args:['run','-i','--rm','-e','GITHUB_PERSONAL_ACCESS_TOKEN','ghcr.io/github/github-mcp-server'],envKeys:['GITHUB_PERSONAL_ACCESS_TOKEN'],
+  source:'https://github.com/github/github-mcp-server',
+  note:'Precisa de Docker e de token pessoal do GitHub, colocado no PC na hora de instalar.'},
+ {id:'brave-search',name:'Busca Brave',category:'Web',
+  desc:'Busca na web com a API do Brave Search pra IA pesquisar com fonte.',
+  command:'npx',args:['-y','@brave/brave-search-mcp-server'],envKeys:['BRAVE_API_KEY'],
+  source:'https://github.com/modelcontextprotocol/servers',
+  note:'Precisa da chave BRAVE_API_KEY (plano grátis do Brave), colocada no PC.'},
+ {id:'fetch',name:'Fetch (ler páginas)',category:'Web',
+  desc:'Baixa uma página da web e entrega o conteúdo em texto pra IA ler.',
+  command:'uvx',args:['mcp-server-fetch'],envKeys:[],
+  source:'https://github.com/modelcontextprotocol/servers',
+  note:'Precisa do uv/uvx no PC.'},
+ {id:'memory',name:'Memória',category:'Memória',
+  desc:'Memória em grafo local: a IA guarda e lembra fatos entre conversas, no PC.',
+  command:'npx',args:['-y','@modelcontextprotocol/server-memory'],envKeys:[],
+  source:'https://github.com/modelcontextprotocol/servers',note:''},
+ {id:'sequential-thinking',name:'Pensamento passo a passo',category:'Raciocínio',
+  desc:'Ajuda a IA a quebrar problema difícil em passos, revisando o raciocínio.',
+  command:'npx',args:['-y','@modelcontextprotocol/server-sequential-thinking'],envKeys:[],
+  source:'https://github.com/modelcontextprotocol/servers',note:''},
+ {id:'playwright',name:'Navegador (Playwright)',category:'Web',
+  desc:'Controla um navegador de verdade no PC: abrir página, clicar, preencher e ler a tela.',
+  command:'npx',args:['-y','@playwright/mcp@latest'],envKeys:[],
+  source:'https://github.com/microsoft/playwright-mcp',
+  note:'Baixa o navegador na primeira vez; pode usar bastante RAM no PC.'},
+ {id:'git',name:'Git',category:'Código',
+  desc:'Status, diff, log e commits do repositório Git da pasta do projeto no PC.',
+  command:'uvx',args:['mcp-server-git','--repository','<pasta-do-projeto>'],envKeys:[],
+  source:'https://github.com/modelcontextprotocol/servers',
+  note:'Precisa do uv/uvx e do Git no PC.'},
+ {id:'sqlite',name:'SQLite',category:'Banco de dados',
+  desc:'Consultar e mexer num banco SQLite local do PC, com aprovação.',
+  command:'npx',args:['-y','@toolbox-sdk/server','--prebuilt=sqlite','--stdio'],envKeys:[],
+  source:'https://github.com/modelcontextprotocol/servers',
+  note:'MCP Toolbox for Databases (Google); o arquivo do banco se configura no PC.'},
+ {id:'chrome-devtools',name:'Chrome DevTools',category:'Web',
+  desc:'Inspeciona e controla o Chrome no PC: console, rede e performance da página.',
+  command:'npx',args:['-y','chrome-devtools-mcp@latest'],envKeys:[],
+  source:'https://github.com/ChromeDevTools/chrome-devtools-mcp',
+  note:'Precisa de Node e do Chrome instalados no PC.'},
+ {id:'roblox-studio',name:'Roblox Studio',category:'Jogos',
+  desc:'A IA mexe no seu jogo aberto no Roblox Studio (servidor MCP oficial embutido no Studio).',
+  command:'cmd.exe',args:['/c','%LOCALAPPDATA%\Roblox\mcp.bat'],envKeys:[],
+  source:'https://create.roblox.com/docs/studio/mcp',
+  note:'Windows/Mac: ligue Enable Studio as MCP server no Assistant do Studio. No Linux não existe.'}];
+function mcpCmdLine(command,args){
+ const parts=[String(command||'').trim()].filter(Boolean);
+ (Array.isArray(args)?args:[]).forEach(a=>{const s=String(a);
+  parts.push(/[\s"]/.test(s)?'"'+s.replace(/"/g,'\\"')+'"':s)});
+ return parts.join(' ')}
+function mcpFilterCatalog(query){
+ const q=String(query||'').trim().toLowerCase();
+ if(!q)return MCP_CATALOG.slice();
+ return MCP_CATALOG.filter(e=>[e.id,e.name,e.desc,e.category,mcpCmdLine(e.command,e.args)]
+  .join(' ').toLowerCase().includes(q))}
+/* status vindo do PC pareado, normalizado por id do catalogo */
+function mcpPcStatus(data){
+ const installed=data&&Array.isArray(data.installed)?data.installed:[];
+ const byId={};
+ installed.forEach(raw=>{
+  if(!raw||typeof raw!=='object')return;
+  const id=String(raw.catalogId||raw.name||'');
+  if(!id)return;
+  const tools=Array.isArray(raw.tools)?raw.tools.map(t=>
+   typeof t==='string'?t:String((t&&t.name)||'')).filter(Boolean):[];
+  byId[id]={name:String(raw.name||id),disabled:!!raw.disabled,
+   running:!!raw.running,error:String(raw.error||''),tools:tools}});
+ return byId}
+function mcpStatusLabel(st){
+ if(!st)return'Não instalado no PC';
+ if(st.disabled)return'Desativado no PC';
+ if(st.error)return'Erro no PC: '+st.error;
+ if(st.running)return'Rodando no PC'+(st.tools.length?' · '+st.tools.length+' ferramenta(s)':'');
+ return'Instalado no PC'}
+/*PURE91-END*/
+let mcpPcById=null;
+function mcpEsc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function renderMcps(){
+ const box=$('mcpList');if(!box)return;
+ const q=$('mcpSearch')?$('mcpSearch').value:'';
+ const list=mcpFilterCatalog(q);
+ if(!list.length){box.innerHTML='<p class="countline">Nenhum MCP com esse nome no catálogo. Troque a busca.</p>';return}
+ box.innerHTML=list.map(e=>{
+  const st=mcpPcById?mcpPcById[e.id]:null;
+  const status=mcpPcById
+   ?'<div class="mcpstatus'+(st&&st.running&&!st.disabled?' on':'')+'"><b>Status no PC pareado:</b> '+mcpEsc(mcpStatusLabel(st))+'</div>'
+   :'';
+  return '<div class="mcpcard"><b>'+mcpEsc(e.name)+'<span class="mcpcat">'+mcpEsc(e.category)+'</span></b>'
+   +'<small>'+mcpEsc(e.desc)+'</small>'
+   +'<div class="mcpcmd">'+mcpEsc(mcpCmdLine(e.command,e.args))+'</div>'
+   +(e.envKeys.length?'<small>Precisa de chave no PC: '+e.envKeys.map(mcpEsc).join(', ')+' (coloca na Loja de MCPs do PC; nunca aparece depois de salva).</small>':'')
+   +'<small>Fonte: '+mcpEsc(e.source)+(e.note?' — '+mcpEsc(e.note):'')+'</small>'
+   +status+'</div>'}).join('')}
+async function checkMcpsPC(){
+ const msg=$('mcpPcMsg');
+ if(!remoteToken()){
+  if(msg)msg.textContent='Nenhum PC pareado: pareie em Conectar ao PC (mesma Wi-Fi) pra ver o status. Sem parear, aqui é só o catálogo — MCP de verdade roda no PC.';
+  return}
+ if(msg)msg.textContent='Perguntando pro PC pareado…';
+ try{
+  const r=await fetchTimeout('http://'+remoteAddr()+'/api/remote/mcp/catalog',
+   {headers:{Authorization:'Bearer '+remoteToken()}},9000);
+  if(r.status===404){
+   if(msg)msg.textContent='O PC pareado ainda não conhece a Loja de MCPs (404) — atualize o FreeCode do PC pra v1.1. O catálogo aqui embaixo continua valendo.';
+   return}
+  if(r.status===401){
+   if(msg)msg.textContent='O pareamento não vale mais (token recusado pelo PC). Gere um código novo lá e pareie de novo em Conectar ao PC.';
+   return}
+  if(!r.ok)throw new Error('PC respondeu '+r.status);
+  const data=await r.json();
+  mcpPcById=mcpPcStatus(data);
+  const n=Object.keys(mcpPcById).length;
+  if(msg)msg.textContent=n
+   ?'Status do PC pareado: '+n+' MCP(s) instalado(s) lá. Instalar/ativar/remover é na Loja de MCPs do PC.'
+   :'O PC pareado respondeu: nenhum MCP instalado lá ainda. Instale na Loja de MCPs do PC (botão MCPs ou /mcps lá).';
+  renderMcps();
+ }catch(e){
+  if(msg)msg.textContent='Não consegui falar com o PC pareado. '+remoteNetError(remoteAddr());
+ }}
+/* ---- v0.9.1 integracao: aba, comando, paleta, boot ---- */
+Object.assign(HUB_TITLES,{mcps:'MCPs (catálogo do PC)'});
+const __openHubTabV91=openHubTab;
+openHubTab=function(tab){__openHubTabV91(tab);
+ if(tab==='mcps')renderMcps()};
+COMMANDS.push(['/mcps','MCPs: catálogo leve (REA, Ghidra…) — roda no PC']);
+const __runCommandV91=runCommand;
+runCommand=function(full){
+ const c=(full||'').trim().split(/\s+/)[0];
+ if(c==='/mcps'||c==='/mcp')return openHub('mcps');
+ return __runCommandV91(full)};
+PALETTE_ACTIONS.push({id:'mcps',label:'MCPs',
+ desc:'Catálogo leve da Loja de MCPs do PC (REA, Ghidra e outros)',
+ keys:'mcp mcps rea ghidra engenharia reversa ferramentas loja'});
+const __palRunV91=palRun;
+palRun=function(id){
+ if(id==='mcps')return openHub('mcps');
+ return __palRunV91(id)};
+function bootV91(){
+ if(acctLocked&&curAccountId)return;
+ if(!$('scr-app').classList.contains('on'))return;
+ if(window.__bootedV91)return;window.__bootedV91=true;
+ renderMcps();
+ if(!store.get('v91seen',false)){store.set('v91seen',true);
+  sysMsg('Novidade da 0.9.1-beta: aba MCPs em Mais (ou /mcps) com o catálogo leve da Loja de MCPs do PC — REA, Ghidra e outros, com o comando exato e a fonte de cada um. Honesto: MCP de verdade roda no PC, não instala no celular; com o PC pareado você vê o status aqui e usa os MCPs de lá. Instalar é na Loja de MCPs do FreeCode do PC.')}} 
+const __enterAppV91=enterApp;
+enterApp=function(){__enterAppV91();bootV91()};
+bootV91();
+
+/* ---- v0.9.2: Infinity leve — tela, aba, comando, paleta, boot ---- */
+function infEsc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function renderInfinity(){
+ const meter=$('infMeter'),list=$('infProvList');if(!meter||!list)return;
+ const now=Date.now();
+ const sources=infCurrentSources(false);
+ const mt=infMeter(sources,MODELS);
+ const pct=mt.fontes?Math.round(mt.ativas/mt.fontes*100):0;
+ meter.innerHTML='<div class="infmeter"><b>Medidor de fontes</b>'
+  +'<div class="infgrid">'
+  +'<div class="infnum"><b>'+mt.ativas+'/'+mt.fontes+'</b><small>fontes ativas agora</small></div>'
+  +'<div class="infnum"><b>'+mt.semChaveModelos+'</b><small>modelos sem chave (Free-Models)</small></div>'
+  +'<div class="infnum"><b>'+mt.chaves+'</b><small>chaves suas conectadas</small></div>'
+  +'</div><div class="infbar" role="img" aria-label="'+mt.ativas+' de '+mt.fontes+' fontes ativas"><i style="width:'+pct+'%"></i></div>'
+  +'<small style="display:block;color:var(--mut);line-height:1.5;margin-top:8px">'
+  +(mt.emCooldown?mt.emCooldown+' fonte(s) em cooldown (voltam sozinhas). ':'Nenhuma fonte em cooldown. ')
+  +'Ordem: suas chaves primeiro, depois sem chave. Soma de limites, não é infinito literal.</small></div>';
+ list.innerHTML=sources.map(s=>{
+  const stCls=s.status==='cooldown'?' cd':(!s.kind?' off':'');
+  const detail=s.kind
+   ?('Responde com <b>'+infEsc(s.modelName)+'</b>'+(s.readyCount?' · '+s.readyCount+' modelo(s) sem chave neste provedor':'')+(s.prov==='cloudflare'?' · 10.000 Neurons/dia, reset 00:00 UTC':''))
+   :(s.prov==='cloudflare'
+     ?'Conecte com Account ID + token (10.000 Neurons grátis/dia, reset 00:00 UTC) pra entrar na rotação.'
+     :'Conecte a chave grátis em Configurações → API Keys pra entrar na rotação.');
+  return '<div class="infcard"><b>'+infEsc(s.provName)
+   +'<span class="infstatus'+stCls+'">'+infEsc(infStatusLabel(s,now))+'</span></b>'
+   +'<small>'+detail+'</small>'
+   +(s.desc?'<small>'+infEsc(s.desc)+'</small>':'')+'</div>'}).join('')}
+function useInfinity(){setModel(INFINITY_KEY);closeSheet('hub');
+ sysMsg('Infinity (automático) ligado: suas chaves grátis conectadas primeiro, depois os Free-Models sem chave. Se uma fonte bater no limite (429), troco pra próxima sozinho e aviso no fim da resposta quem respondeu. É soma de limites, não infinito literal — medidor em Mais → Infinity.')}
+function openCloudflareSettings(){closeSheet('hub');openSheet('settings');
+ const sel=$('cfgProvider');if(sel){sel.value='cloudflare';fillProvider()}
+ const box=$('cfgCloudflare');if(box&&box.scrollIntoView)box.scrollIntoView()}
+Object.assign(HUB_TITLES,{infinity:'Infinity leve'});
+const __openHubTabV92=openHubTab;
+openHubTab=function(tab){__openHubTabV92(tab);
+ if(tab==='infinity')renderInfinity()};
+COMMANDS.push(['/infinity','Infinity leve: medidor de fontes e rotação automática']);
+const __runCommandV92=runCommand;
+runCommand=function(full){
+ const c=(full||'').trim().split(/\s+/)[0];
+ if(c==='/infinity')return openHub('infinity');
+ return __runCommandV92(full)};
+PALETTE_ACTIONS.push({id:'infinity',label:'Infinity leve',
+ desc:'Medidor de fontes, rotação automática e Cloudflare',
+ keys:'infinity infinito rotacao fontes limite 429 cloudflare medidor'});
+const __palRunV92=palRun;
+palRun=function(id){
+ if(id==='infinity')return openHub('infinity');
+ return __palRunV92(id)};
+function bootV92(){
+ if(acctLocked&&curAccountId)return;
+ if(!$('scr-app').classList.contains('on'))return;
+ if(window.__bootedV92)return;window.__bootedV92=true;
+ renderInfinity();
+ if(!store.get('v92seen',false)){store.set('v92seen',true);
+  sysMsg('Novidade da 0.9.2-beta: Infinity leve (seletor de modelos ou Mais → Infinity, /infinity). Ele soma suas chaves grátis conectadas com 25 Free-Models sem chave (5 novos do Kilo) e troca de fonte sozinho quando uma bate no limite (429), com cooldown por provedor e medidor de fontes. Cloudflare Workers AI agora conecta com Account ID + token (10.000 Neurons/dia, reset 00:00 UTC). Honesto: é soma de limites, não infinito literal.')}} 
+const __enterAppV92=enterApp;
+enterApp=function(){__enterAppV92();bootV92()};
+bootV92();
 
 /* init v0.5.0 */
 ensureProjSession();renderProjBar();renderAll();bootV5();

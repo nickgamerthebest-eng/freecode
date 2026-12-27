@@ -103,8 +103,8 @@ func v11MockCatalogCommand(t *testing.T, id string) {
 }
 
 func TestV11CatalogReaGhidraCommands(t *testing.T) {
-	if Version != "v1.1.0-beta" {
-		t.Fatalf("versão deveria ser v1.1.0-beta, veio %s", Version)
+	if Version != "v1.2.0-beta" {
+		t.Fatalf("versão deveria ser v1.2.0-beta, veio %s", Version)
 	}
 	rea := mcpCatalogByID("rea")
 	if rea == nil || rea.Command != "npx" || strings.Join(rea.Args, " ") != "-y rea-agents@latest mcp" {

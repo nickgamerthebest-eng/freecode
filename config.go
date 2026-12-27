@@ -9,12 +9,16 @@ import (
 	"sync"
 )
 
-const Version = "v1.1.0-beta"
+const Version = "v1.2.0-beta"
 
 type ProviderCfg struct {
 	BaseURL string `json:"baseURL"`
 	APIKey  string `json:"apiKey,omitempty"`
 	Model   string `json:"model"`
+	// v1.2: AI Gateway da Cloudflare (opcional). Quando setado, o pedido
+	// leva o header cf-aig-gateway-id. Não é segredo, mas só volta pra UI
+	// no painel Infinity (gatewayId).
+	GatewayID string `json:"gatewayId,omitempty"`
 	// Connected: usuário conectou este provedor em Configurações → API Keys.
 	// Só provedor conectado aparece no seletor (além dos Free-Models).
 	Connected bool `json:"connected,omitempty"`
@@ -85,6 +89,12 @@ type Config struct {
 	// v1.1: escolha de MCPs da primeira instalação já feita? Reset de
 	// fábrica apaga o config inteiro, então volta a perguntar.
 	MCPSetupDone bool `json:"mcpSetupDone,omitempty"`
+	// v1.2 Infinity: Cloudflare de primeira classe. Account ID monta a
+	// BaseURL efetiva (sem editar {account_id} na mão); Gateway ID é
+	// opcional (AI Gateway). Token continua em Providers["cloudflare"].
+	// Account ID nunca volta inteiro pra UI (só mascarado).
+	CloudflareAccountID string `json:"cloudflareAccountId,omitempty"`
+	CloudflareGatewayID string `json:"cloudflareGatewayId,omitempty"`
 
 	mu sync.Mutex `json:"-"`
 }
@@ -101,6 +111,10 @@ type Preset struct {
 }
 
 var Presets = []Preset{
+	// v1.2: provedor pseudo — não tem endpoint próprio; o Infinity soma
+	// as fontes grátis (chaves conectadas primeiro, depois os 25 modelos
+	// sem chave) e troca sozinho quando uma bate no limite/cooldown.
+	{"infinity", "Infinity (automático)", "Soma as cotas grátis: suas chaves conectadas primeiro, depois 25 modelos sem chave; troca sozinho no limite. Não é ilimitado de verdade — cada fonte tem cota e reset.", "", "infinity-auto", false, "", ""},
 	{"pollinations", "Pollinations (grátis, sem chave)", "Pronto pra usar sem chave nem cadastro — limite de 1 resposta a cada ~45s e 100/dia por rede", "https://text.pollinations.ai/openai", "openai", false, "https://enter.pollinations.ai", "Pollinations: chave opcional (mais limite)"},
 	{"kilo", "Kilo Gateway (grátis, sem chave)", "Modelos :free sem chave nem cadastro — limite anônimo de 200 pedidos/h por rede", "https://ai-gateway.kilo.ai/api/v1", "kilo-auto/free", false, "", ""},
 	{"ovh", "OVHcloud (grátis, sem chave)", "Catálogo anônimo sem chave (Europa) — limite de 2 pedidos/min por modelo", "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1", "Qwen3.8-27B", false, "", ""},
@@ -109,9 +123,14 @@ var Presets = []Preset{
 	{"gemini", "Google Gemini (grátis)", "Gemini 4/3.x Flash e Gemma 4 no free tier — chave grátis do AI Studio, sem cartão", "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-3.8-flash", true, "https://aistudio.google.com/apikey", "Pegar chave grátis do Gemini"},
 	{"nvidia", "NVIDIA Build (grátis)", "Nemotron, GLM, Kimi e mais nos endpoints free — chave grátis, sem cartão", "https://integrate.api.nvidia.com/v1", "nvidia/nemotron-3.5-lightning-30b-a3b", true, "https://build.nvidia.com", "Pegar chave grátis da NVIDIA"},
 	{"cohere", "Cohere (grátis)", "North Mini Code e Command — chave trial grátis, 1.000 chamadas/mês, sem cartão", "https://api.cohere.com/compatibility/v1", "north-mini-code-1.0", true, "https://dashboard.cohere.com/api-keys", "Pegar chave trial grátis da Cohere"},
-	{"cloudflare", "Cloudflare Workers AI (grátis)", "10.000 Neurons grátis/dia — troque {account_id} no endpoint pelo seu Account ID e cole o token", "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1", "@cf/openai/gpt-oss-20b", true, "https://dash.cloudflare.com", "Criar token grátis na Cloudflare (AI → Workers AI)"},
+	{"cloudflare", "Cloudflare Workers AI (grátis)", "10.000 Neurons grátis/dia somando todos os modelos, reset 00:00 UTC — no plano Free, acima disso o pedido falha (não cobra). Cole o token + Account ID no painel Infinity; não é ilimitado.", "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1", "@cf/openai/gpt-oss-20b", true, "https://dash.cloudflare.com", "Criar token grátis na Cloudflare (AI → Workers AI)"},
 	{"sambanova", "SambaNova (grátis)", "GPT-OSS 120B e Gemma 4 — chave grátis, sem cartão (20 pedidos/dia)", "https://api.sambanova.ai/v1", "gpt-oss-120b", true, "https://cloud.sambanova.ai", "Pegar chave grátis da SambaNova"},
 	{"zai", "Z.AI GLM (grátis)", "GLM Flash a US$ 0 — chave grátis, sem cartão", "https://api.z.ai/api/paas/v4", "glm-4.7-flash", true, "https://z.ai/manage-apikey/apikey-list", "Pegar chave grátis da Z.AI"},
+	// Cerebras NÃO tem free permanente: trial de US$ 5 por 30 dias depois
+	// de cadastrar método de pagamento. Entra rotulado trial/com cartão,
+	// fora da promessa de grátis permanente (só roda no Infinity se o
+	// usuário conectar por vontade própria).
+	{"cerebras", "Cerebras (trial com cartão)", "NÃO é grátis permanente: trial de US$ 5 por 30 dias, exige método de pagamento. Velocidade extrema enquanto durar o trial.", "https://api.cerebras.ai/v1", "gpt-oss-120b", true, "https://cloud.cerebras.ai", "Criar conta trial na Cerebras (pede cartão)"},
 	{"freellmapi", "FreeLLMAPI local", "Gateway local somando provedores grátis (127.0.0.1:31415)", "http://127.0.0.1:31415/v1", "auto", false, "", ""},
 	{"ollama", "Ollama local", "IA rodando no seu PC, sem internet e sem cota (127.0.0.1:11434)", "http://127.0.0.1:11434/v1", "llama3.2", false, "", ""},
 	{"custom", "Personalizado (sua chave)", "Qualquer API compatível com OpenAI: sua base URL, chave e modelo", "", "", false, "", ""},
@@ -137,25 +156,30 @@ func homeDir() string {
 func configPath() string { return filepath.Join(homeDir(), "config.json") }
 
 func defaultConfig() *Config {
+	// v1.2: usuário NOVO (sem config salva) começa no Infinity, que já
+	// funciona sem chave com os 25 modelos prontos. Quem já tem config
+	// salva mantém o provedor/modelo que escolheu — loadConfig nunca
+	// força a troca (ver migração lá).
 	c := &Config{
 		Lang:      "pt",
-		Provider:  "pollinations",
+		Provider:  "infinity",
 		Providers: map[string]ProviderCfg{},
 		Effort:    "medium",
 		Mode:      "build",
-		Recents:   []string{"pollinations/openai"},
+		Recents:   []string{"infinity/infinity-auto"},
 	}
 	c.VoiceRate = 1
 	anim := true
 	c.Animations = &anim
 	c.AgentParallel = 3
-	c.DefaultProvider = "pollinations"
-	c.DefaultModel = "openai"
+	c.DefaultProvider = "infinity"
+	c.DefaultModel = "infinity-auto"
 	c.DefaultEffort = "medium"
 	c.Permissions = map[string]string{"write": "ask", "edit": "ask", "command": "ask", "mcp": "ask", "read-outside": "ask", "web": "remember"}
 	fb := true
 	c.FallbackEnabled = &fb
-	c.FallbackOrder = []string{"pollinations", "kilo", "ovh", "openrouter", "groq", "gemini", "nvidia", "cohere", "zai", "cloudflare", "sambanova", "freellmapi", "ollama", "custom"}
+	// "infinity" não entra na fila: ele É a fila (rotação própria em v12.go).
+	c.FallbackOrder = []string{"pollinations", "kilo", "ovh", "openrouter", "groq", "gemini", "nvidia", "cohere", "zai", "cloudflare", "sambanova", "cerebras", "freellmapi", "ollama", "custom"}
 	for _, p := range Presets {
 		c.Providers[p.ID] = ProviderCfg{BaseURL: p.BaseURL, Model: p.Model}
 	}
@@ -180,7 +204,15 @@ func loadConfig() *Config {
 		c.Lang = saved.Lang
 	}
 	if saved.Provider != "" {
+		// v1.2: quem já usava o FreeCode mantém o modelo salvo; Infinity
+		// é o padrão só de instalação nova (defaultConfig).
 		c.Provider = saved.Provider
+	} else if len(saved.Recents) > 0 {
+		// Config antiga sem provider mas com recentes: respeita o último
+		// modelo usado em vez de cair no Infinity.
+		if i := strings.Index(saved.Recents[0], "/"); i > 0 {
+			c.Provider = saved.Recents[0][:i]
+		}
 	}
 	if saved.Effort != "" {
 		c.Effort = saved.Effort
@@ -201,6 +233,8 @@ func loadConfig() *Config {
 	}
 	if saved.DefaultProvider != "" {
 		c.DefaultProvider = saved.DefaultProvider
+	} else if saved.Provider != "" {
+		c.DefaultProvider = saved.Provider // idem: não força Infinity
 	}
 	if saved.DefaultModel != "" {
 		c.DefaultModel = saved.DefaultModel
@@ -229,8 +263,16 @@ func loadConfig() *Config {
 		c.FallbackEnabled = saved.FallbackEnabled
 	}
 	if len(saved.FallbackOrder) > 0 {
-		c.FallbackOrder = saved.FallbackOrder
+		c.FallbackOrder = nil
+		for _, id := range saved.FallbackOrder {
+			if id != "infinity" { // pseudo-provedor não entra na fila
+				c.FallbackOrder = append(c.FallbackOrder, id)
+			}
+		}
 		for _, p := range Presets {
+			if p.ID == "infinity" {
+				continue
+			}
 			found := false
 			for _, id := range c.FallbackOrder {
 				if id == p.ID {
@@ -264,6 +306,22 @@ func loadConfig() *Config {
 	c.PublishVercelBase = saved.PublishVercelBase
 	c.PublishNetlifyBase = saved.PublishNetlifyBase
 	c.MCPSetupDone = saved.MCPSetupDone
+	c.CloudflareAccountID = saved.CloudflareAccountID
+	c.CloudflareGatewayID = saved.CloudflareGatewayID
+	// Migração v1.2 Cloudflare: quem já tinha colado o Account ID na mão
+	// na BaseURL (.../accounts/<id>/ai/v1) ganha o campo próprio e a
+	// BaseURL efetiva montada dele, sem precisar reconfigurar.
+	if pc, ok := c.Providers["cloudflare"]; ok {
+		if c.CloudflareAccountID == "" {
+			if id := cloudflareAccountFromURL(pc.BaseURL); id != "" {
+				c.CloudflareAccountID = id
+			}
+		}
+		if c.CloudflareGatewayID == "" && pc.GatewayID != "" {
+			c.CloudflareGatewayID = pc.GatewayID
+		}
+		c.Providers["cloudflare"] = resolvedProviderCfg(c, "cloudflare", pc)
+	}
 	if d := os.Getenv("FREECODE_PROJECT"); d != "" {
 		c.ProjectDir = d
 	}
@@ -326,12 +384,24 @@ func (c *Config) projectDir() string {
 func (c *Config) publicState() map[string]any {
 	provs := map[string]any{}
 	for id, pc := range c.Providers {
-		provs[id] = map[string]any{
-			"baseURL":   pc.BaseURL,
+		base := pc.BaseURL
+		entry := map[string]any{
+			"baseURL":   base,
 			"model":     pc.Model,
 			"hasKey":    pc.APIKey != "",
 			"connected": pc.Connected || pc.APIKey != "",
 		}
+		if id == "cloudflare" {
+			// Account ID nunca volta inteiro: mascara o trecho da URL e
+			// expõe só accountMasked + gatewayId (detalhe no /api/v12).
+			if c.CloudflareAccountID != "" {
+				entry["baseURL"] = strings.Replace(base, "/accounts/"+c.CloudflareAccountID+"/", "/accounts/{account_id}/", 1)
+			}
+			entry["accountMasked"] = maskAccountID(c.CloudflareAccountID)
+			entry["gatewayId"] = c.CloudflareGatewayID
+			entry["connected"] = pc.APIKey != "" && (c.CloudflareAccountID != "" || !strings.Contains(base, "{account_id}"))
+		}
+		provs[id] = entry
 	}
 	return map[string]any{
 		"version":         Version,
@@ -371,12 +441,20 @@ func (c *Config) publicState() map[string]any {
 		"usage":           usageSummary(),
 		"skills":          listSkills(),
 		"testCommand":     detectTestCommand(c.projectDir()),
+		// v1.2: resumo do Infinity (sem segredos); detalhe em
+		// GET /api/v12/infinity/state.
+		"infinity": infinitySummary(c),
 	}
 }
 
 // configured diz se dá pra conversar agora ou se falta conectar a API.
 func (c *Config) configured() bool {
-	pc := c.activeProvider()
+	if c.Provider == "infinity" {
+		// Infinity roda com o que tiver: chaves conectadas ou os modelos
+		// sem chave. Só não configura se nenhuma fonte estiver utilizável.
+		return len(infinityCandidates(c)) > 0
+	}
+	pc := resolvedProviderCfg(c, c.Provider, c.activeProvider())
 	if pc.BaseURL == "" || pc.Model == "" || strings.Contains(pc.BaseURL, "{account_id}") {
 		return false
 	}
@@ -418,7 +496,18 @@ func currentUser() string {
 
 // needsKeyNow: o provedor/modelo atual exige chave e ela não foi colocada?
 func (c *Config) needsKeyNow() bool {
-	return presetByID(c.Provider).NeedKey && c.activeProvider().APIKey == ""
+	if c.Provider == "infinity" {
+		return false // roda sem chave (fontes prontas)
+	}
+	if presetByID(c.Provider).NeedKey && c.activeProvider().APIKey == "" {
+		return true
+	}
+	// Cloudflare também precisa do Account ID pra montar o endpoint.
+	if c.Provider == "cloudflare" && c.CloudflareAccountID == "" &&
+		strings.Contains(c.activeProvider().BaseURL, "{account_id}") {
+		return true
+	}
+	return false
 }
 
 // permissionRemembered: usuário mandou lembrar aprovações deste tipo?
@@ -456,6 +545,7 @@ func (c *Config) clone() *Config {
 		DaemonMaxConcurrent: c.DaemonMaxConcurrent,
 		PublishVercelToken:  c.PublishVercelToken, PublishNetlifyToken: c.PublishNetlifyToken,
 		PublishVercelBase: c.PublishVercelBase, PublishNetlifyBase: c.PublishNetlifyBase,
+		CloudflareAccountID: c.CloudflareAccountID, CloudflareGatewayID: c.CloudflareGatewayID,
 	}
 	if c.Animations != nil {
 		v := *c.Animations

@@ -1,89 +1,761 @@
-# FreeCode
+# FreeCode — v1.2.0-beta
 
-**Agente de código com IA grátis e praticamente infinita** — IDE, equipes de agentes, conectores e modelos free prontos, sem pagar assinatura. Para **Windows, Android e Linux**.
+![FreeCode](assets/logo-banner.png)
 
-[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-white.svg)](LICENSE)
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-v1.1.0--beta-black.svg)](https://github.com/nickgamerthebest-eng/freecode/releases)
-[![Downloads](https://img.shields.io/github/downloads/nickgamerthebest-eng/freecode/total?color=black)](https://github.com/nickgamerthebest-eng/freecode/releases)
-[![Estrelas](https://img.shields.io/github/stars/nickgamerthebest-eng/freecode?color=white)](https://github.com/nickgamerthebest-eng/freecode/stargazers)
+Agente de código gratuito: já vem com **25 Free-Models prontos pra
+usar sem chave** (Pollinations, Kilo Gateway e OVHcloud), catálogo de
+95 modelos em 16 provedores,
+aceita sua própria API key, tem modos de esforço (low → max), modo
+Build/Plan com `/start`, comandos slash, conversas na lateral, voz,
+MCP e modo CLI — visual só branco, preto e cinza, animações clean, ícones
+SVG e **setup sem login obrigatório** (conta local opcional na v0.7).
 
-> **EN summary:** FreeCode is a free, open-source AI coding agent and IDE for Windows, Android and Linux. It ships with 20 ready-to-use free models (no API key), multi-agent teams (Empresa 3D building modeled in Blender, and Projeto v2), one-click publishing (GitHub Pages/Vercel/Netlify), phone approval alerts, Spec mode, single-file backup, visual before/after tests, an easy MCP store (13 servers incl. REA and GhidraMCP, first-run picker), an npm launcher (`npx freecode`, no Go needed) and a professional desktop UI, a voice-call mode, 25 connectors (Gmail, Drive, Notion, Discord…), a skills store, background work and an OpenAI-compatible local gateway. Interface in Portuguese. MIT licensed.
+**Novidades da v1.2.0-beta (Infinity + Cloudflare embutida):**
+_Ideia do membro **noxx** do nosso Discord ("traz o opencode infinity direto ao freecode") — virou ferramenta de verdade. 👏_
+- **Modo Infinity (automático)**: o gateway que soma todas as fontes
+  grátis dentro do próprio FreeCode — os 25 Free-Models sem chave mais
+  as chaves grátis que você conectar (NVIDIA, Gemini, Groq,
+  OpenRouter, Cloudflare, Cohere, Z.AI, SambaNova). Bateu no limite
+  (429) numa fonte, ele troca pra próxima sozinho, avisa quem assumiu
+  e volta quando a cota resetar. Painel Infinity com medidor de
+  fontes ativas, cota/reset por provedor e cooldown com hora de volta.
+  Parte honesta: não é infinito literal, é a **soma de limites
+  grátis** — com várias chaves, na prática quase nunca trava. A
+  rotação é só entre as suas próprias chaves e os modelos sem chave,
+  respeitando os termos de cada provedor.
+- **Cloudflare já vem embutida**: nada de instalar programa extra
+  (sem cloudflared/Wrangler). Workers AI com **10.000 Neurons
+  grátis/dia** somando todos os modelos, reset às **00:00 UTC**; no
+  plano Free, acima disso os pedidos falham até o reset (não cobra).
+  Só criar a conta grátis e colar Account ID + token no assistente.
+  AI Gateway opcional (cache de pedidos idênticos, logs, fallback)
+  pelo campo Gateway ID — ajuda, mas **não torna nada ilimitado**.
+- **Assistente de chaves grátis** em Configurações → API Keys: passo
+  a passo em português pra pegar cada chave (link oficial, onde
+  clicar, onde colar), testar e conectar na hora; chave nunca é
+  reexibida. Cerebras entra rotulada como trial com cartão (US$ 5 por
+  30 dias), não free permanente.
+- **Mais modelos free**: 20 → **25 sem chave** (5 novos do Kilo
+  testados respondendo: Solar Mini 4.5, Nemotron Nano Omni, Free
+  Router, Beam Contributor, Glyph Cluster), organizados por força
+  (Código / Rápido / Contexto grande / Geral) no seletor.
+- **Logo nova**: emblema de coroa do Nick (nome continua FreeCode;
+  ícone pequeno usa só a coroa, apresentação usa a arte completa).
+- Celular: Infinity leve com rotação/cooldown, medidor e Cloudflare
+  conectável (APK 0.9.2-beta).
 
-⭐ **Se o FreeCode te ajudou, deixa uma estrela no repositório** — é o que faz mais gente descobrir o projeto!
+**Novidades da v1.1.0-beta (MCP fácil + terminal Node):**
+- **Loja de MCPs**: catálogo com 13 servidores (REA, GhidraMCP,
+  arquivos, GitHub, Playwright, Chrome DevTools, memória, pensamento
+  sequencial, fetch, git, SQLite, Brave Search e Roblox Studio
+  oficial), descrição em português, comando exato, fonte oficial,
+  requisitos conferidos no seu PC e instalar/ativar/desativar/
+  remover/testar em 1 clique — sempre mostrando o comando que vai
+  rodar e pedindo sua confirmação. Personalizado: cole comando ou
+  JSON de outro cliente (ou importe o arquivo), com prévia validada.
+  `/mcps` no chat, `freecode mcp list|add|remove|test` no terminal.
+- **Primeira abertura**: tela "Quer já vir com algum MCP?" com
+  **Nenhum / REA / Ghidra / REA + Ghidra** e os outros do catálogo
+  marcáveis. Se faltar requisito (Node 22+, uv, JDK 21+, Ghidra
+  12.1.x com a extensão), fica configurado com o guia do que falta,
+  sem travar. Engenharia reversa só em software seu/autorizado.
+- **Terminal via Node, sem Go**: pacote npm `freecode` (nome livre
+  conferido; publicação depende da conta npm do Nick — ver
+  `npm/PUBLICAR.md`): `npm install -g freecode` ou `npx freecode`,
+  e digitar `freecode` abre. Na primeira vez baixa o binário certo
+  da release oficial do GitHub conferindo SHA-256, com cache local.
+  Instaladores Windows/Linux também deixam `freecode` no PATH.
+- Celular: aba MCPs com o catálogo e status dos MCPs do PC pareado
+  (MCP de verdade roda no PC).
+- **Visual profissional no desktop**: a arvorezinha saiu do PC
+  (continua no celular), animações suaves e discretas (transição de
+  tela, entrada escalonada de cartões/mensagens, hover/press
+  refinados, foco de teclado visível), respeitando o interruptor de
+  animações e o "reduzir animações" do sistema.
 
-## Baixar
+**Novidades da v1.0.0-beta (publicar, celular, spec, backup, visual):**
+- **Publicar em 1 clique**: site estático vira link no ar via GitHub
+  Pages (conta já conectada), Vercel ou Netlify (token seu, passo a
+  passo de onde pegar, guardado só local). Prévia de arquivos/tamanho,
+  segredo (`.env`, chave) nunca sobe, confirmação do que fica público,
+  histórico e republicar atualiza. Sem conta: exporta zip pronto pra
+  arrastar. `/publicar` no chat/CLI.
+- **Aviso no celular**: tarefa que termina, falha ou pede aprovação
+  aparece na caixa Precisa de você do celular pareado, com diff
+  resumido e aprovar/recusar de lá; notificação local no Android.
+  Limite honesto: sem servidor push, fora da rede/app fechado o aviso
+  sincroniza ao abrir. PC mostra celular conectado e pendências.
+- **Modo Spec**: descreva a ideia, a IA monta a spec completa
+  (objetivo, telas, arquivos, passos, riscos, critérios), você edita
+  e aprova seção por seção, e só depois ela codifica seguindo a spec
+  com checklist de progresso em `SPEC.md`. Desvio pede aprovação.
+  `/spec` no chat/CLI e no celular.
+- **Backup/exportar tudo**: um arquivo único com conta, projetos,
+  memória, configurações, skills e conversas (você escolhe). Segredos
+  fora por padrão; incluir segredo exige senha e cifra o arquivo
+  inteiro (AES-256-GCM). Importar mostra prévia, pede confirmação e
+  guarda checkpoint do estado atual antes. `/backup`.
+- **Teste visual antes/depois**: captura a página antes e depois da
+  mudança (print real com Chrome/Chromium/Edge instalado), compara
+  lado a lado com % de diferença, no cartão de aprovação e no
+  histórico. A IA pode capturar sozinha com `visual_test`. `/visual`.
 
-Na [Release mais recente](https://github.com/nickgamerthebest-eng/freecode/releases):
+**Novidades da v0.9.7-beta (correção + auditoria):**
+- **Nome do modelo sempre visível e inteiro** no chip do composer
+  (com o provedor ao lado) e no rodapé — nada de nome cortado com
+  "...", nem em janela estreita/celular. Trocar de modelo atualiza
+  na hora; se o fallback responder, o app avisa quem respondeu.
+- **Despedida animada da arvorezinha**: ao digitar ela balança,
+  encolhe em passinhos de sprite descendo pra dentro da caixa,
+  folhinhas pixeladas voam e o passarinho voa embora; ao apagar
+  tudo ela volta crescendo com elástico. Respeita o interruptor de
+  animações e `prefers-reduced-motion`.
+- **Empresa sem crash**: corrigido vazamento de memória de vídeo
+  (material/textura da telinha do PC recriados a cada sincronização
+  e geometrias do prédio sem descarte), render mais leve
+  (pixelRatio e sombras menores) e proteção nova — se a vista 3D
+  falhar ou perder o contexto de vídeo, cai pro prédio em lista
+  com aviso e o resto do app continua normal. No celular, erro
+  numa aba mostra aviso na própria aba sem fechar o app.
+- Auditoria completa do que foi pedido (Free-Models, Plan//start,
+  slash/@, esforço, voz, MCP, permissões/diff/desfazer, equipe,
+  GitHub, Empresa/Blender, IDE, Canvas, memória, rotinas, skills,
+  navegador, conta/Google, daemon, conectores, banco, loja, Call,
+  gateway, Projeto v2, branco/preto, pontinhos, fontes, arquivos
+  no celular, árvore) conferida no app real.
 
-- **Terminal (Node 18+, sem Go):** `npx freecode` ou `npm install -g freecode` — na primeira vez baixa o binário oficial desta release conferindo SHA-256 (publicação no npm em andamento; pacote em [`npm/`](npm/)).
-- **Windows:** `FreeCode-v1.1.0-beta.zip` — descompacte e abra o `FreeCode.exe` (janela própria, sem navegador). Pode aparecer aviso do SmartScreen porque o app ainda não tem assinatura digital.
-- **Android:** `FreeCode-android-beta.apk` — instalação manual (sideload), Android 7+.
-- **Linux (amd64):** `FreeCode-v1.1.0-beta-linux-amd64.tar.gz` para qualquer distro (extraia e rode `./install.sh`, sem sudo, com atalho e ícone no menu) ou `freecode_1.1.0-beta_amd64.deb` para Ubuntu/Debian (`sudo apt install ./freecode_1.1.0-beta_amd64.deb`). Detalhes em [`linux/LEIAME-LINUX.md`](linux/LEIAME-LINUX.md).
+**Novidades da v0.9.6-beta (arvorezinha pixelada em cima da textbox):**
+- **A arvorezinha agora mora EM CIMA da caixa de texto**, sentada na
+  borda superior, e virou **pixel art de verdade**: grade de pixels
+  com tronco marrom, copa verde em tons pixelados, frutinhas coloridas
+  e passarinho pixelado — pixel aparente, sem borrão. Balança em
+  passinhos de sprite, com folhinha pixelada caindo.
+- **Ao digitar, ela some** com folhinhas pixeladas voando. Vale pra
+  colar texto, usar @/slash ou preencher por voz — qualquer conteúdo
+  esconde. Apagou tudo (ou enviou), ela volta crescendo em cima da caixa.
+- Desktop e celular (APK 0.8.2-beta) com a mesma arvorezinha.
+  Respeita o interruptor de animações e `prefers-reduced-motion`
+  e é decorativa (`aria-hidden`, sem roubar clique nem foco).
 
-## Novidades da v1.1
+**Novidades da v0.9.4-beta (pontinhos animados + capricho visual):**
+- **Os 3 pontinhos de "pensando" ganharam animação de verdade**:
+  pulam em onda um depois do outro, crescem e achatam ao pousar,
+  soltam bolhinhas que sobem, com uma patinha discreta balançando
+  ao lado — no chat, na IDE, na equipe e no celular. Respeita o
+  interruptor de animações e `prefers-reduced-motion`.
+- **Fontes próprias embutidas** (sem CDN, ~82KB): display pros
+  títulos, texto legível pro corpo e mono pra código/selos, com
+  hierarquia e escala tipográfica consistentes.
+- **Mais animações limpas**: entrada suave de telas e mensagens,
+  popovers elásticos, micro-interações de clique, logo respirando,
+  skeleton de carregamento — só transform/opacity.
+- **Tudo mais organizado**: espaçamentos, raios e sombras de cartão
+  padronizados, seções com respiro, estados vazios orientados e
+  mobile sem overflow. Interface segue branco/preto/cinza fora da
+  Empresa colorida.
 
-- 🔌 **Loja de MCPs** — 13 servidores com comandos oficiais (REA, GhidraMCP, arquivos, GitHub, Playwright, Chrome DevTools, memória, pensamento sequencial, fetch, git, SQLite, Brave Search e Roblox Studio oficial): descrição em português, comando exato que vai rodar, fonte oficial, requisitos conferidos no seu PC e instalar/ativar/desativar/remover/testar em 1 clique, sempre com a sua confirmação. Personalizado: cole um comando ou JSON de outro cliente (ou importe o arquivo), com prévia validada. `/mcps` no chat, `freecode mcp list|add|remove|test` no terminal.
-- 🎁 **Primeira abertura pergunta** — "Quer já vir com algum MCP?": **Nenhum / REA / Ghidra / REA + Ghidra** e os outros do catálogo marcáveis. Se faltar requisito (Node 22+, uv, JDK 21+, Ghidra 12.1.x com a extensão), fica configurado com o guia do que falta, sem travar. Engenharia reversa só em software seu ou autorizado.
-- ⌨️ **Terminal via Node, sem Go** — pacote npm `freecode` ([`npm/`](npm/)): `npm install -g freecode` ou `npx freecode`, e digitar `freecode` abre. Na primeira vez baixa o binário certo da release oficial do GitHub conferindo SHA-256, com cache local. Os instaladores Windows/Linux também deixam `freecode` no PATH.
-- ✨ **Visual profissional no desktop** — animações suaves e discretas (transição de tela, entrada escalonada de cartões/mensagens, hover/press refinados, foco de teclado visível), respeitando o interruptor de animações e o "reduzir animações" do sistema. A arvorezinha pixelada saiu do PC e continua no celular. 🌲
-- 🐛 **Texto longo corrigido** — contador de caracteres, caixa que rola sem esconder o botão e texto gigante (mais de 120 mil caracteres) vira arquivo anexo sozinho, sem travar calado.
-- 📱 No celular, aba MCPs com o catálogo e o status dos MCPs do PC pareado (MCP de verdade roda no PC).
+**Novidades da v0.9.3-beta (prédio colorido + modelos do Blender):**
+- **O prédio da Empresa e o entorno têm cor normal**: céu azul (ou
+  entardecer no tema escuro), fachada creme com telhado terracota,
+  salas e móveis coloridos, plantas verdes, rua com carros, árvores
+  e nuvens. Os bonecos ganharam pele, cabelo e roupa coloridos por
+  papel (Líder roxo, Programador azul, Designer rosa, Pesquisador
+  verde-azulado, Testador laranja), bochecha rosa e tela do PC que
+  muda de cor com o status — sempre com ícone/texto junto, nunca só
+  cor. **O resto da interface continua branco/preto/cinza** (a tela
+  de temas avisa da exceção), e o fallback 2D + Empresa do celular
+  também ficaram coloridos.
+- **Modelos 3D feitos no Blender**: o boneco chibi articulado
+  (partes nomeadas com origem nas juntas, animado por código) e as
+  peças do prédio (mesa com PC e cadeira, sofá, planta, balcão da
+  recepção, mesa de reunião, cabine do elevador com portas, árvore
+  e carro) foram modelados no Blender via script
+  (`blender/criar-modelos.py`, .blend guardado em `blender/`) e
+  exportados em GLB low-poly embutido no app
+  (`web/models/boneco.glb` + `predio-pecas.glb`, ~0,5 MB no total,
+  carregador GLB próprio sem CDN). Se o GLB falhar, a cena cai pros
+  modelos por código sem quebrar nada.
 
-## Novidades da v1.0
+**Novidades da v0.9.2-beta (Prédio FreeCode + bonecos fofos):**
+- **A Empresa virou um prédio de escritório 3D de verdade** (corte
+  lateral estilo casa de boneca, tudo branco/preto/cinza): térreo
+  com recepção (balcão, sofás, plantas, quadro), um andar pra
+  equipe, um andar pra cada Projeto v2 (salas separadas por pasta,
+  com divisórias de vidro), um andar pro Canvas e o último andar
+  com a sala de reunião/integração. Mesas com PC e monitor,
+  cadeiras, quadros, plantas, janelas, luminárias, escada,
+  **elevador de vidro** que busca quem espera e leva de andar em
+  andar, letreiro FreeCode no teto, calçada e entrada com toldo.
+- **Bonecos chibi bonitinhos**: cabeça grande, corpo pequeno e
+  arredondado, olhos grandes e brilhantes que piscam, bochechas
+  em cinza claro, sorriso que muda com o status, cabelos fofos
+  variados (topete, coquinho, maria-chiquinha, chanelzinho,
+  cachinhos, moicano) e acessório por papel — Líder de gravata
+  borboleta e óculos redondos, Programador de fone de ouvido,
+  Designer de boina e lacinho, Pesquisador de óculos e livro,
+  Testador de bonezinho pra trás e prancheta. Roupa em tons de
+  cinza com padrão por papel e crachá com nome/modelo.
+- **Animações fofas e status real**: andar balançando braços e
+  pernas, sentar e digitar, pensar com a mãozinha no queixo e
+  pontinhos, acenar esperando aprovação, comemorar pulando de
+  braços pra cima com coraçãozinho/estrelinha em cinza na sala
+  de reunião, erro de cabeça baixa, conversar virando pro colega
+  e soninho com "z" quando ocioso/pausado. Cada boneco é um
+  agente de verdade (equipe, Projeto v2 ou Canvas): clicar nele
+  ou no andar foca a câmera e abre detalhes/aprovações.
+- **Câmera do prédio**: arrastar pra girar, roda do mouse ou
+  pinça pra zoom, barra de vistas (Prédio, Recepção, cada andar,
+  Reunião, Dentro da sala) e duplo clique pra entrar na sala.
+  Respeita o liga/desliga de animações e o `prefers-reduced-motion`;
+  sem WebGL, cai pra lista 2D do prédio por andar com mini-bonecos.
+- **APK 0.7.2-beta**: a Empresa leve do celular acompanha o
+  visual — prédio em cartões monocromáticos (reunião, sala da
+  equipe e recepção empilhados) com bonecos SVG por papel
+  sentados na mesa com PC, crachá e status real animado. Sem
+  Three.js no celular, declarado: é a versão leve do prédio.
 
-- 🚀 **Publicar em 1 clique** — site pronto vira link no ar no GitHub Pages, Vercel ou Netlify, com prévia do que vai subir, segredos (`.env`, chaves) fora por padrão, histórico e republicação.
-- 📱 **Aviso no celular** — tarefa do PC terminou ou pede aprovação? A caixa "Precisa de você" sincroniza no APK, com diff resumido, e você aprova ou recusa de lá, com notificação local.
-- 📋 **Modo Spec** — você descreve a ideia, a IA monta a spec completa, você aprova seção por seção e só então ela codifica seguindo o plano (`SPEC.md` no projeto).
-- 💾 **Backup/exportar tudo** — um arquivo único com conta, projetos, memória, configurações e conversas. Segredos fora por padrão; com segredo, só cifrado com senha.
-- 📸 **Teste visual** — print antes/depois da página, lado a lado, com % de diferença.
+**Novidades da v0.9.1-beta (tudo branco e preto):**
+- **Interface inteira monocromática** no PC e no celular (APK
+  0.7.1-beta): fundos, textos, botões, ícones, selos, gráficos,
+  syntax highlight do editor, Empresa 3D e pastas do Projeto v2 só
+  em branco, preto e tons de cinza — sem nenhuma cor de destaque
+  colorida. O preview do seu site e as suas imagens continuam como
+  são; só a interface do FreeCode mudou.
+- **Temas**: ficam só **Branco e Preto** (escuro, padrão) e
+  **Branco e Preto Claro**, mais o personalizado restrito a tons de
+  cinza (o seletor força cinza ao escolher). Quem estava num tema
+  colorido antigo migra automaticamente pro monocromático
+  equivalente, sem perder conta, conversas nem configurações.
+- **Projeto v2: vários modelos na mesma pasta**: na montagem, cada
+  pasta tem "Adicionar modelo nesta pasta" — 2 ou mais modelos
+  dividem a mesma pasta (e o mesmo modelo pode estar em várias
+  pastas), cada um com papel/assistente/esforço próprios. Eles
+  coordenam pelo chat da equipe e uma **trava por arquivo** evita
+  pisar no mesmo arquivo: quem está editando segura, o colega
+  espera com aviso no chat e relê o conteúdo atual antes de
+  editar. Diff/checkpoint continuam por modelo e a integração
+  final não duplica arquivo igual da pasta compartilhada. No
+  celular vale o equivalente leve nas pastas virtuais.
+- **Sem depender de cor**: diff mostra +/− com fundo claro sólido
+  (adicionado) e escuro listrado (removido); sucesso/aviso/erro,
+  status e pastas se distinguem por ícone, texto, padrão e tom —
+  nunca só por cor.
 
-## O que ele faz
+**Novidades da v0.9.0-beta (Modo Projeto v2 + login com Google):**
+- **Entrar com Google** (Conta → Entrar com Google, ou Configurações
+  → Conta e Google): OAuth 2.0 com PKCE e retorno local — abre o
+  navegador do sistema, você entra na conta Google e volta pro
+  FreeCode já logado, com nome, e-mail e foto virando seu perfil
+  local (dados separados por conta; e-mail verificado igual ao de
+  uma conta local vincula nela). Tokens do Google ficam cifrados
+  neste computador e nunca aparecem na tela, pro modelo ou em log;
+  sair ou desvincular revoga e apaga. **Honesto:** sem um Client ID
+  registrado não há botão mágico — a tela explica em 3 passos como
+  criar o seu grátis no Google Cloud Console (projeto + consentimento
+  + credencial Desktop app) e colar nas Configurações; nenhum segredo
+  nosso vai embutido, e o login local continua funcionando sem isso.
+  A conta continua local com identidade do Google; nuvem e
+  sincronização são fase 2. No APK, o login com Google é do PC por
+  enquanto e a conta do celular continua local, declarado na tela.
+- **Projeto v2** (aba Projeto v2, nome de teste): você escolhe **2 ou
+  mais pastas** e, pra cada pasta, **qual modelo trabalha nela**
+  (ex.: Gemma 4 na Pasta 1, GPT na Pasta 2), com papel da pasta
+  (site, servidor, textos…), assistente opcional, esforço e um
+  **líder** escolhível. Configurações ficam salvas pra reusar.
+- **Cada modelo só na sua pasta**: ler/escrever fora dela é bloqueado
+  pelo app — nada de pisar no arquivo do colega. Escrita/comando
+  continuam pedindo aprovação ação por ação, mostrando qual modelo
+  e pasta pediu, com diff e checkpoint por pasta.
+- **Chat da equipe ao vivo**: os modelos conversam entre si pra se
+  ajudar — avisar que terminou, pedir ajuda (vira subtarefa na pasta
+  do colega e o resultado volta pelo chat), compartilhar arquivo,
+  pedir revisão e registrar decisão na memória compartilhada. Você
+  pode entrar na conversa e mandar mensagem pra todos ou pra um
+  modelo específico. Anti-loop: teto de mensagens e de rodadas de
+  ajuda; pausar/cancelar quando quiser.
+- **Divisão pelo líder**: o líder propõe quem faz o quê, você ajusta
+  antes de começar. Se um modelo travar ou bater no limite, tem
+  fallback automático e **troca manual no meio** — o novo assume a
+  pasta lendo o chat da equipe e o estado da pasta.
+- **Integração com aprovação**: no fim, prévia de diff por
+  pasta/arquivo do que entra no projeto principal; sobrescrever
+  arquivo existente exige confirmação explícita, com checkpoint e
+  desfazer. Nada é integrado sem você aprovar.
+- Funciona com **segundo plano/daemon** e a caixa **Precisa de
+  você**; no terminal, `/projeto2` lista, roda configuração salva e
+  mostra o chat. **APK 0.7.0-beta** traz a versão leve: pastas
+  virtuais no aparelho, chat da equipe e integração com prévia —
+  sem pastas reais do celular e sem segundo plano de verdade
+  (retoma ao reabrir), declarado na tela.
+- **Limites honestos:** modelos grátis em paralelo batem mais rápido
+  nos limites por rede (fila + fallback ajudam, não é infinito);
+  comando de terminal roda na pasta do modelo e pede aprovação,
+  mas um comando pode tentar sair da pasta — por isso a aprovação
+  mostra o comando inteiro antes.
 
-- **20 modelos free prontos, sem chave** (Free-Models) com fallback automático e nome do modelo + provedor sempre visíveis. Conectou uma chave grátis de provedor em Configurações → API Keys? Ele aparece no seletor com os modelos dele.
-- **Empresa 3D** — prédio colorido com bonecos chibi modelados no Blender (script em [`blender/criar-modelos.py`](blender/criar-modelos.py)): equipe de subagentes (líder, programador, designer, pesquisador, testador) trabalhando, andando e subindo de elevador, com aprovações ação por ação.
-- **Modo Projeto v2** — você escolhe 2 ou mais pastas e o modelo de cada uma; eles conversam entre si pra se ajudar, vários modelos podem dividir a mesma pasta com trava por arquivo, e a integração final passa pela sua aprovação.
-- **No celular a IA gera os arquivos de verdade** — projeto com pastas, explorador e editor, aprovação com diff, preview ao vivo, documento/planilha/imagem/som, zip, compartilhar, importar e enviar pro PC.
-- **Modo Call** — ligação por voz com a IA: escolhe a voz, conversa mãos livres, fala "adiciona na memória" que ela guarda, e ao desligar ela já começa a fazer o combinado.
-- **IDE completa** — editor com autocompletar, definição/referências/renomear, explorador, terminal, Git, Live Preview com Modo Design, Ctrl+I pra IA editar o trecho.
-- **Agent Canvas** — quadro visual de fluxos multi-agente com revisão, condição e aprovação humana.
-- **25 conectores** — Gmail, Drive, Agenda, Docs, Planilhas, GitHub, Notion, Discord, Telegram, YouTube, Spotify e mais, com permissão só-leitura ou leitura+ação aprovada.
-- **Loja de skills e assistentes** — 81 itens pra instalar com 1 clique e compartilhar pacotes com a comunidade; 46 assistentes especialistas e 11 equipes prontas.
-- **Login local ou com Google**, perfis separados, cofre de senhas e memória do projeto com busca semântica.
-- **Segundo plano** — fechou a janela, a IA continua trabalhando; ao voltar, a caixa "Precisa de você" mostra o resultado e o que espera aprovação.
-- **Best-of-N, gateway local OpenAI-compatível, pesquisa na internet com fontes citadas**, banco de dados, aplicativos embutidos e atualização automática.
-- **Capricho visual** — interface branco/preto/cinza profissional, com fontes embutidas, animações suaves e pontinhos de "pensando" animados (no celular, a arvorezinha pixelada continua em cima da caixa de texto 🌲).
-- **Segurança em primeiro lugar:** escrita, comando e ação em conector pedem aprovação; diff visual e checkpoint/`/undo` em tudo; chaves só nas Configurações; Plan + `/start` pra planejar antes de executar.
+**Novidades da v0.8.0-beta (temas, loja, editor pro, Best-of-N, Modo Call):**
+- **Temas** (aba Temas): 8 temas prontos — escuro padrão, claro de
+  verdade, Oceano, Floresta, Pôr do Sol, Roxo Neon, Areia e Céu —
+  editor de tema personalizado com prévia ao vivo, importar/exportar
+  e tema salvo por conta/perfil. Logo tratada no tema claro.
+  *(Na v0.9.1 os temas coloridos saíram: só branco e preto.)*
+- **Loja** (aba Loja): skills, assistentes e equipes com busca,
+  categorias, autor, versão, favoritos e avaliação local; instalar
+  com 1 clique (skill entra desligada), exportar pacote .zip pra
+  compartilhar no Discord e importar pacote recebido, com
+  verificação de segurança. **Honesto:** sem servidor central nosso —
+  é catálogo embutido + pacotes da comunidade + URL de catálogo
+  opcional que você configurar.
+- **Editor nível VS Code**: autocompletar com símbolos do projeto,
+  snippets e palavras-chave; ir pra definição (F12), referências
+  (Shift+F12), renomear no projeto com prévia de diff e aprovação
+  (F2), formatar (gofmt/prettier/black quando instalados),
+  diagnósticos com ferramentas do projeto sob seu clique, minimapa,
+  breadcrumbs e busca/substituição com prévia. Depurador usa
+  delve/debugpy/node inspect quando instalados — sem eles, ele diz
+  o que falta em vez de fingir breakpoint.
+- **Atualização automática de verdade**: com uma fonte configurada
+  (manifesto JSON com version/url/sha256), ele verifica, baixa,
+  confere o hash, guarda backup, troca o executável e mantém seus
+  dados; rollback volta pra anterior. Canal estável/beta e modo
+  automático/manual. Sem fonte pública oficial ainda — o mecanismo
+  está pronto e testado com servidor local.
+- **Best-of-N** (aba Pro ou `/best <tarefa>`): 2–5 modelos tentam a
+  mesma tarefa em paralelo, um juiz compara e dá notas, você vê o
+  ranking com diffs e o vencedor só entra com a sua aprovação
+  (checkpoint incluso). Consome mais limite dos modelos grátis.
+- **Modo Call** (aba Call): ligação por voz com a IA. Antes de
+  começar você escolhe a voz (com prévia), velocidade e tom;
+  conversa sobre qualquer coisa com escuta contínua mãos livres,
+  transcrição ao vivo, mudo e cronômetro. Falou "adiciona na
+  memória", ela registra na hora e confirma; tarefa combinada entra
+  na lista "pra fazer quando desligar" e, ao encerrar, ela resume a
+  ligação e **já começa a fazer** (aprovações na caixa Precisa de
+  você). Pergunta de fato atual ela pesquisa na internet e cita a
+  fonte. Só transcrição local, sem gravar áudio; dá pra apagar.
+  **Limite:** reconhecimento de voz depende do navegador/sistema
+  (Web Speech no PC, nativo no celular) e de microfone.
+- **Gateway local** (aba Pro): outros programas do seu PC usam os
+  modelos do FreeCode via API compatível com OpenAI
+  (`http://127.0.0.1:3848/v1`, `/chat/completions` e `/models`),
+  com token próprio, fallback, limite por minuto e logs. Só
+  localhost; expor na rede local é opção explícita com aviso.
+- **Voz mãos livres**: além da call, comando por voz fora dela
+  (abrir telas, ditar no composer) com confirmação visual.
 
-## A parte honesta sobre "praticamente infinita"
+**Novidades da v0.7.0-beta (login + segundo plano + conectores):**
+- **Conta local** (aba Conta): criar conta (nome, e-mail opcional,
+  senha com hash forte), entrar, sair, bloquear tela, bloqueio
+  automático, trocar senha e perfil com avatar. Primeira conta herda
+  cópia dos dados atuais; convidado sem conta continua funcionando.
+  **Honesto:** a conta é local neste computador — nuvem/sincronizar
+  entre aparelhos é fase 2 (precisa servidor) e não há recuperação de
+  senha por e-mail.
+- **IA continua trabalhando quando você sai**: ligando "continuar em
+  segundo plano" (aba Conta), um processo daemon mantém fila de
+  trabalhos, rotinas e tarefas longas rodando ao fechar a janela;
+  aprovações esperam na caixa **Precisa de você** (nunca são puladas),
+  com notificação quando termina/precisa de você e resumo "enquanto
+  você estava fora" ao reabrir. Iniciar com o sistema é opcional
+  (atalho na pasta Startup do Windows, sem admin).
+- **Caixa "Precisa de você"**: aprovações, perguntas, planos, erros e
+  resultados num lugar só, com aprovar/recusar ali mesmo.
+- **Pesquisa na internet com fontes**: pergunta que depende de
+  informação atual (preço, notícia, versão, documentação) faz o agente
+  pesquisar sozinho e responder citando as fontes com links; se não
+  confirmar, ele avisa em vez de inventar. A conversa mostra que
+  pesquisou e quais fontes usou.
+- **Paleta Ctrl+P** (arquivos e comandos), **@ turbinado**
+  (`@git`, `@terminal`, `@web`, `@docs`, `@url`, `@conversa`),
+  **varinha** pra melhorar o prompt, **/goal** (meta em rodadas até
+  cumprir, `/stop` encerra), **/grill-me** (entrevista antes de
+  começar) e **/modo dev|pesquisa|revisao**.
+- **Conectores** (Configurações → Conectores): 25 serviços — Gmail/
+  e-mail IMAP-SMTP, Google Drive/Agenda/Docs/Planilhas, GitHub,
+  GitLab, Notion, Trello, Slack, Discord, Telegram, YouTube, Spotify,
+  Dropbox, OneDrive, banco de dados, API genérica, RSS, clima,
+  tradução, Docker, Roblox Studio e WhatsApp (mensagem pronta).
+  Conecta com token/senha de app que você gera (passo a passo na
+  tela), permissão só ler ou ler e agir; agir pede aprovação.
+  **Limite:** Google/Spotify/OneDrive usam token colado que expira em
+  ~1h (sem servidor não há renovação automática).
+- **Banco de dados**: painel com tabelas, grade paginada, editor SQL,
+  pedir SQL à IA (só o esquema vai ao modelo, nunca os dados),
+  importar/exportar CSV/JSON e backup. SQLite real via `sqlite3` do
+  sistema quando existe; motor JSON/CSV embutido sempre disponível;
+  escrita pede confirmação mostrando o SQL.
+- **Aplicativos embutidos**: conversor (PDF→texto, imagens, JSON↔CSV,
+  QR code, zip, base64, hash), monitor do PC, SSH (só chave, com
+  aprovação), correio via conector e transferência por código na
+  rede local.
+- **Cópia isolada do Git** (agente trabalha isolado, diff revisado
+  antes de integrar), **memória semântica** local (TF-IDF + sinônimos
+  em PT, sem baixar modelo), **codemaps**, gravar passos e virar
+  rascunho de skill, navegador com **bloqueio de anúncios** e lista
+  de domínios, preview de **Android real via USB** quando houver
+  adb/aparelho, **publicar em VPS** via SSH com aprovação e **cofre
+  local** criptografado (AES-256-GCM; o agente usa sem ver o segredo).
+- **APK 0.5.0-beta** acompanha leve: conta local, caixa, 24
+  conectores, banco por arquivo, aplicativos, paleta, varinha,
+  /goal /grill-me /modo e memória semântica. No celular a fila retoma
+  ao reabrir (Android mata processo; segundo plano de verdade é no PC).
 
-Os modelos free têm limites por rede (por minuto/hora/dia, dependendo do provedor). O FreeCode soma 20 modelos prontos + fallback automático + provedores com chave grátis que você conectar + Ollama local, então na prática dura muito — mas não é infinito de verdade, e a gente não finge que é. Ilimitado mesmo é modelo local no seu PC.
+**Novidades da v0.6.0-beta (o salto pra IDE):**
+- **Workspace de projetos** (aba Projetos): projetos recentes, criar
+  projeto novo, abrir pasta existente e clonar do GitHub (com
+  confirmação), trocando de projeto sem reiniciar o app. Cada projeto
+  guarda suas conversas, regras (`FREECODE.md`) e memória próprias.
+- **IDE de verdade** (aba IDE): explorador em árvore, editor próprio
+  embutido (sem CDN; números de linha, destaque de sintaxe, abas,
+  Ctrl+S pra salvar), busca no projeto, **Ctrl+I** pra editar o trecho
+  selecionado com IA (diff + aprovação antes de aplicar), terminal e
+  painel Git — tudo lado a lado com o agente, colunas redimensionáveis.
+- **Live Preview + Modo Design**: prévia do site/app do projeto dentro
+  do FreeCode, molduras desktop/tablet/celular, recarrega ao salvar;
+  no Modo Design você clica num elemento da prévia, pede o ajuste em
+  texto e a IA edita o código com diff/aprovação.
+- **46 assistentes especialistas** em 17 categorias (arquitetura,
+  frontend, backend, banco, segurança, testes, documentação, copy,
+  vendas, operações, dados/IA, mobile, jogos…), ativáveis com um
+  clique (`/assistente <id>`), cada um com prompt e limites próprios.
+- **11 equipes prontas** (oficina de software, criação de site,
+  revisão, conteúdo, app mobile, dados, segurança, produto…) + equipes
+  suas salvas com memória entre sessões, rodando na Empresa/Canvas.
+- **Agent Canvas** (aba Canvas): quadro visual de fluxos multi-agente
+  — nós de agente/tarefa/revisão/condição/aprovação humana, arrastar,
+  ligar, salvar, executar com status ao vivo e laço de revisão; a IA
+  também monta o fluxo a partir de um pedido em texto. A Empresa 3D
+  continua como a vista "prédio" da equipe.
+- **Memória do projeto** (aba Memória): notas/decisões conectadas com
+  tags, busca, grafo visual e proveniência (de onde veio cada nota);
+  o agente consulta e registra memória sozinho (`memory_search`/
+  `memory_add`) e importa texto/link pra guardar resumido.
+- **Tarefas e rotinas** (aba Tarefas): fila em segundo plano e rotinas
+  agendadas (uma vez/diária/intervalo) com status e resultado —
+  **rodam com o app aberto**; fechado, nada roda (a vencida dispara na
+  abertura). Aprovações continuam valendo.
+- **Skills expandidas**: 24 skills embutidas com busca, importar skill
+  de pasta/arquivo e descobrir skills de outras CLIs na máquina
+  (Claude Code, Codex, Gemini CLI, OpenCode, Cursor…), com verificação
+  básica de segurança do conteúdo importado.
+- **Navegador do agente** (aba Navegador): abre páginas públicas, lê o
+  texto e segue links com a sua aprovação (`browser_open`), com
+  proteção contra rede local. Sem cofre de senhas nesta versão.
+- **APK 0.4.0-beta** acompanha leve: projetos locais, 29 especialistas,
+  7 equipes prontas + a sua, memória por projeto, canvas em lista com
+  aprovação humana e preview de HTML em moldura de celular — tudo
+  local no aparelho, sem sincronizar com o PC.
 
-Outros limites declarados: publicar, aviso no celular e MCPs REA/Ghidra foram testados com simulações (o uso real no seu PC é a confirmação final); sem servidor push, aviso fora da mesma rede sincroniza ao abrir o app; o pacote npm depende da release deste repositório e a publicação no npm está em andamento; login Google usa o seu próprio Client ID gratuito do Google Cloud; Linux por enquanto só amd64; app sem assinatura digital (SmartScreen no Windows, sideload no Android).
+**Novidades da v0.5.0-beta (equipe + GitHub + Empresa):**
+- **Subagentes em paralelo**: `/agents <tarefa>`, "usa subagentes pra…"
+  ou o agente principal dispara sozinho (`spawn_subagents`). Papéis com
+  ferramentas próprias — Líder (só lê/planeja), Programador (constrói),
+  Designer (só edita trechos visuais), Pesquisador (só leitura/web) e
+  Testador (roda testes, não escreve) — cada um com um modelo diferente
+  dos Free-Models/provedores conectados, com fallback. Painel mostra
+  nome/papel/modelo/status, resultado de cada um e a síntese do Líder.
+  Limite de paralelismo configurável (Configurações → Agentes, padrão 3,
+  máx. 5): quem passar do limite espera na fila, e um agente falhar não
+  derruba os outros. Escrita/comando/MCP continuam pedindo aprovação
+  (o cartão diz qual agente pediu), diff + checkpoint/`/undo` valem pra
+  equipe inteira e o Plan continua sem executar. Modelos free em
+  paralelo batem mais rápido nos limites por rede — a fila e o fallback
+  ajudam, mas não é infinito.
+- **GitHub integrado** (Configurações → GitHub): conecte com token
+  pessoal (instrução na tela: escopos `repo` + `workflow`), guardado só
+  na sua máquina (`config.json` com permissão 0600, nunca volta pra
+  tela nem vai pra log). Com aprovação: criar repositório, inicializar
+  git na pasta, commit com mensagem gerada, criar branch, push e abrir
+  pull request; status mostra branch, remoto, arquivos alterados e
+  commits recentes. O agente também pode usar (`github_action`), sempre
+  com a sua aprovação.
+- **Aba Empresa**: escritório 3D (Three.js embutido no app, sem CDN)
+  com a equipe andando, sentando nos PCs e trabalhando de verdade —
+  cada personagem é um subagente real, o balãozinho mostra o estado
+  real e clicar nele abre os detalhes. Caixa de tarefa ao lado,
+  escolher 2–5 agentes, pausar/cancelar, aprovações e diffs no painel,
+  arquivos alterados clicáveis pra abrir. Respeita o liga/desliga de
+  animações e `prefers-reduced-motion`; se o 3D não rodar, cai pra
+  lista 2D. No APK a Empresa é leve (lista animada, resultado pra
+  copiar; arquivos de verdade via Conectar ao PC).
 
-## Compilar do fonte
+**Novidades da v0.4.3-beta (catálogo):** seletor de modelos do jeito
+que o Nick pediu — **sem chave, mostra só a seção Free-Models** (20
+modelos grátis sem chave nem cadastro: Nemotron Lightning do
+Pollinations, modelos `:free` do Kilo Gateway e o catálogo anônimo da
+OVHcloud, com limites honestos em cada um). Provedor só aparece no
+seletor **depois de conectado** em Configurações → API Keys com a
+chave grátis dele (OpenRouter, Groq, Gemini, NVIDIA, Cohere,
+Cloudflare, SambaNova, Z.AI — cada um com link de onde pegar a chave);
+desconectou, some do seletor. Local (Ollama/FreeLLMAPI) segue a mesma
+regra. Catálogo total: **86 modelos em 14 provedores**, busca dentro do
+que está visível e fallback automático entre os prontos/conectados.
+Modelos Free exclusivos do OpenCode (Big Pickle etc.) **não** são
+listados como usáveis: eles exigem o cliente OpenCode; quando o mesmo
+modelo tem rota grátis real em outro provedor, ele entra por lá.
 
-Requer Go recente.
+**Novidades da v0.4.2-beta:** **logo oficial nova** (símbolo "F" futurista
+com órbita) em tudo — ícone do `.exe`/janela/barra de tarefas, hero,
+setup, download, loading, sidebar/topbar, Informações/Sobre e APK
+(ícone adaptativo + telas). Arquivos em `assets/` (`logo-full.png`,
+`logo-symbol.png`, `logo-banner.png`, `freecode.ico`).
 
-```bash
-go build -o freecode .
-./freecode            # abre a interface
-./freecode cli        # modo terminal
+**Novidades da v0.4.1-beta (visual):** rodapé em **uma linha só** e
+discreta (selos de skill/regras/Plan + uso resumido), com tudo o resto
+em **Configurações → Informações** (usuário, pasta, modelo, modo,
+esforço, skill, regras, uso e atalhos); ícones do composer redesenhados
+e consistentes; setinhas dos seletores com respiro dentro do campo;
+selos importantes (skill, regras, Plan, Sempre permitir) com fonte e
+cor de destaque próprias; e **animação ao clicar no fundo** — anéis e
+faíscas nascem no ponto clicado (respeita o liga/desliga de animações).
+
+**Novidades da v0.4.0-beta:** diff visual por arquivo com aprovação e
+checkpoint pra desfazer (`/undo`), `@arquivos` no prompt, regras do
+projeto (`FREECODE.md`/`AGENTS.md`), compactação de conversa
+(`/compact`), **celular controlando o PC** (APK pareado pela rede
+local), fallback automático de modelos, busca/leitura na web, imagem
+anexada (modelos com visão), terminal integrado + rodar testes e
+corrigir, contador de uso (`/usage`), verificação de atualização,
+instalador Windows e **`/skill`** (skills especializadas, tipo Claude).
+Na Zona de perigo há ainda o modo **Sempre permitir** (desligado por
+padrão, exige digitar PERMITIR): executa sem cartões de aprovação,
+com selo visível — Plan continua sem executar.
+
+> ⚠️ **Beta**: funciona e foi testado localmente, mas ainda está em evolução.
+> Escritas de arquivo, comandos e ferramentas MCP **sempre pedem sua aprovação**.
+
+## Como rodar
+
+### Janela do app (Windows)
+
+```
+FreeCode.exe
 ```
 
-Windows: `build.ps1` · Linux: `linux/build-linux.sh` · Android: veja `android/README.md`.
+Abre numa **janela própria do FreeCode** (Microsoft Edge WebView2, runtime
+que já vem no Windows 10/11) — sem abrir o navegador, sem barra de
+endereço. Fechar a janela encerra o programa. Se o runtime WebView2 não
+existir na máquina, ele avisa e abre no navegador como reserva.
+Opções: `--browser` força o navegador, `--port 8080`, `--no-open` só sobe
+o servidor local.
 
-> Os binários de imagem/modelo (logo, ícones, fontes, modelos 3D `.glb`/`.blend`) não estão neste repositório porque o push é só de texto; eles vão dentro do zip/APK/pacotes da Release. Sem eles o app compila e funciona, só sem esses enfeites embutidos. O script do Blender que gera os modelos está em `blender/`.
+### Linux 🐧
 
-## Comunidade
+Pacotes prontos em `dist/` (gerados por `linux/build-linux.sh`):
 
-- 🎬 Canal **Instala Aí** (tutoriais de IA grátis): https://www.youtube.com/@Instala-Ai-Tutoriais
-- 💬 Discord da comunidade: https://discord.gg/EV8SCNb4aD
-- 🔎 **Vê Aí** — descubra centenas de IAs grátis: https://nickgamerthebest-eng.github.io/ve-ai/
+- **`FreeCode-v1.0.0-beta-linux-amd64.tar.gz`** — portátil, qualquer distro.
+  Extrair e rodar `./freecode`, ou `./install.sh` pra instalar pro seu
+  usuário **sem sudo** (binário em `~/.local/bin`, atalho **FreeCode** no
+  menu e ícone). Desinstalar: `./uninstall.sh`.
+- **`freecode_1.0.0-beta_amd64.deb`** — Ubuntu/Debian:
+  `sudo apt install ./freecode_1.0.0-beta_amd64.deb`
+  (desinstalar: `sudo apt remove freecode`).
+- Fedora/Arch: usar o tar.gz + `install.sh`. `.rpm`/AUR/AppImage são o
+  próximo passo.
 
-## Contribuir
+A janela própria no Linux usa o modo app de um navegador Chromium
+instalado (Chrome/Chromium/Brave/Edge/Vivaldi), com perfil separado em
+`~/.freecode/browser-profile`; sem nenhum deles, abre no navegador padrão
+avisando. Dados em `~/.freecode` (mesma pasta do Windows), segundo plano
+com autostart XDG ou systemd `--user` opcional. Guia completo em
+[`linux/LEIAME-LINUX.md`](linux/LEIAME-LINUX.md).
 
-Issues e pull requests são bem-vindos! Veja [CONTRIBUTING.md](CONTRIBUTING.md). Achou um problema de segurança? Veja [SECURITY.md](SECURITY.md).
+### Modo CLI (terminal)
+
+```
+FreeCode.exe cli
+./freecode cli        # Linux/macOS
+```
+
+Mesmo agente no terminal. Comandos: `/help`, `/start`, `/plan`, `/build`, `/skill`,
+`/skills`, `/model`, `/models`, `/provider`, `/effort`, `/mode`, `/mcp`, `/voice`,
+`/settings`, `/rules`, `/compact`, `/usage`, `/undo`, `/test`, `/clear`,
+`/reset`, `/exit`. Na janela, digite `/` pra ver o autocomplete e `@`
+pra anexar arquivos do projeto.
+
+### Resetar tudo (voltar ao zero)
+
+```
+FreeCode.exe reset
+```
+
+Apaga **todas** as configurações (chave, modelos recentes, MCP, setup) e a
+próxima abertura é como se nunca tivesse entrado. Também dá pra fazer em
+**Configurações → Zona de perigo → Resetar tudo**.
+
+## Primeira abertura
+
+1. **Setup rápido**: língua (PT/EN/ES) e o botão **Terminar configurações**
+   — sem login com Google nem conta nenhuma.
+2. **Baixando componentes**: tela de progresso dos componentes do app
+   (leva um minutinho; `Esc` pula).
+3. **Carregamento** com dicas.
+4. **App**: caixa de prompt central com os seletores **Build/Plan**, modelo,
+   esforço e **Custom**.
+
+## Modelos já embutidos — e a conexão da API
+
+O seletor de modelos (clique no nome do modelo na caixa de prompt) já vem
+com catálogo, busca, **Recent**, selo **Grátis** e **Padrão**:
+
+| Rota | Modelos | O que precisa pra usar |
+|---|---|---|
+| **Pollinations** | Nemotron Lightning (padrão) | **Nada** — sem chave, sem cadastro. Limite de 1 resposta a cada ~45s e até 100/dia por rede; os prompts vão pro serviço Pollinations |
+| **OpenRouter** | Free Router (`openrouter/free`), Nemotron 3 Ultra/Lightning, Flint 1.0, North Mini Code, Gemma 4 31B/26B (rotas `:free`) | Sua **chave grátis** do OpenRouter |
+| **FreeLLMAPI local** | Auto, Auto Smart, Auto Fast | FreeLLMAPI **rodando no seu PC** (`127.0.0.1:31415`) |
+| **Ollama local** | Llama 3.2, Qwen2.5 Coder, DeepSeek R1, Gemma 3 | Ollama instalado + `ollama pull <modelo>` |
+| **Custom** | Qualquer modelo de API compatível com OpenAI | Seu endpoint + chave + modelo |
+
+O Pollinations já responde de cara. Pros outros, conecte em
+**Configurações → API Keys** — o **único lugar** de chaves e endpoints
+(não há campo de chave no setup nem em banner): escolha o provedor,
+coloque o **endpoint (Base URL)** e a **API key**, salve. Se tentar usar
+um modelo que precisa de chave sem conectar, o app mostra um guia claro
+pra essa tela (nada de erro cru tipo 401). A chave fica salva só no seu
+computador, em `~/.freecode/config.json` com permissão restrita (0600), e
+só é enviada pro provedor escolhido.
+
+> Os modelos "Free" do próprio OpenCode não estão no catálogo porque eles
+> só funcionam dentro do OpenCode. Aqui só entra rota que funciona de
+> verdade no FreeCode.
+
+## Modos de trabalho e esforço
+
+- **Build**: cria/edita código e roda comandos, sempre com sua aprovação.
+- **Plan**: somente leitura — lê o projeto e entrega um **plano numerado**
+  destacado na conversa, sem executar nada (o modelo nem enxerga as
+  ferramentas de escrita). Digite **`/start`** ou clique em **Começar**
+  pra trocar pra Build e executar o plano passo a passo, ainda pedindo
+  aprovação. `/start` sem plano mostra uma mensagem clara.
+- Atalhos: **Tab** alterna Build/Plan, **Ctrl+K** nova conversa,
+  **Ctrl+,** configurações, `/` abre o autocomplete de comandos.
+- **Conversas** ficam na lateral e podem ser reabertas/apagadas.
+
+| Esforço | O que muda de verdade |
+|---|---|
+| `low` | Rápido/econômico: respostas curtas, até 3 voltas de ferramenta |
+| `medium` | Equilíbrio (padrão): até 6 voltas |
+| `high` | Planeja antes e verifica depois: até 10 voltas, mais tokens |
+| `xhigh` | Plano detalhado, testes e revisão: até 16 voltas |
+| `max` | Máximo: maior orçamento de tokens e até 25 voltas |
+
+## Permissões (acesso ao PC)
+
+- **Ler/listar dentro da pasta do projeto**: automático.
+- **Ler fora do projeto, escrever/editar arquivo, rodar comando, ferramenta
+  MCP**: sempre pede aprovação mostrando o que vai fazer, com
+  **Permitir / Negar**. Se negar, o agente respeita e não insiste.
+- Nada é executado sem aprovação. Comandos têm timeout de 60s.
+
+## Configurações
+
+Seções reais e salvas localmente: **Geral** (língua, pasta do projeto),
+**API Keys** (único lugar de chaves/endpoints), **Padrões** (modelo,
+esforço padrão e fila de fallback de modelos), **Voz**, **Aparência**,
+**Permissões** (perguntar sempre ou lembrar, incl. web), **Skills**
+(criar/ativar), **Remoto** (parear o celular), **MCP**, **Sobre**
+(uso e verificação de atualização) e **Zona de perigo** (Sempre
+permitir + reset).
+
+## Voz
+
+Na janela: microfone pra falar com a IA e resposta falada opcional
+(velocidade ajustável nas configurações). Usa as APIs de voz do
+WebView2/navegador — se não houver suporte, aparece um aviso claro.
+Voz no CLI é fase 2.
+
+## MCP
+
+Em **Configurações → MCP**, adicione servidores MCP locais (nome, comando e
+args — transporte stdio). Exemplo (REA): nome `rea`, comando `npx`, args
+`-y rea-agents mcp`. O botão de play testa e lista as ferramentas. No chat elas
+aparecem como `mcp__servidor__ferramenta` e pedem aprovação. No CLI,
+`/mcp` lista servidores e ferramentas.
+
+## Compilar
+
+Precisa do Go 1.24+ (https://go.dev/dl/):
+
+```bash
+./build.sh      # Linux/macOS: gera dist/freecode e dist/FreeCode.exe
+build.ps1       # Windows
+```
+
+O `.exe` é compilado como app de janela (`-H=windowsgui`, sem console
+preto atrás); nos modos `cli`/`reset`/`version` ele se conecta ao terminal
+de quem chamou.
+
+## Limites honestos do beta
+
+- A janela usa o **WebView2** do Windows (runtime já presente no
+  Windows 10/11); sem ele, cai pro navegador avisando. No Linux (dev) abre
+  no navegador.
+- A tela "Baixando componentes" da primeira abertura é a experiência visual
+  de instalação — os componentes já vêm dentro do binário.
+- O modelo sem chave (Pollinations) tem limite de ritmo (1 resposta a
+  cada ~45s, até 100/dia por rede) e os prompts passam pelo serviço
+  deles — não mande segredos. Pra uso pesado, conecte sua chave grátis
+  do OpenRouter ou use o Ollama local (infinito de verdade).
+- Modelos grátis têm limites dos provedores e qualidade variável; o
+  catálogo de rotas grátis pode mudar com o tempo.
+- A barra de título escura e o ícone da janela usam APIs do Windows
+  (DWM immersive dark mode + ícone embutido no .exe); só se confirmam
+  num Windows real.
+- Voz depende do suporte do WebView2/navegador; voz no CLI é fase 2.
+- Conversas ficam salvas na lateral (navegador/WebView2 local).
+- MCP é via stdio local; servidores MCP remotos (HTTP) são fase 2.
+- O `FreeCode.exe` foi cross-compilado e validado como binário Windows,
+  mas ainda não testado num Windows real — pode aparecer o aviso do
+  SmartScreen por não ter assinatura digital.
 
 ## Licença
 
-[MIT](LICENSE) © 2026 Nick (Instala Aí)
+MIT — veja [LICENSE](LICENSE).
+
+
+## Skills (/skill)
+
+Digite `/skill` e escolha: `revisao-de-codigo`, `criar-site`,
+`depurar-erro`, `testes`, `documentacao` e `seguranca` já vêm
+embutidas. `/skill <nome>` ativa (selo visível no rodapé), `/skill off`
+desativa, `/skills` lista. Crie as suas em **Configurações → Skills**
+ou como arquivo em `~/.freecode/skills/<nome>.md` (ou
+`~/.freecode/skills/<nome>/SKILL.md`, com frontmatter `name`/`description`).
+
+## Celular controlando o PC
+
+No PC: **Configurações → Remoto** → ligue, gere o código de pareamento
+(vale 10 minutos, uso único). No APK: **Conectar ao PC**, digite o
+endereço `IP:3847` mostrado no PC e o código. O celular manda a
+tarefa, o desktop executa e as **aprovações continuam no PC** (a menos
+que o dono ligue o Sempre permitir). Token forte por aparelho,
+revogável na mesma tela. Só rede local (mesma Wi-Fi) — não exponha a
+porta na internet.
+
+## Diff, checkpoint e Sempre permitir
+
+Antes de escrever/editar, você vê o **diff por arquivo** e aprova ou
+recusa cada um. Cada lote guarda **checkpoint**: `/undo` (ou o botão no
+cartão de diff) volta atrás. O modo **Sempre permitir** (Zona de
+perigo, digite PERMITIR pra ativar) pula os cartões — escrita, edição,
+comandos e MCP executam direto, inclusive tarefas do celular e o fluxo
+de testes. Diff e checkpoint continuam existindo, o selo no topo
+mostra que está ligado, ler fora do projeto continua perguntando e o
+**Plan continua sem executar nada**.
+
+## Instalador Windows
+
+No zip: `Instalar-FreeCode.bat` (clique duas vezes) instala pro
+usuário atual sem admin em `%LOCALAPPDATA%\FreeCode`, cria atalhos no
+Desktop/Menu Iniciar e registra desinstalador. Sem assinatura digital,
+o SmartScreen pode avisar na primeira abertura (Mais informações →
+Executar assim mesmo).
+
+
+## Comunidade
+
+- Canal Instala Aí: https://www.youtube.com/@Instala-Ai-Tutoriais
+- Discord Best Code: https://discord.gg/EV8SCNb4aD
+- Vê Aí: https://nickgamerthebest-eng.github.io/ve-ai/
+
+Se curtiu, deixa uma estrela ⭐

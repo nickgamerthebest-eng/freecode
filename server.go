@@ -112,12 +112,17 @@ func (s *server) routes() http.Handler {
 			http.Error(w, "provedor/modelo vazios", 400)
 			return
 		}
-		s.cfg.Provider = in.Provider
-		pc := s.cfg.activeProvider()
-		if pc.BaseURL == "" {
-			pc.BaseURL = presetByID(in.Provider).BaseURL
+		// v1.2: Infinity é provedor pseudo selecionável aqui mesmo
+		// (provider "infinity", model "infinity-auto"), sem endpoint.
+		if in.Provider == infinityProviderID {
+			in.Model = infinityModelID
 		}
+		s.cfg.Provider = in.Provider
+		pc := resolvedProviderCfg(s.cfg, in.Provider, s.cfg.activeProvider())
 		pc.Model = in.Model
+		if in.Provider == infinityProviderID {
+			pc.BaseURL = ""
+		}
 		s.cfg.Providers[in.Provider] = pc
 		s.cfg.touchRecent(in.Provider, in.Model)
 		_ = s.cfg.save()
@@ -170,6 +175,9 @@ func (s *server) routes() http.Handler {
 			Disconnect      string            `json:"disconnect"` // id do provedor pra desconectar (apaga chave)
 			AgentParallel   int               `json:"agentParallel"`
 			GitHubAPIBase   string            `json:"githubApiBase"`
+			// v1.2 Cloudflare embutida (Account ID monta o endpoint)
+			CloudflareAccountID string `json:"cloudflareAccountId"`
+			CloudflareGatewayID string `json:"cloudflareGatewayId"`
 		}
 		if json.NewDecoder(r.Body).Decode(&in) != nil {
 			http.Error(w, "json inválido", 400)
@@ -268,10 +276,22 @@ func (s *server) routes() http.Handler {
 		if in.GitHubAPIBase != "" {
 			s.cfg.GitHubAPIBase = in.GitHubAPIBase
 		}
+		if in.CloudflareAccountID != "" {
+			s.cfg.CloudflareAccountID = in.CloudflareAccountID
+		}
+		if in.CloudflareGatewayID != "" {
+			s.cfg.CloudflareGatewayID = in.CloudflareGatewayID
+		}
 		if in.Disconnect != "" {
 			pc := s.cfg.Providers[in.Disconnect]
 			pc.APIKey = ""
 			pc.Connected = false
+			if in.Disconnect == "cloudflare" {
+				pc.GatewayID = ""
+				pc.BaseURL = presetByID("cloudflare").BaseURL
+				s.cfg.CloudflareAccountID = ""
+				s.cfg.CloudflareGatewayID = ""
+			}
 			s.cfg.Providers[in.Disconnect] = pc
 			// Se era o provedor em uso, volta pro grátis sem chave
 			if s.cfg.Provider == in.Disconnect {
@@ -297,6 +317,18 @@ func (s *server) routes() http.Handler {
 		}
 		if in.APIKey != "" {
 			pc.APIKey = in.APIKey
+		}
+		if s.cfg.Provider == "cloudflare" {
+			// Account ID colado na BaseURL antiga vira campo próprio;
+			// placeholder + Account ID conhecido monta o endpoint real.
+			if s.cfg.CloudflareAccountID == "" {
+				s.cfg.CloudflareAccountID = cloudflareAccountFromURL(pc.BaseURL)
+			}
+			pc = resolvedProviderCfg(s.cfg, "cloudflare", pc)
+		}
+		if s.cfg.Provider == infinityProviderID {
+			pc.BaseURL = ""
+			pc.Model = infinityModelID
 		}
 		// Salvar em API Keys conecta o provedor: ele passa a aparecer no
 		// seletor. Provedor de chave só conecta com chave presente.
@@ -812,6 +844,7 @@ func (s *server) routes() http.Handler {
 	registerProjeto2Routes(mux, s)
 	registerV10Routes(mux, s) // v1.0: publicar, celular, spec, backup, visual
 	registerV11Routes(mux, s) // v1.1: loja de MCPs + setup de MCPs
+	registerV12Routes(mux, s) // v1.2: Infinity (estado, conectar/desconectar chave)
 
 	mux.HandleFunc("/api/reset", func(w http.ResponseWriter, r *http.Request) {
 		s.historyMu.Lock()

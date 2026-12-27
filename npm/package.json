@@ -1,1 +1,43 @@
-{"author":"Nick (Instala Aí)","bin":{"freecode":"bin/freecode.js"},"bugs":{"url":"https://github.com/nickgamerthebest-eng/freecode/issues"},"description":"FreeCode — agente de código com IA grátis no terminal e no PC (20 modelos free sem chave, IDE, Empresa 3D). Instala via npm, sem Go: na primeira vez baixa o binário oficial da release do GitHub.","engines":{"node":">=18"},"files":["bin/freecode.js","checksums.json","README.md","LICENSE"],"homepage":"https://github.com/nickgamerthebest-eng/freecode#readme","keywords":["ia","agente","codigo","cli","terminal","gratis","free","ai-agent","coding-agent","opencode-alternative","portugues"],"license":"MIT","name":"freecode","publishConfig":{"access":"public"},"repository":{"type":"git","url":"git+https://github.com/nickgamerthebest-eng/freecode.git"},"version":"1.1.0-beta"}
+{
+  "author": "Nick (Instala Aí)",
+  "bin": {
+    "freecode": "bin/freecode.js"
+  },
+  "bugs": {
+    "url": "https://github.com/nickgamerthebest-eng/freecode/issues"
+  },
+  "description": "FreeCode — agente de código com IA grátis no terminal e no PC (25 modelos free + Modo Infinity sem chave, IDE, Empresa 3D). Instala via npm, sem Go: na primeira vez baixa o binário oficial da release do GitHub.",
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "bin/freecode.js",
+    "checksums.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "homepage": "https://github.com/nickgamerthebest-eng/freecode#readme",
+  "keywords": [
+    "ia",
+    "agente",
+    "codigo",
+    "cli",
+    "terminal",
+    "gratis",
+    "free",
+    "ai-agent",
+    "coding-agent",
+    "opencode-alternative",
+    "portugues"
+  ],
+  "license": "MIT",
+  "name": "freecode",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nickgamerthebest-eng/freecode.git"
+  },
+  "version": "1.2.0-beta"
+}

@@ -340,7 +340,7 @@ func TestV10State(t *testing.T) {
 			t.Fatalf("state sem %s", key)
 		}
 	}
-	if out["version"] != "v1.1.0-beta" {
+	if out["version"] != "v1.2.0-beta" {
 		t.Fatalf("versão: %v", out["version"])
 	}
 }

@@ -41,7 +41,7 @@ Priority: optional
 Architecture: amd64
 Maintainer: Nick (Instala Aí)
 Description: Agente de código com IA grátis
- 20 modelos free sem chave, Empresa 3D, Projeto v2 multi-modelo,
+ 25 modelos free sem chave, Modo Infinity, Cloudflare embutida, Empresa 3D,
  Modo Call, IDE, conectores e loja de skills. Dados em ~/.freecode.
 EOF
   find "$DEB" -type d -exec chmod 0755 {} +
