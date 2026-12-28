@@ -127,7 +127,7 @@ if (await evalJs(`!document.getElementById('setup').classList.contains('hidden')
 }
 await waitFor(`!document.getElementById('app').classList.contains('hidden')`, "app");
 await sleep(1500);
-check("versão v1.7.1-beta na tela", await evalJs(`document.body.innerText.includes("1.7.1")`));
+check("versão v1.7.2-beta na tela", await evalJs(`document.body.innerText.includes("1.7.2")`));
 check("sem árvore no desktop", await evalJs(`document.querySelectorAll('.fc-tree').length === 0`));
 
 /* todas as telas da sidebar, clicadas de verdade */

@@ -6,11 +6,11 @@ roteiro pra quando o Nick aprovar.
 
 ## Antes de publicar (obrigatório)
 
-1. Build final da versão pronto e **release `v1.7.1-beta` publicada no GitHub**
-   com os assets `FreeCode-v1.7.1-beta.zip` (Windows),
-   `FreeCode-v1.7.1-beta-linux-amd64.tar.gz` (Linux),
-   `FreeCode-v1.7.1-beta-mac-arm64.zip` (Mac Apple Silicon) e
-   `FreeCode-v1.7.1-beta-mac-amd64.zip` (Mac Intel) — é de lá que o pacote
+1. Build final da versão pronto e **release `v1.7.2-beta` publicada no GitHub**
+   com os assets `FreeCode-v1.7.2-beta.zip` (Windows),
+   `FreeCode-v1.7.2-beta-linux-amd64.tar.gz` (Linux),
+   `FreeCode-v1.7.2-beta-mac-arm64.zip` (Mac Apple Silicon) e
+   `FreeCode-v1.7.2-beta-mac-amd64.zip` (Mac Intel) — é de lá que o pacote
    baixa o binário na primeira vez.
 2. Regenerar os checksums a partir dos assets finais em `dist/`:
 
@@ -48,7 +48,7 @@ roteiro pra quando o Nick aprovar.
    ```
 
    Nota: como é a primeira versão, ela vira a `latest` mesmo sendo
-   `1.7.1-beta`. Se preferir segurar o `latest` pra uma versão estável
+   `1.7.2-beta`. Se preferir segurar o `latest` pra uma versão estável
    futura, publique com `npm publish --access public --tag beta` — aí
    `npm install -g freecode` **não** pega esta versão (só
    `freecode@beta`); decida antes.
@@ -57,18 +57,18 @@ roteiro pra quando o Nick aprovar.
 
    ```bash
    npm view freecode
-   npx freecode@1.7.1-beta version
+   npx freecode@1.7.2-beta version
    ```
 
    E abrir https://www.npmjs.com/package/freecode pra ver a página.
 
 ## Alternativa sem publicar: instalar do .tgz local
 
-O `npm pack` gera `freecode-1.7.1-beta.tgz` (também copiado pra `dist/`).
+O `npm pack` gera `freecode-1.7.2-beta.tgz` (também copiado pra `dist/`).
 Dá pra mandar esse arquivo pra alguém instalar direto, sem conta no npm:
 
 ```bash
-npm install -g ./freecode-1.7.1-beta.tgz
+npm install -g ./freecode-1.7.2-beta.tgz
 freecode version
 ```
 
@@ -77,7 +77,7 @@ oficial do GitHub e confere o SHA-256.
 
 ## Próximas versões
 
-1. Atualizar a versão: `node scripts/gerar-checksums.mjs 1.7.1-beta`
+1. Atualizar a versão: `node scripts/gerar-checksums.mjs 1.7.2-beta`
    (grava no `package.json` e regenera os checksums dos assets novos em
    `dist/`).
 2. Publicar a release correspondente no GitHub **antes** do `npm publish`.

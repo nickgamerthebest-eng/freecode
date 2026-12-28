@@ -1,4 +1,4 @@
-# FreeCode no Mac 🍎 — v1.7.1-beta
+# FreeCode no Mac 🍎 — v1.7.2-beta
 
 Agente de código com IA grátis: 25 modelos free sem chave, Modo
 Infinity, Modo Jogo (Roblox Studio + Blender), Modo Vídeo, IDE,
@@ -11,9 +11,9 @@ declarado. Agora também no macOS!
 ## Qual arquivo baixar?
 
 - **Mac com chip Apple (M1, M2, M3, M4...)** →
-  `FreeCode-v1.7.1-beta-mac-arm64.zip`
+  `FreeCode-v1.7.2-beta-mac-arm64.zip`
 - **Mac Intel (mais antigo)** →
-  `FreeCode-v1.7.1-beta-mac-amd64.zip`
+  `FreeCode-v1.7.2-beta-mac-amd64.zip`
 
 Não sabe qual é o seu? Menu  (maçã) → **Sobre Este Mac**: se
 aparecer "Chip Apple M...", é o **arm64**. Se aparecer "Processador

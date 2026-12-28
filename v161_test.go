@@ -53,8 +53,8 @@ func fabAgenteFalso(t *testing.T, s *fabServidor, script string) fabAgentesConfi
 }
 
 func TestV161CatalogoAgentes(t *testing.T) {
-	if Version != "v1.7.1-beta" {
-		t.Fatalf("versão deveria ser v1.7.1-beta, veio %s", Version)
+	if Version != "v1.7.2-beta" {
+		t.Fatalf("versão deveria ser v1.7.2-beta, veio %s", Version)
 	}
 	esperados := map[string]string{
 		"claude": "claude -p", "codex": "codex exec", "opencode": "opencode run",

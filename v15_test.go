@@ -29,8 +29,8 @@ func fabTestServidor(t *testing.T) *fabServidor {
 }
 
 func TestV15VersionAndModos(t *testing.T) {
-	if Version != "v1.7.1-beta" {
-		t.Fatalf("versão deveria ser v1.7.1-beta, veio %s", Version)
+	if Version != "v1.7.2-beta" {
+		t.Fatalf("versão deveria ser v1.7.2-beta, veio %s", Version)
 	}
 	if len(fabModos) != 5 {
 		t.Fatalf("esperava 5 modos embutidos, veio %d", len(fabModos))
@@ -268,7 +268,7 @@ func TestV15RotasRegistradas(t *testing.T) {
 		return rec.Code, rec.Body.String()
 	}
 
-	if code, body := get("/api/fabrica/saude"); code != 200 || !strings.Contains(body, "v1.7.1-beta") {
+	if code, body := get("/api/fabrica/saude"); code != 200 || !strings.Contains(body, "v1.7.2-beta") {
 		t.Errorf("saude: %d %s", code, body)
 	}
 	if code, body := get("/api/fabrica/modos"); code != 200 || !strings.Contains(body, "historinha") {
@@ -451,9 +451,9 @@ func TestV15AndroidFabricaLeve(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(manifest), `android:versionCode="33"`) ||
-		!strings.Contains(string(manifest), `android:versionName="0.9.14-beta"`) {
-		t.Errorf("AndroidManifest sem 0.9.14-beta/code 33:\n%s", manifest)
+	if !strings.Contains(string(manifest), `android:versionCode="34"`) ||
+		!strings.Contains(string(manifest), `android:versionName="0.9.15-beta"`) {
+		t.Errorf("AndroidManifest sem 0.9.15-beta/code 34:\n%s", manifest)
 	}
 	apk, err := os.ReadFile(filepath.Join("android", "app", "src", "main", "assets", "www", "index.html"))
 	if err != nil {
@@ -489,7 +489,7 @@ func TestV15AndroidFabricaLeve(t *testing.T) {
 	var parsed struct {
 		Version string `json:"version"`
 	}
-	if json.Unmarshal(pkg, &parsed) != nil || parsed.Version != "1.7.1-beta" {
+	if json.Unmarshal(pkg, &parsed) != nil || parsed.Version != "1.7.2-beta" {
 		t.Errorf("npm/package.json versão = %q", parsed.Version)
 	}
 }

@@ -29,8 +29,8 @@ import (
 )
 
 var (
-	videoFFmpegPath  = func() string { p, _ := exec.LookPath("ffmpeg"); return p }
-	videoFFprobePath = func() string { p, _ := exec.LookPath("ffprobe"); return p }
+	videoFFmpegPath  = func() string { return findFFmpeg() } // v1.7.2: sem reabrir
+	videoFFprobePath = func() string { return findFFprobe() }
 	videoTTSRunner   = defaultVideoTTS
 )
 
@@ -48,7 +48,7 @@ func ffmpegInstallGuide() map[string]any {
 	switch runtime.GOOS {
 	case "windows":
 		return map[string]any{"commandLine": "winget install --id=Gyan.FFmpeg -e", "canRun": true,
-			"guide": "Clique em instalar e aprove: o Windows baixa o ffmpeg oficial pelo winget. Depois feche e abra o FreeCode."}
+			"guide": "Clique em instalar e aprove: o Windows baixa o ffmpeg oficial pelo winget. Não precisa fechar e reabrir o FreeCode — ele procura de novo sozinho."}
 	case "darwin":
 		return map[string]any{"commandLine": "brew install ffmpeg", "canRun": true,
 			"guide": "Precisa do Homebrew. Clique em instalar e aprove, ou rode o comando no Terminal."}
@@ -211,19 +211,20 @@ func scriptTemplate(kind, theme string) string {
 // ---------- jobs ----------
 
 type videoJob struct {
-	ID       string  `json:"id"`
-	Kind     string  `json:"kind"`
-	Title    string  `json:"title"`
-	Status   string  `json:"status"` // rodando|pronto|erro|cancelado
-	Progress int     `json:"progress"`
-	Step     string  `json:"step"`
-	Output   string  `json:"output,omitempty"`
-	Thumb    string  `json:"thumb,omitempty"`
-	SRT      string  `json:"srt,omitempty"`
-	Duration float64 `json:"duration,omitempty"`
-	Voice    string  `json:"voice,omitempty"`
-	Error    string  `json:"error,omitempty"`
-	cancel   context.CancelFunc
+	ID          string  `json:"id"`
+	Kind        string  `json:"kind"`
+	Title       string  `json:"title"`
+	Status      string  `json:"status"` // rodando|pronto|erro|cancelado
+	Progress    int     `json:"progress"`
+	Step        string  `json:"step"`
+	Output      string  `json:"output,omitempty"`
+	Thumb       string  `json:"thumb,omitempty"`
+	SRT         string  `json:"srt,omitempty"`
+	Duration    float64 `json:"duration,omitempty"`
+	Voice       string  `json:"voice,omitempty"`
+	Error       string  `json:"error,omitempty"`
+	ErrorDetail string  `json:"errorDetail,omitempty"`
+	cancel      context.CancelFunc
 }
 
 var (
@@ -255,8 +256,7 @@ func slugify(s string) string {
 }
 
 func drawtextEscape(s string) string {
-	r := strings.NewReplacer("\\", "\\\\", ":", "\\:", "'", "\\'", "%", "\\%", ",", "\\,", "[", "\\[", "]", "\\]")
-	return r.Replace(s)
+	return escaparTextoDrawtext(s)
 }
 
 func findFontFile() string {
@@ -325,10 +325,7 @@ func renderGenerated(ctx context.Context, job *videoJob, kind, title, script str
 	job.SRT = srtPath
 
 	font := findFontFile()
-	fontArg := ""
-	if font != "" {
-		fontArg = "fontfile='" + strings.ReplaceAll(font, "\\", "/") + "':"
-	}
+	fontArg := fonteArgDrawtext(font) // v1.7.2: C\:/ escapado
 	// fundo + título + legenda palavra por palavra (drawtext com enable)
 	var filters []string
 	bg := "0x111111"
@@ -339,34 +336,31 @@ func renderGenerated(ctx context.Context, job *videoJob, kind, title, script str
 	if kind == "tutorial" {
 		// janela fake animada: barra de título + linhas de "código"
 		filters = append(filters,
-			"drawbox=x=iw*0.08:y=ih*0.16:w=iw*0.84:h=ih*0.62:color=0x1f1f1f:t=fill",
-			"drawbox=x=iw*0.08:y=ih*0.16:w=iw*0.84:h=54:color=0x2c2c2c:t=fill",
-			"drawbox=x=iw*0.11:y=ih*0.30:w=iw*0.5:h=22:color=0x8a8a8a:t=fill:enable='gte(t,0.5)'",
-			"drawbox=x=iw*0.11:y=ih*0.37:w=iw*0.68:h=22:color=0x6a6a6a:t=fill:enable='gte(t,1.2)'",
-			"drawbox=x=iw*0.11:y=ih*0.44:w=iw*0.42:h=22:color=0x8a8a8a:t=fill:enable='gte(t,1.9)'",
-			"drawbox=x=iw*0.11:y=ih*0.51:w=iw*0.6:h=22:color=0x6a6a6a:t=fill:enable='gte(t,2.6)'")
+			fmt.Sprintf("drawbox=x=%d:y=%d:w=%d:h=%d:color=0x1f1f1f:t=fill", w*8/100, h*16/100, w*84/100, h*62/100),
+			fmt.Sprintf("drawbox=x=%d:y=%d:w=%d:h=54:color=0x2c2c2c:t=fill", w*8/100, h*16/100, w*84/100),
+			fmt.Sprintf("drawbox=x=%d:y=%d:w=%d:h=22:color=0x8a8a8a:t=fill:enable='gte(t,0.5)'", w*11/100, h*30/100, w/2),
+			fmt.Sprintf("drawbox=x=%d:y=%d:w=%d:h=22:color=0x6a6a6a:t=fill:enable='gte(t,1.2)'", w*11/100, h*37/100, w*68/100),
+			fmt.Sprintf("drawbox=x=%d:y=%d:w=%d:h=22:color=0x8a8a8a:t=fill:enable='gte(t,1.9)'", w*11/100, h*44/100, w*42/100),
+			fmt.Sprintf("drawbox=x=%d:y=%d:w=%d:h=22:color=0x6a6a6a:t=fill:enable='gte(t,2.6)'", w*11/100, h*51/100, w*60/100))
 	}
 	if kind == "historinha" {
 		// personagem simples andando + sol/cenário
 		filters = append(filters,
-			"drawbox=x=iw*0.78:y=ih*0.10:w=90:h=90:color=0xf5d76e:t=fill",
-			"drawbox=x=0:y=ih*0.72:w=iw:h=ih*0.28:color=0x243b2a:t=fill",
-			fmt.Sprintf("drawbox=x='iw*0.08+ (iw*0.7)*(t/%.2f)':y=ih*0.58:w=70:h=110:color=0xe8e8e8:t=fill", duration),
-			fmt.Sprintf("drawbox=x='iw*0.08+ (iw*0.7)*(t/%.2f)+8':y=ih*0.52:w=54:h=54:color=0xf2c49b:t=fill", duration))
+			fmt.Sprintf("drawbox=x=%d:y=%d:w=90:h=90:color=0xf5d76e:t=fill", w*78/100, h*10/100),
+			fmt.Sprintf("drawbox=x=0:y=%d:w=%d:h=%d:color=0x243b2a:t=fill", h*72/100, w, h*28/100),
+			fmt.Sprintf("drawbox=x='%d+%d*(t/%.2f)':y=%d:w=70:h=110:color=0xe8e8e8:t=fill", w*8/100, w*70/100, duration, h*58/100),
+			fmt.Sprintf("drawbox=x='%d+%d*(t/%.2f)+8':y=%d:w=54:h=54:color=0xf2c49b:t=fill", w*8/100, w*70/100, duration, h*52/100))
 	}
 	titleSize := w / 18
-	filters = append(filters, fmt.Sprintf(
-		"drawtext=%stext='%s':fontcolor=white:fontsize=%d:x=(w-text_w)/2:y=h*0.07:box=1:boxcolor=black@0.45:boxborderw=18",
-		fontArg, drawtextEscape(title), titleSize))
+	_ = fontArg
+	filters = append(filters, drawtextLegenda(font, title, "white", titleSize, w, h*7/100, 0, 0, false))
 	capSize := w / 13
-	capY := "h*0.78"
+	capY := h * 78 / 100
 	if kind == "tutorial" {
-		capY = "h*0.86"
+		capY = h * 86 / 100
 	}
 	for _, wt := range words {
-		filters = append(filters, fmt.Sprintf(
-			"drawtext=%stext='%s':fontcolor=white:fontsize=%d:x=(w-text_w)/2:y=%s:box=1:boxcolor=black@0.55:boxborderw=14:enable='between(t,%.3f,%.3f)'",
-			fontArg, drawtextEscape(wt.Word), capSize, capY, wt.Start, wt.End))
+		filters = append(filters, drawtextLegenda(font, wt.Word, "white", capSize, w, capY, wt.Start, wt.End, true))
 	}
 
 	job.set(55, "Renderizando o vídeo com ffmpeg…")
@@ -378,21 +372,16 @@ func renderGenerated(ctx context.Context, job *videoJob, kind, title, script str
 	} else {
 		args = append(args, "-f", "lavfi", "-i", fmt.Sprintf("anullsrc=r=44100:cl=stereo:d=%.2f", duration))
 	}
-	args = append(args,
-		"-vf", strings.Join(filters, ","),
-		"-map", "0:v", "-map", "1:a",
-		"-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p",
-		"-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", out)
-	cmd := hiddenCmdContext(ctx, ffmpeg, args...)
-	if outBytes, err := cmd.CombinedOutput(); err != nil {
-		if ctx.Err() != nil {
-			return ctx.Err()
-		}
-		tail := string(outBytes)
-		if len(tail) > 600 {
-			tail = tail[len(tail)-600:]
-		}
-		return fmt.Errorf("o ffmpeg falhou: %s", strings.TrimSpace(tail))
+	// v1.7.2: filtro por arquivo (Windows não perde escape no caminho)
+	filtro := "[0:v]" + strings.Join(filters, ",") + "[v]"
+	if err := rodarFFmpegFiltroArquivo(ctx, work, filtro, func(filtroArgs []string) []string {
+		a := append([]string{}, args...)
+		a = append(a, filtroArgs...)
+		return append(a, "-map", "[v]", "-map", "1:a",
+			"-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p",
+			"-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", out)
+	}); err != nil {
+		return err
 	}
 	job.Output = out
 	job.Duration = probeDuration(out)
@@ -400,11 +389,12 @@ func renderGenerated(ctx context.Context, job *videoJob, kind, title, script str
 	if kind == "tutorial" {
 		job.set(90, "Gerando a thumbnail…")
 		thumb := base + "-thumbnail.png"
-		targs := []string{"-y", "-f", "lavfi", "-i", "color=c=0x111111:s=1280x720:d=1",
-			"-vf", fmt.Sprintf("drawtext=%stext='%s':fontcolor=white:fontsize=84:x=(w-text_w)/2:y=(h-text_h)/2:box=1:boxcolor=black@0.45:boxborderw=24",
-				fontArg, drawtextEscape(title)),
-			"-frames:v", "1", thumb}
-		if err := hiddenCmdContext(ctx, ffmpeg, targs...).Run(); err == nil {
+		tfiltro := "[0:v]" + drawtextLegenda(font, title, "white", 84, 1280, 318, 0, 0, false) + "[v]"
+		if err := rodarFFmpegFiltroArquivo(ctx, work, tfiltro, func(filtroArgs []string) []string {
+			a := []string{"-y", "-f", "lavfi", "-i", "color=c=0x111111:s=1280x720:d=1"}
+			a = append(a, filtroArgs...)
+			return append(a, "-map", "[v]", "-frames:v", "1", thumb)
+		}); err == nil {
 			job.Thumb = thumb
 		}
 	}
@@ -483,16 +473,9 @@ func renderEdit(ctx context.Context, job *videoJob, in videoGenerateInput) error
 		args = append(args, "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-c:a", "aac")
 	}
 	args = append(args, out)
-	cmd := hiddenCmdContext(ctx, ffmpeg, args...)
-	if outBytes, err := cmd.CombinedOutput(); err != nil {
-		if ctx.Err() != nil {
-			return ctx.Err()
-		}
-		tail := string(outBytes)
-		if len(tail) > 600 {
-			tail = tail[len(tail)-600:]
-		}
-		return fmt.Errorf("o ffmpeg falhou: %s", strings.TrimSpace(tail))
+	_ = ffmpeg
+	if err := rodarFFmpegSimples(ctx, args...); err != nil {
+		return err
 	}
 	job.Output = out
 	job.Duration = probeDuration(out)
@@ -579,7 +562,7 @@ func registerV13VideoRoutes(mux *http.ServeMux, s *server) {
 			return
 		}
 		writeJSON(w, map[string]any{"ok": videoFFmpegPath() != "", "output": text,
-			"message": "ffmpeg instalado! Se ainda não aparecer, feche e abra o FreeCode."})
+			"message": "ffmpeg instalado! Já pode criar o vídeo, sem reabrir o FreeCode."})
 	})
 
 	mux.HandleFunc("/api/v13/video/generate", func(w http.ResponseWriter, r *http.Request) {
@@ -619,7 +602,8 @@ func registerV13VideoRoutes(mux *http.ServeMux, s *server) {
 				if ctx.Err() != nil {
 					job.Status, job.Step = "cancelado", "Cancelado por você."
 				} else {
-					job.Status, job.Error, job.Step = "erro", err.Error(), "Deu erro."
+					job.Status, job.Step = "erro", "Deu erro."
+					job.Error, job.ErrorDetail = erroSimplesEDetalhe(err)
 				}
 			} else {
 				job.Status = "pronto"

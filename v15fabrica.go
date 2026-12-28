@@ -28,18 +28,19 @@ import (
 )
 
 type fabJob struct {
-	ID        string         `json:"id"`
-	Modo      string         `json:"modo"`
-	Tema      string         `json:"tema"`
-	Status    string         `json:"status"` // na fila | fazendo | pronto | erro
-	Progresso int            `json:"progresso"`
-	Etapa     string         `json:"etapa"`
-	Erro      string         `json:"erro,omitempty"`
-	Pacote    fabPacote      `json:"pacote"`
-	Resultado map[string]any `json:"resultado,omitempty"`
-	Pasta     string         `json:"pasta"`
-	CriadoEm  string         `json:"criadoEm"`
-	YouTube   string         `json:"youtube,omitempty"`
+	ID          string         `json:"id"`
+	Modo        string         `json:"modo"`
+	Tema        string         `json:"tema"`
+	Status      string         `json:"status"` // na fila | fazendo | pronto | erro
+	Progresso   int            `json:"progresso"`
+	Etapa       string         `json:"etapa"`
+	Erro        string         `json:"erro,omitempty"`
+	ErroDetalhe string         `json:"erroDetalhe,omitempty"` // v1.7.2: atrás do "ver detalhe"
+	Pacote      fabPacote      `json:"pacote"`
+	Resultado   map[string]any `json:"resultado,omitempty"`
+	Pasta       string         `json:"pasta"`
+	CriadoEm    string         `json:"criadoEm"`
+	YouTube     string         `json:"youtube,omitempty"`
 }
 
 type fabServidor struct {
@@ -90,7 +91,7 @@ func registerV15Routes(mux *http.ServeMux, s *server) {
 	fab := newFabServidor(s.cfg)
 	mux.HandleFunc("GET /api/fabrica/saude", func(w http.ResponseWriter, r *http.Request) {
 		fabEscreverJSON(w, 200, map[string]any{"ok": true, "versao": Version,
-			"ffmpeg": fabFFmpegPath() != "", "saida": fab.fabSaidaDir()})
+			"ffmpeg": fabFFmpegPath() != "", "ffmpegPath": fabFFmpegPath(), "saida": fab.fabSaidaDir()})
 	})
 	mux.HandleFunc("GET /api/fabrica/modos", fab.fabHandleModos)
 	mux.HandleFunc("POST /api/fabrica/roteiro", fab.fabHandleRoteiro)
@@ -332,7 +333,8 @@ func (s *fabServidor) fabTrabalhador() {
 		res, err := fabRenderizarShort(context.Background(), job.Pacote, job.Pasta, fabOpcoesRender{}, progresso)
 		s.mu.Lock()
 		if err != nil {
-			job.Status, job.Erro = "erro", err.Error()
+			job.Status = "erro"
+			job.Erro, job.ErroDetalhe = erroSimplesEDetalhe(err)
 		} else {
 			job.Status, job.Resultado, job.Progresso = "pronto", res, 100
 		}

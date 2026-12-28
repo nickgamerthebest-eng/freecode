@@ -1,4 +1,4 @@
-# FreeCode — v1.7.1-beta
+# FreeCode — v1.7.2-beta
 
 ![FreeCode](assets/logo-banner.png)
 
@@ -10,10 +10,15 @@ Build/Plan com `/start`, comandos slash, conversas na lateral, voz,
 MCP e modo CLI — visual só branco, preto e cinza, animações clean, ícones
 SVG e **setup sem login obrigatório** (conta local opcional na v0.7).
 
-**Correções da v1.7.1-beta:** tela inicial reorganizada (grade alinhada,
-logo no tamanho certo, microfone sem sobrepor o enviar, chips sem
-corte) e **MCP não abre mais janelas de CMD no Windows** — todo
-comando filho roda escondido, uma instalação por vez, sem loop.
+**Correções da v1.7.2-beta:** **Fábrica de Shorts no Windows** — a
+legenda palavra por palavra não quebra mais com "Invalid argument"
+(o filtro do ffmpeg agora vai por arquivo, coordenadas em pixels e
+escape completo de acento/pontuação/%); **detecção do ffmpeg sem
+reabrir o app** (procura a cada uso nas pastas do winget/scoop/choco
+e tem botão **Procurar ffmpeg.exe**); erro do ffmpeg em português
+simples, com o detalhe técnico atrás de "ver detalhe". Inclui as
+correções da v1.7.1: tela inicial reorganizada e MCP sem abrir
+janelas de CMD no Windows.
 
 **Novidades da v1.7 (Melhorar prompt, Subagentes, Pesquisa
 2.0, Modo Code e gaps ✨):** **Prompt Enhancer** — botão na caixa de
@@ -49,7 +54,7 @@ caixa), **revisão de diff** com arquivo:linha (`/revisao`),
 **sessões paralelas** sem misturar + exportar/importar arquivo
 (`/sessoes`), **diagnósticos** LSP quando o servidor da linguagem
 está instalado e básico declarado senão. Celular (APK
-0.9.14-beta): abas leves **Melhorar** (template offline no
+0.9.15-beta): abas leves **Melhorar** (template offline no
 aparelho), **Subagentes**, **Code** e **Projeto** — rodar é no PC
 pareado, o celular acompanha e edita leve.
 
@@ -733,11 +738,11 @@ com selo visível — Plan continua sem executar.
 
 ### Downloads
 
-- **Windows**: `FreeCode-v1.7.1-beta.zip` (exe + instalador)
-- **Mac Apple Silicon (M1/M2/M3/M4)**: `FreeCode-v1.7.1-beta-mac-arm64.zip`
-- **Mac Intel**: `FreeCode-v1.7.1-beta-mac-amd64.zip`
-- **Linux**: `FreeCode-v1.7.1-beta-linux-amd64.tar.gz` ou
-  `freecode_1.7.1-beta_amd64.deb`
+- **Windows**: `FreeCode-v1.7.2-beta.zip` (exe + instalador)
+- **Mac Apple Silicon (M1/M2/M3/M4)**: `FreeCode-v1.7.2-beta-mac-arm64.zip`
+- **Mac Intel**: `FreeCode-v1.7.2-beta-mac-amd64.zip`
+- **Linux**: `FreeCode-v1.7.2-beta-linux-amd64.tar.gz` ou
+  `freecode_1.7.2-beta_amd64.deb`
 - **Android**: `FreeCode-android-beta.apk`
 - **Terminal (Windows/Linux/Mac)**: `npm install -g freecode` ou
   `npx freecode` (Node 18+, sem Go)
@@ -768,12 +773,12 @@ o servidor local.
 
 Pacotes prontos em `dist/` (gerados por `linux/build-linux.sh`):
 
-- **`FreeCode-v1.7.1-beta-linux-amd64.tar.gz`** — portátil, qualquer distro.
+- **`FreeCode-v1.7.2-beta-linux-amd64.tar.gz`** — portátil, qualquer distro.
   Extrair e rodar `./freecode`, ou `./install.sh` pra instalar pro seu
   usuário **sem sudo** (binário em `~/.local/bin`, atalho **FreeCode** no
   menu e ícone). Desinstalar: `./uninstall.sh`.
-- **`freecode_1.7.1-beta_amd64.deb`** — Ubuntu/Debian:
-  `sudo apt install ./freecode_1.7.1-beta_amd64.deb`
+- **`freecode_1.7.2-beta_amd64.deb`** — Ubuntu/Debian:
+  `sudo apt install ./freecode_1.7.2-beta_amd64.deb`
   (desinstalar: `sudo apt remove freecode`).
 - Fedora/Arch: usar o tar.gz + `install.sh`. `.rpm`/AUR/AppImage são o
   próximo passo.

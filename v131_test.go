@@ -8,8 +8,8 @@ import (
 // v1.3.1: camada de animações presente, ligada no index e respeitando
 // o interruptor (body.no-anim) e prefers-reduced-motion.
 func TestV131Animacoes(t *testing.T) {
-	if Version != "v1.7.1-beta" {
-		t.Fatalf("versão deveria ser v1.7.1-beta, veio %s", Version)
+	if Version != "v1.7.2-beta" {
+		t.Fatalf("versão deveria ser v1.7.2-beta, veio %s", Version)
 	}
 	css, err := webFS.ReadFile("web/v131.css")
 	if err != nil {

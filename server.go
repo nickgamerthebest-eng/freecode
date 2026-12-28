@@ -865,14 +865,15 @@ func (s *server) routes() http.Handler {
 	// v0.8: temas, loja, editor inteligente, Best-of-N, Modo Call, gateway, atualização
 	registerV08Routes(mux, s)
 	registerProjeto2Routes(mux, s)
-	registerV10Routes(mux, s) // v1.0: publicar, celular, spec, backup, visual
-	registerV11Routes(mux, s) // v1.1: loja de MCPs + setup de MCPs
-	registerV12Routes(mux, s) // v1.2: Infinity (estado, conectar/desconectar chave)
-	registerV13Routes(mux, s) // v1.3: Modo Jogo (Roblox Studio + Blender fácil)
-	registerV14Routes(mux, s) // v1.4: Show de Agentes (palco 2D, equipe/debate/corrida)
-	registerV15Routes(mux, s) // v1.5: Fábrica de Shorts (preto e branco, /api/fabrica/*)
-	registerV16Routes(mux, s) // v1.6: Memória, Pesquisa, Seguro, Agente 24h, /Game
-	registerV17Routes(mux, s) // v1.7: Melhorar, Subagentes, Pesquisa 2.0, Modo Code, gaps
+	registerV10Routes(mux, s)        // v1.0: publicar, celular, spec, backup, visual
+	registerV11Routes(mux, s)        // v1.1: loja de MCPs + setup de MCPs
+	registerV12Routes(mux, s)        // v1.2: Infinity (estado, conectar/desconectar chave)
+	registerV13Routes(mux, s)        // v1.3: Modo Jogo (Roblox Studio + Blender fácil)
+	registerV14Routes(mux, s)        // v1.4: Show de Agentes (palco 2D, equipe/debate/corrida)
+	registerV15Routes(mux, s)        // v1.5: Fábrica de Shorts (preto e branco, /api/fabrica/*)
+	registerV172FFmpegRoutes(mux, s) // v1.7.2: detecção/procurar ffmpeg sem reabrir
+	registerV16Routes(mux, s)        // v1.6: Memória, Pesquisa, Seguro, Agente 24h, /Game
+	registerV17Routes(mux, s)        // v1.7: Melhorar, Subagentes, Pesquisa 2.0, Modo Code, gaps
 
 	mux.HandleFunc("/api/reset", func(w http.ResponseWriter, r *http.Request) {
 		s.historyMu.Lock()

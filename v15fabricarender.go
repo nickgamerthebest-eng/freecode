@@ -24,8 +24,8 @@ import (
 )
 
 func fabFFmpegPath() string {
-	p, _ := exec.LookPath("ffmpeg")
-	return p
+	// v1.7.2: detecção a cada uso (salvo/PATH/pastas comuns), sem reabrir
+	return findFFmpeg()
 }
 
 func fabFonteArquivo() string {
@@ -286,8 +286,8 @@ func fabNarrar(ctx context.Context, texto, dir string) (string, string) {
 }
 
 func fabDuracaoAudio(caminho string) float64 {
-	ffprobe, err := exec.LookPath("ffprobe")
-	if err != nil {
+	ffprobe := findFFprobe()
+	if ffprobe == "" {
 		return 0
 	}
 	out, err := hiddenCmd(ffprobe, "-v", "error", "-show_entries", "format=duration",
@@ -331,21 +331,11 @@ func fabTemposPalavras(roteiro string, total float64) []fabPalavraTempo {
 }
 
 func fabEscaparDrawtext(s string) string {
-	r := strings.NewReplacer("\\", "\\\\", "'", "\\'", ":", "\\:", "%", "\\%")
-	return r.Replace(s)
+	return escaparTextoDrawtext(s)
 }
 
 func fabRodarFFmpeg(ctx context.Context, args ...string) error {
-	cmd := hiddenCmdContext(ctx, fabFFmpegPath(), args...)
-	saida, err := cmd.CombinedOutput()
-	if err != nil {
-		trecho := string(saida)
-		if len(trecho) > 600 {
-			trecho = trecho[len(trecho)-600:]
-		}
-		return fmt.Errorf("ffmpeg falhou: %s", strings.TrimSpace(trecho))
-	}
-	return nil
+	return rodarFFmpegSimples(ctx, args...)
 }
 
 type fabOpcoesRender struct {
@@ -356,7 +346,7 @@ type fabOpcoesRender struct {
 
 func fabRenderizarShort(ctx context.Context, p fabPacote, dir string, op fabOpcoesRender, progresso func(int, string)) (map[string]any, error) {
 	if fabFFmpegPath() == "" {
-		return nil, fmt.Errorf("ffmpeg não encontrado neste PC — instale o ffmpeg (Windows: winget install ffmpeg; Mac: brew install ffmpeg; Linux: sudo apt install ffmpeg) e abra de novo")
+		return nil, fmt.Errorf("ffmpeg não encontrado neste PC — instale pelo botão guiado ou aponte o ffmpeg.exe em \"Procurar ffmpeg\"; não precisa reabrir o FreeCode")
 	}
 	if op.Largura == 0 {
 		op.Largura, op.Altura = 1080, 1920
@@ -412,10 +402,14 @@ func fabRenderizarShort(ctx context.Context, p fabPacote, dir string, op fabOpco
 			op.Largura, op.Altura, op.Largura, op.Altura, op.Largura*46/100,
 			op.Largura*8/100, i, op.Altura*52/100)
 		_ = cena
-		if err := fabRodarFFmpeg(ctx, "-y", "-loop", "1", "-t", fmt.Sprint(durCena), "-i", bg,
-			"-loop", "1", "-t", fmt.Sprint(durCena), "-i", ch,
-			"-filter_complex", filtro, "-map", "[v]", "-r", "30",
-			"-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "veryfast", seg); err != nil {
+		// v1.7.2: filtro por arquivo, nunca na linha de comando (Windows)
+		if err := rodarFFmpegFiltroArquivo(ctx, tmp, filtro, func(filtroArgs []string) []string {
+			args := []string{"-y", "-loop", "1", "-t", fmt.Sprint(durCena), "-i", bg,
+				"-loop", "1", "-t", fmt.Sprint(durCena), "-i", ch}
+			args = append(args, filtroArgs...)
+			return append(args, "-map", "[v]", "-r", "30",
+				"-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "veryfast", seg)
+		}); err != nil {
 			return nil, err
 		}
 		segmentos = append(segmentos, seg)
@@ -441,11 +435,8 @@ func fabRenderizarShort(ctx context.Context, p fabPacote, dir string, op fabOpco
 		return nil, err
 	}
 
-	// legenda palavra por palavra + título
-	fonteArg := ""
-	if fonte != "" {
-		fonteArg = "fontfile='" + strings.ReplaceAll(fonte, "\\", "/") + "':"
-	}
+	// legenda palavra por palavra + título (v1.7.2: pixels calculados,
+	// sem h*0.78; filtro vai por arquivo)
 	var filtros []string
 	// título em até 2 linhas curtas, nunca cortado nas bordas
 	linhasTitulo := []string{}
@@ -465,28 +456,32 @@ func fabRenderizarShort(ctx context.Context, p fabPacote, dir string, op fabOpco
 		linhasTitulo = append(linhasTitulo, linhaAtual)
 	}
 	for i, linha := range linhasTitulo {
-		filtros = append(filtros, fmt.Sprintf("drawtext=%stext='%s':fontcolor=white:fontsize=%d:x=(w-text_w)/2:y=h*0.05+%d:box=1:boxcolor=black@0.5:boxborderw=14",
-			fonteArg, fabEscaparDrawtext(linha), op.Largura/18, i*op.Largura/13))
+		filtros = append(filtros, drawtextLegenda(fonte, linha, "white",
+			op.Largura/18, op.Largura, op.Altura*5/100+i*op.Largura/13, 0, 0, false))
 	}
+	legendaY := op.Altura * 78 / 100 // 1497 num Short 1080x1920
 	for _, pt := range fabTemposPalavras(p.Roteiro, duracao) {
-		filtros = append(filtros, fmt.Sprintf("drawtext=%stext='%s':fontcolor=yellow:fontsize=%d:x=(w-text_w)/2:y=h*0.78:box=1:boxcolor=black@0.6:boxborderw=14:enable='between(t,%.3f,%.3f)'",
-			fonteArg, fabEscaparDrawtext(strings.ToUpper(pt.Palavra)), op.Largura/13, pt.Inicio, pt.Fim))
+		filtros = append(filtros, drawtextLegenda(fonte, strings.ToUpper(pt.Palavra), "yellow",
+			op.Largura/13, op.Largura, legendaY, pt.Inicio, pt.Fim, true))
 	}
 
 	saida := filepath.Join(dir, "short.mp4")
-	args := []string{"-y", "-i", junto}
+	filtroFinal := "[0:v]" + strings.Join(filtros, ",") + "[v];"
+	entradas := []string{"-y", "-i", junto}
 	if voz != "" {
-		args = append(args, "-i", voz, "-i", musica,
-			"-filter_complex", "[0:v]"+strings.Join(filtros, ",")+"[v];[1:a]volume=1.0[voz];[2:a]volume=0.22[mus];[voz][mus]amix=inputs=2:duration=first:dropout_transition=0[a]",
-			"-map", "[v]", "-map", "[a]")
+		entradas = append(entradas, "-i", voz, "-i", musica)
+		filtroFinal += "[1:a]volume=1.0[voz];[2:a]volume=0.22[mus];[voz][mus]amix=inputs=2:duration=first:dropout_transition=0[a]"
 	} else {
-		args = append(args, "-i", musica,
-			"-filter_complex", "[0:v]"+strings.Join(filtros, ",")+"[v];[1:a]volume=0.5[a]",
-			"-map", "[v]", "-map", "[a]")
+		entradas = append(entradas, "-i", musica)
+		filtroFinal += "[1:a]volume=0.5[a]"
 	}
-	args = append(args, "-t", fmt.Sprint(duracao), "-c:v", "libx264", "-pix_fmt", "yuv420p",
-		"-preset", "veryfast", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", saida)
-	if err := fabRodarFFmpeg(ctx, args...); err != nil {
+	if err := rodarFFmpegFiltroArquivo(ctx, tmp, filtroFinal, func(filtroArgs []string) []string {
+		args := append([]string{}, entradas...)
+		args = append(args, filtroArgs...)
+		return append(args, "-map", "[v]", "-map", "[a]",
+			"-t", fmt.Sprint(duracao), "-c:v", "libx264", "-pix_fmt", "yuv420p",
+			"-preset", "veryfast", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", saida)
+	}); err != nil {
 		return nil, err
 	}
 
@@ -529,9 +524,12 @@ func fabCompilar(ctx context.Context, videos []string, saida string, progresso f
 		parte := filepath.Join(tmp, fmt.Sprintf("parte%d.mp4", i))
 		filtro := "[0:v]split[a][b];[a]scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,boxblur=24[bg];" +
 			"[b]scale=-2:1080[fg];[bg][fg]overlay=(W-w)/2:0[v]"
-		if err := fabRodarFFmpeg(ctx, "-y", "-i", v, "-filter_complex", filtro,
-			"-map", "[v]", "-map", "0:a?", "-r", "30", "-c:v", "libx264", "-pix_fmt", "yuv420p",
-			"-preset", "veryfast", "-c:a", "aac", "-b:a", "160k", "-ar", "44100", parte); err != nil {
+		if err := rodarFFmpegFiltroArquivo(ctx, tmp, filtro, func(filtroArgs []string) []string {
+			args := []string{"-y", "-i", v}
+			args = append(args, filtroArgs...)
+			return append(args, "-map", "[v]", "-map", "0:a?", "-r", "30", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+				"-preset", "veryfast", "-c:a", "aac", "-b:a", "160k", "-ar", "44100", parte)
+		}); err != nil {
 			return err
 		}
 		partes = append(partes, parte)

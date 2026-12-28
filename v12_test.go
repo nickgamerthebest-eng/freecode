@@ -88,8 +88,8 @@ func v12OK(w http.ResponseWriter) {
 }
 
 func TestV12VersionCatalogTiersCerebras(t *testing.T) {
-	if Version != "v1.7.1-beta" {
-		t.Fatalf("versão deveria ser v1.7.1-beta, veio %s", Version)
+	if Version != "v1.7.2-beta" {
+		t.Fatalf("versão deveria ser v1.7.2-beta, veio %s", Version)
 	}
 	readyByProv := map[string]int{}
 	for _, m := range Catalog {
@@ -504,7 +504,7 @@ func TestV12StateShape(t *testing.T) {
 	if strings.Contains(raw, "nvapi-segredo-total") {
 		t.Fatalf("state vazou chave")
 	}
-	if state["version"] != "v1.7.1-beta" || state["readyModels"] != float64(25) ||
+	if state["version"] != "v1.7.2-beta" || state["readyModels"] != float64(25) ||
 		state["totalSources"] != float64(15) || state["connectedKeyProviders"] != float64(1) {
 		t.Fatalf("state topo errado: %s", raw)
 	}

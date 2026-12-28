@@ -11,8 +11,8 @@ comando e fallback Infinity/free declarado.
 ## Jeito rápido (sem instalar nada)
 
 ```bash
-tar xzf FreeCode-v1.7.1-beta-linux-amd64.tar.gz
-cd FreeCode-v1.7.1-beta-linux-amd64
+tar xzf FreeCode-v1.7.2-beta-linux-amd64.tar.gz
+cd FreeCode-v1.7.2-beta-linux-amd64
 ./freecode
 ```
 
@@ -46,13 +46,13 @@ freecode
 
 Ou sem instalar: `npx freecode`. Na primeira vez o comando baixa o binário
 oficial (~5 MB) da release no GitHub, confere o SHA-256 e guarda em
-`~/.freecode/bin/v1.7.1-beta/`; depois reaproveita o cache.
+`~/.freecode/bin/v1.7.2-beta/`; depois reaproveita o cache.
 `freecode --atualizar` baixa de novo.
 
 ## Ubuntu / Debian (.deb)
 
 ```bash
-sudo apt install ./freecode_1.7.1-beta_amd64.deb
+sudo apt install ./freecode_1.7.2-beta_amd64.deb
 ```
 
 Instala em `/usr/local/bin/freecode` com atalho no menu e ícone.

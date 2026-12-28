@@ -100,7 +100,7 @@ func TestV171KillTreeMataFilhos(t *testing.T) {
 }
 
 func TestV171VersaoEGuiInicial(t *testing.T) {
-	if Version != "v1.7.1-beta" {
+	if Version != "v1.7.2-beta" {
 		t.Fatalf("versão %s", Version)
 	}
 	for _, f := range []string{"web/v171.css", "web/v171.js"} {
