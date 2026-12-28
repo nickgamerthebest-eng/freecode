@@ -74,7 +74,10 @@
          ${S.vconfirm ? `<div class="v13-row" style="margin-top:10px">
            <button type="button" class="v13-btn primary" data-vact="install-yes">Aprovar e instalar</button>
            <button type="button" class="v13-btn" data-vact="install-no">Cancelar</button></div>`
-         : `<div class="v13-row" style="margin-top:10px"><button type="button" class="v13-btn primary" data-vact="install">Instalar o ffmpeg guiado</button></div>`}
+         : `<div class="v13-row" style="margin-top:10px"><button type="button" class="v13-btn primary" data-vact="install">Instalar o ffmpeg guiado</button>
+           <button type="button" class="v13-btn" data-vact="ffmpeg-procurar">Procurar ffmpeg.exe</button>
+           <button type="button" class="v13-btn" data-vact="ffmpeg-rever">Já instalei, procurar de novo</button></div>
+           <p>Não precisa fechar e reabrir o FreeCode: ele procura de novo a cada uso.</p>`}
          </div></div>`;
     const editFields = S.vkind === "editar" ? `
       <label class="v13-label">Caminho do vídeo (um por linha pra juntar vários)
@@ -102,7 +105,7 @@
         ${job.status === "rodando" ? `<button type="button" class="v13-btn" data-vact="cancel">Cancelar</button>` : ""}</div>
         <div class="v13-bar"><div style="width:${Number(job.progress) || 0}%"></div></div>
         <p class="v13-tools">${esc(job.step || "")}${job.voice ? " · Voz: " + esc(job.voice) : ""}${job.duration ? " · " + Number(job.duration).toFixed(1) + "s" : ""}</p>
-        ${job.error ? `<div class="v13-problem">${ic("alert", "sm")}<div><b>Deu erro</b><p>${esc(job.error)}</p></div></div>` : ""}
+        ${job.error ? `<div class="v13-problem">${ic("alert", "sm")}<div><b>Deu erro</b><p>${esc(job.error)}</p>${job.errorDetail ? `<details><summary>ver detalhe</summary><pre>${esc(job.errorDetail)}</pre></details>` : ""}</div></div>` : ""}
         ${job.status === "pronto" && job.output ? `
           <video class="v13-preview" controls preload="metadata" src="/api/v13/video/file?name=${encodeURIComponent(String(job.output).split(/[\\/]/).pop())}"></video>
           <p class="v13-tools">Arquivo: <code>${esc(job.output)}</code>${job.thumb ? `<br>Thumbnail: <code>${esc(job.thumb)}</code>` : ""}${job.srt ? `<br>Legenda .srt: <code>${esc(job.srt)}</code>` : ""}</p>` : ""}
@@ -136,6 +139,15 @@
       try {
         const r = await api("/api/v13/video/install-ffmpeg", { approved: true });
         S.msg = { ok: !!r.ok, text: r.message || r.error || "Pronto." };
+      } catch (e) { S.msg = { ok: false, text: e.message }; }
+      return load();
+    }
+    if (action === "ffmpeg-rever") return load();
+    if (action === "ffmpeg-procurar") {
+      S.msg = { ok: true, text: "Abrindo o seletor de arquivo…" }; render();
+      try {
+        const r = await api("/api/ffmpeg/procurar", { caminho: "" });
+        S.msg = { ok: true, text: r.message || "ffmpeg pronto!" };
       } catch (e) { S.msg = { ok: false, text: e.message }; }
       return load();
     }

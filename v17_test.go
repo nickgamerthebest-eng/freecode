@@ -42,14 +42,14 @@ func v17Req(t *testing.T, mux *http.ServeMux, method, path, body string) (int, m
 }
 
 func TestV17VersaoESaude(t *testing.T) {
-	if Version != "v1.7.1-beta" {
-		t.Fatalf("versão deveria ser v1.7.1-beta, veio %s", Version)
+	if Version != "v1.7.2-beta" {
+		t.Fatalf("versão deveria ser v1.7.2-beta, veio %s", Version)
 	}
 	s, _ := v17TestServer(t)
 	mux := http.NewServeMux()
 	registerV17Routes(mux, s)
 	code, out := v17Req(t, mux, "GET", "/api/v17/saude", "")
-	if code != 200 || out["versao"] != "v1.7.1-beta" {
+	if code != 200 || out["versao"] != "v1.7.2-beta" {
 		t.Fatalf("saúde v17: %d %v", code, out)
 	}
 }

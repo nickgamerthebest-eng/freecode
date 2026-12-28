@@ -44,6 +44,7 @@
     painel: null, conexoes: null, avisoConexoes: "",
     agentes: null, agenteRuns: null, avisoAgentes: "", pollAgentes: null,
     customNome: "", customComando: "", customArgumentos: "run {prompt}",
+    ffmpeg: null, ffmpegCaminho: "", avisoFFmpeg: "",
   };
   const session = () => { try { return localStorage.getItem("fc-session") || ""; } catch { return ""; } };
 
@@ -68,6 +69,10 @@
   }
 
   /* ---------- carregamentos ---------- */
+  async function loadFFmpeg() {
+    try { S.ffmpeg = await api("/api/ffmpeg/status"); } catch { S.ffmpeg = null; }
+    render();
+  }
   async function loadModos() {
     try { S.modos = arr(await api("/api/fabrica/modos")); S.err = null; }
     catch (e) { S.err = e.message; }
@@ -115,7 +120,7 @@
     }
   }
   function loadTab() {
-    if (S.tab === "criar" && !S.modos) loadModos();
+    if (S.tab === "criar") { if (!S.modos) loadModos(); if (!S.ffmpeg) loadFFmpeg(); }
     if (S.tab === "shorts") loadJobs();
     if (S.tab === "skills") loadSkills();
     if (S.tab === "youtube") loadYT();
@@ -156,7 +161,20 @@
           <p class="v15-fonte">Cenas: ${arr(S.previa.cenas).map(esc).join(" → ")} · Fonte do roteiro: ${esc(S.previa.fonte)}</p>
           ${S.previa.fonteEtapas ? `<p class="v15-fonte">${Object.entries(S.previa.fonteEtapas).map(([k, v]) => esc(k) + ": " + esc(v)).join(" · ")}</p>` : ""}
           ${arr(S.previa.logAgentes).length ? `<pre class="v15-log">${arr(S.previa.logAgentes).map(esc).join("\n")}</pre>` : ""}</div>` : ""}
-        <p class="v15-honest">Sem IA disponível, o roteiro sai do template offline do modo (a fonte é sempre declarada). Renderizar precisa do ffmpeg neste PC; sem ele, a fila avisa o erro com o comando de instalação.</p>
+        ${S.ffmpeg && !S.ffmpeg.ffmpeg ? `<div class="v15-problem"><b>Falta o ffmpeg (o motor do vídeo)</b>
+          <p>${esc(S.ffmpeg.guia || "")}</p>
+          <p>Instalar: <code>${esc((S.ffmpeg.install && S.ffmpeg.install.commandLine) || "")}</code></p>
+          <div class="v15-row wrap" style="margin-top:10px">
+            <button type="button" class="v15-btn primary" data-act="ffmpeg-procurar">Procurar ffmpeg.exe</button>
+            <button type="button" class="v15-btn" data-act="ffmpeg-rever">Já instalei, procurar de novo</button>
+          </div>
+          <label class="v15-label" style="margin-top:10px">Ou cole o caminho do ffmpeg.exe
+            <input type="text" id="v15-ffmpeg-caminho" placeholder="C:\\ffmpeg\\bin\\ffmpeg.exe" value="${esc(S.ffmpegCaminho)}"></label>
+          <div class="v15-row wrap"><button type="button" class="v15-btn" data-act="ffmpeg-apontar">Usar este caminho</button></div>
+          ${S.avisoFFmpeg ? `<p class="v15-muted">${esc(S.avisoFFmpeg)}</p>` : ""}
+        </div>` : ""}
+        ${S.ffmpeg && S.ffmpeg.ffmpeg && S.avisoFFmpeg ? `<p class="v15-muted">${esc(S.avisoFFmpeg)}</p>` : ""}
+        <p class="v15-honest">Sem IA disponível, o roteiro sai do template offline do modo (a fonte é sempre declarada). Renderizar precisa do ffmpeg neste PC; ele é procurado de novo a cada uso, sem reabrir o FreeCode.</p>
       </div>`;
   }
 
@@ -184,7 +202,7 @@
           ${j.pacote && j.pacote.fonte ? `<div class="v15-muted">Fonte do roteiro: ${esc(j.pacote.fonte)}</div>` : ""}
           ${j.pacote && j.pacote.fonteEtapas ? `<div class="v15-muted">${Object.entries(j.pacote.fonteEtapas).map(([k, v]) => esc(k) + ": " + esc(v)).join(" · ")}</div>` : ""}
           ${j.pacote && arr(j.pacote.logAgentes).length ? `<details><summary class="v15-muted">Log dos agentes</summary><pre class="v15-log">${arr(j.pacote.logAgentes).map(esc).join("\n")}</pre></details>` : ""}
-          ${j.erro ? `<div class="v15-erro">${esc(j.erro)}</div>` : ""}
+          ${j.erro ? `<div class="v15-erro">${esc(j.erro)}${j.erroDetalhe ? `<details style="margin-top:6px"><summary>ver detalhe</summary><pre class="v15-log">${esc(j.erroDetalhe)}</pre></details>` : ""}</div>` : ""}
           ${j.youtube ? `<div><a href="${esc(j.youtube)}" target="_blank" rel="noopener">${esc(j.youtube)}</a></div>` : ""}
           ${j.status === "pronto" ? `<div class="v15-row wrap" style="margin-top:12px">
             <label class="v15-check"><input type="checkbox" class="v15-compilar" value="${esc(j.id)}" ${S.compilar.has(j.id) ? "checked" : ""}> compilar</label>
@@ -419,7 +437,7 @@
       const el = $(id);
       if (el) el.addEventListener(ev, () => { S[key] = el.type === "checkbox" ? el.checked : el.value; });
     };
-    bind("v15-tema", "tema"); bind("v15-roteiro", "roteiro");
+    bind("v15-tema", "tema"); bind("v15-roteiro", "roteiro"); bind("v15-ffmpeg-caminho", "ffmpegCaminho");
     bind("v15-usar-ia", "usarIA", "change");
     bind("v15-yt-client-id", "ytClientId"); bind("v15-yt-client-secret", "ytClientSecret");
     bind("v15-agendar", "agendarPara", "change");
@@ -496,6 +514,16 @@
       return enfileirar(temas.map((t) => ({ ...base, tema: t, roteiro: "" })));
     }
     if (action === "recarregar-jobs") return loadJobs();
+    if (action === "ffmpeg-rever") { S.ffmpeg = null; S.avisoFFmpeg = "Procurando de novo…"; render(); return loadFFmpeg(); }
+    if (action === "ffmpeg-procurar" || action === "ffmpeg-apontar") {
+      S.avisoFFmpeg = action === "ffmpeg-procurar" ? "Abrindo o seletor de arquivo…" : "Conferindo o caminho…"; render();
+      try {
+        const r = await api("/api/ffmpeg/procurar", { caminho: action === "ffmpeg-apontar" ? S.ffmpegCaminho.trim() : "" });
+        S.avisoFFmpeg = r.message || "ffmpeg pronto!";
+        S.ffmpeg = null; await loadFFmpeg();
+      } catch (e) { S.avisoFFmpeg = e.message; render(); }
+      return;
+    }
     if (action === "compilar") {
       const ids = [...S.compilar];
       if (ids.length < 2) { S.avisoCompilar = "Marque pelo menos 2 Shorts prontos."; return render(); }
