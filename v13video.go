@@ -67,7 +67,7 @@ func defaultVideoTTS(ctx context.Context, text, outBase string) (string, string,
 	if uvx, err := exec.LookPath("uvx"); err == nil {
 		out := outBase + ".mp3"
 		cctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
-		cmd := exec.CommandContext(cctx, uvx, "edge-tts", "--voice", "pt-BR-FranciscaNeural",
+		cmd := hiddenCmdContext(cctx, uvx, "edge-tts", "--voice", "pt-BR-FranciscaNeural",
 			"--text", text, "--write-media", out)
 		err := cmd.Run()
 		cancel()
@@ -87,7 +87,7 @@ func defaultVideoTTS(ctx context.Context, text, outBase string) (string, string,
 				{"-o", out, text},
 			} {
 				cctx, cancel := context.WithTimeout(ctx, time.Minute)
-				err := exec.CommandContext(cctx, say, args...).Run()
+				err := hiddenCmdContext(cctx, say, args...).Run()
 				cancel()
 				if err == nil {
 					if st, serr := os.Stat(out); serr == nil && st.Size() > 1000 {
@@ -101,7 +101,7 @@ func defaultVideoTTS(ctx context.Context, text, outBase string) (string, string,
 		if p, err := exec.LookPath(name); err == nil {
 			out := outBase + ".wav"
 			cctx, cancel := context.WithTimeout(ctx, time.Minute)
-			err := exec.CommandContext(cctx, p, "-v", "pt-br", "-s", "165", "-w", out, text).Run()
+			err := hiddenCmdContext(cctx, p, "-v", "pt-br", "-s", "165", "-w", out, text).Run()
 			cancel()
 			if err == nil {
 				if st, serr := os.Stat(out); serr == nil && st.Size() > 1000 {
@@ -118,7 +118,7 @@ func probeDuration(path string) float64 {
 	if ffprobe == "" {
 		return 0
 	}
-	out, err := exec.Command(ffprobe, "-v", "error", "-show_entries", "format=duration",
+	out, err := hiddenCmd(ffprobe, "-v", "error", "-show_entries", "format=duration",
 		"-of", "default=noprint_wrappers=1:nokey=1", path).Output()
 	if err != nil {
 		return 0
@@ -383,7 +383,7 @@ func renderGenerated(ctx context.Context, job *videoJob, kind, title, script str
 		"-map", "0:v", "-map", "1:a",
 		"-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p",
 		"-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", out)
-	cmd := exec.CommandContext(ctx, ffmpeg, args...)
+	cmd := hiddenCmdContext(ctx, ffmpeg, args...)
 	if outBytes, err := cmd.CombinedOutput(); err != nil {
 		if ctx.Err() != nil {
 			return ctx.Err()
@@ -404,7 +404,7 @@ func renderGenerated(ctx context.Context, job *videoJob, kind, title, script str
 			"-vf", fmt.Sprintf("drawtext=%stext='%s':fontcolor=white:fontsize=84:x=(w-text_w)/2:y=(h-text_h)/2:box=1:boxcolor=black@0.45:boxborderw=24",
 				fontArg, drawtextEscape(title)),
 			"-frames:v", "1", thumb}
-		if err := exec.CommandContext(ctx, ffmpeg, targs...).Run(); err == nil {
+		if err := hiddenCmdContext(ctx, ffmpeg, targs...).Run(); err == nil {
 			job.Thumb = thumb
 		}
 	}
@@ -483,7 +483,7 @@ func renderEdit(ctx context.Context, job *videoJob, in videoGenerateInput) error
 		args = append(args, "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-c:a", "aac")
 	}
 	args = append(args, out)
-	cmd := exec.CommandContext(ctx, ffmpeg, args...)
+	cmd := hiddenCmdContext(ctx, ffmpeg, args...)
 	if outBytes, err := cmd.CombinedOutput(); err != nil {
 		if ctx.Err() != nil {
 			return ctx.Err()
@@ -569,7 +569,7 @@ func registerV13VideoRoutes(mux *http.ServeMux, s *server) {
 		parts := strings.Fields(guide["commandLine"].(string))
 		ctx, cancel := context.WithTimeout(r.Context(), 10*time.Minute)
 		defer cancel()
-		out, err := exec.CommandContext(ctx, parts[0], parts[1:]...).CombinedOutput()
+		out, err := hiddenCmdContext(ctx, parts[0], parts[1:]...).CombinedOutput()
 		text := strings.TrimSpace(string(out))
 		if len(text) > 1500 {
 			text = text[len(text)-1500:]

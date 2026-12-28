@@ -10,8 +10,8 @@ import (
 // Gatekeeper honesto, lançador npm reconhecendo darwin e janela
 // própria no Mac (window_darwin.go).
 func TestV132Mac(t *testing.T) {
-	if Version != "v1.4.0-beta" {
-		t.Fatalf("versão deveria ser v1.4.0-beta, veio %s", Version)
+	if Version != "v1.7.1-beta" {
+		t.Fatalf("versão deveria ser v1.7.1-beta, veio %s", Version)
 	}
 	leiame, err := os.ReadFile("mac/LEIAME-MAC.md")
 	if err != nil {

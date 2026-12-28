@@ -65,8 +65,8 @@ func startShow(t *testing.T, cfg *Config, mode string, n int) *showMission {
 }
 
 func TestV14VersionAndRoster(t *testing.T) {
-	if Version != "v1.4.0-beta" {
-		t.Fatalf("versão deveria ser v1.4.0-beta, veio %s", Version)
+	if Version != "v1.7.1-beta" {
+		t.Fatalf("versão deveria ser v1.7.1-beta, veio %s", Version)
 	}
 	cfg := showTestCfg(t)
 	roster := showRoster(cfg)

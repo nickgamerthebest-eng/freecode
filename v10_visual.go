@@ -132,7 +132,7 @@ func captureVisual(cfg *Config, title, phase, htmlText string) (visualCapture, e
 		pngPath := filepath.Join(visualDir(), id+".png")
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
-		cmd := exec.CommandContext(ctx, browser,
+		cmd := hiddenCmdContext(ctx, browser,
 			"--headless=new", "--disable-gpu", "--no-sandbox", "--hide-scrollbars",
 			"--window-size=1280,800", "--screenshot="+pngPath,
 			"file://"+filepath.ToSlash(target))

@@ -179,9 +179,9 @@ var mcpCatalogDefs = []mcpCatalogDef{
 		Description: "A IA cria e mexe em modelos 3D dentro do Blender aberto: objetos, materiais, cena e exportação.",
 		Category:    "Jogos",
 		Command:     "uvx", Args: []string{"mcp-for-blender"},
-		Source:      "https://github.com/ahujasid/mcp-for-blender",
-		Note:        "Projeto de terceiros (não é oficial do Blender). Precisa do Blender 3.0+ aberto com o addon MCP for Blender ligado (porta 9876, só no seu PC). Use o assistente Fazer jogo pra instalar o addon guiado.",
-		ReqIDs:      []string{"uvx", "blender", "blender-addon"},
+		Source: "https://github.com/ahujasid/mcp-for-blender",
+		Note:   "Projeto de terceiros (não é oficial do Blender). Precisa do Blender 3.0+ aberto com o addon MCP for Blender ligado (porta 9876, só no seu PC). Use o assistente Fazer jogo pra instalar o addon guiado.",
+		ReqIDs: []string{"uvx", "blender", "blender-addon"},
 	},
 	{
 		ID: "roblox-studio", Name: "Roblox Studio (oficial)",
@@ -332,7 +332,7 @@ func runVersionCmd(name string, args ...string) string {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
-	out, _ := exec.CommandContext(ctx, path, args...).CombinedOutput()
+	out, _ := hiddenCmdContext(ctx, path, args...).CombinedOutput()
 	return strings.TrimSpace(string(out))
 }
 
@@ -723,7 +723,13 @@ func catalogEntryView(cfg *Config, def *mcpCatalogDef) map[string]any {
 // installCatalogMCP configura (templates resolvidos), salva e tenta
 // testar. Requisito faltando não impede: volta em missing + erro.
 // Pressupõe aprovação já conferida por quem chamou.
+// mcpInstallMu: uma instalação por vez — clique duplo/poll nunca
+// dispara dois npx/uvx ao mesmo tempo.
+var mcpInstallMu sync.Mutex
+
 func installCatalogMCP(cfg *Config, id string, env map[string]string) map[string]any {
+	mcpInstallMu.Lock()
+	defer mcpInstallMu.Unlock()
 	def := mcpCatalogByID(id)
 	if def == nil {
 		return map[string]any{"ok": false, "id": id, "installed": false,

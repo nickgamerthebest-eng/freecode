@@ -7,8 +7,8 @@ import (
 
 // v1.3.0: spec com menos de 6 seções avisa quais faltam; completa não avisa.
 func TestSpecWarningV123(t *testing.T) {
-	if Version != "v1.4.0-beta" {
-		t.Fatalf("versão deveria ser v1.4.0-beta, veio %s", Version)
+	if Version != "v1.7.1-beta" {
+		t.Fatalf("versão deveria ser v1.7.1-beta, veio %s", Version)
 	}
 	partial := specDoc{Exists: true, Sections: []specSection{
 		{Title: "Objetivo"}, {Title: "Arquivos"}, {Title: "Passos"}, {Title: "Riscos"},

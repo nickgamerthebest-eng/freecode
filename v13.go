@@ -71,9 +71,9 @@ func defaultProcessRunning(names ...string) bool {
 	var out []byte
 	var err error
 	if runtime.GOOS == "windows" {
-		out, err = exec.CommandContext(ctx, "tasklist", "/FO", "CSV", "/NH").Output()
+		out, err = hiddenCmdContext(ctx, "tasklist", "/FO", "CSV", "/NH").Output()
 	} else {
-		out, err = exec.CommandContext(ctx, "ps", "-eo", "comm=").Output()
+		out, err = hiddenCmdContext(ctx, "ps", "-eo", "comm=").Output()
 	}
 	if err != nil {
 		return false
@@ -237,7 +237,7 @@ func defaultBlenderAddonInstall() (string, error) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
-	out, err := exec.CommandContext(ctx, uvx, "mcp-for-blender", "install-addon").CombinedOutput()
+	out, err := hiddenCmdContext(ctx, uvx, "mcp-for-blender", "install-addon").CombinedOutput()
 	text := strings.TrimSpace(string(out))
 	if len(text) > 2000 {
 		text = text[len(text)-2000:]

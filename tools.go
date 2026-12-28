@@ -216,6 +216,9 @@ func runBuiltinTool(name string, args map[string]any, env *toolEnv) string {
 		if !approve(ApprovalRequest{Kind: "write", Title: "Escrever arquivo " + filepath.Base(abs), Detail: detail, Inside: inside, Diff: diff, Path: abs}) {
 			return "Usuário NEGOU a escrita do arquivo. Não tente de novo sem ele pedir."
 		}
+		if bloqueio, _ := v17HooksGate(env, "antes-editar", "escrever "+abs); bloqueio != "" {
+			return bloqueio
+		}
 		env.checkpoint.record(abs)
 		if err := os.MkdirAll(filepath.Dir(abs), 0o755); err != nil {
 			return "Erro: " + err.Error()
@@ -225,7 +228,8 @@ func runBuiltinTool(name string, args map[string]any, env *toolEnv) string {
 		}
 		env.notifyFileWritten(abs)
 		env.emit(AgentEvent{Type: "diff", Title: filepath.Base(abs), Detail: diffSummary(diff), Diff: diff, Path: abs})
-		return fmt.Sprintf("Arquivo escrito: %s (%d bytes, %s). Checkpoint guardado: dá pra desfazer com /undo.", abs, len(content), diffSummary(diff))
+		_, relHooks := v17HooksGate(env, "depois-editar", "escreveu "+abs)
+		return fmt.Sprintf("Arquivo escrito: %s (%d bytes, %s). Checkpoint guardado: dá pra desfazer com /undo.%s", abs, len(content), diffSummary(diff), relHooks)
 
 	case "edit_file":
 		abs, inside := resolvePath(project, get("path"))
@@ -260,16 +264,26 @@ func runBuiltinTool(name string, args map[string]any, env *toolEnv) string {
 		if !approve(ApprovalRequest{Kind: "edit", Title: "Editar arquivo " + filepath.Base(abs), Detail: detail, Inside: inside, Diff: diff, Path: abs}) {
 			return "Usuário NEGOU a edição. Não tente de novo sem ele pedir."
 		}
+		if bloqueio, _ := v17HooksGate(env, "antes-editar", "editar "+abs); bloqueio != "" {
+			return bloqueio
+		}
 		env.checkpoint.record(abs)
 		if err := os.WriteFile(abs, []byte(updated), 0o644); err != nil {
 			return "Erro: " + err.Error()
 		}
 		env.notifyFileWritten(abs)
 		env.emit(AgentEvent{Type: "diff", Title: filepath.Base(abs), Detail: diffSummary(diff), Diff: diff, Path: abs})
-		return "Arquivo editado: " + abs + " (" + diffSummary(diff) + "). Checkpoint guardado: /undo desfaz."
+		_, relHooks := v17HooksGate(env, "depois-editar", "editou "+abs)
+		return "Arquivo editado: " + abs + " (" + diffSummary(diff) + "). Checkpoint guardado: /undo desfaz." + relHooks
 
 	case "run_command":
 		cmdStr := get("command")
+		ehTeste := v17EhComandoTeste(cmdStr)
+		if ehTeste {
+			if bloqueio, _ := v17HooksGate(env, "antes-testar", "comando: "+cmdStr); bloqueio != "" {
+				return bloqueio
+			}
+		}
 		if !approve(ApprovalRequest{Kind: "command", Title: "Rodar comando", Detail: cmdStr + "\n\n(pasta: " + project + ")", Inside: true}) {
 			return "Usuário NEGOU o comando. Não tente de novo sem ele pedir."
 		}
@@ -277,9 +291,9 @@ func runBuiltinTool(name string, args map[string]any, env *toolEnv) string {
 		defer cancel()
 		var cmd *exec.Cmd
 		if runtime.GOOS == "windows" {
-			cmd = exec.CommandContext(ctx, "cmd", "/C", cmdStr)
+			cmd = hiddenCmdContext(ctx, "cmd", "/C", cmdStr)
 		} else {
-			cmd = exec.CommandContext(ctx, "sh", "-c", cmdStr)
+			cmd = hiddenCmdContext(ctx, "sh", "-c", cmdStr)
 		}
 		cmd.Dir = project
 		env.emit(AgentEvent{Type: "terminal", Text: "$ " + cmdStr})
@@ -299,6 +313,13 @@ func runBuiltinTool(name string, args map[string]any, env *toolEnv) string {
 		}
 		if strings.TrimSpace(result) == "" {
 			result = "(comando rodou sem saída)"
+		}
+		if ehTeste {
+			_, relHooks := v17HooksGate(env, "depois-testar", "comando: "+cmdStr)
+			result += relHooks
+			if err != nil {
+				v17AutomacoesBuildFalhou(project, result)
+			}
 		}
 		return result
 	}

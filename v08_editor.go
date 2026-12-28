@@ -243,7 +243,7 @@ func runFormatter(name string, args []string, content string) (string, error) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, path, args...)
+	cmd := hiddenCmdContext(ctx, path, args...)
 	cmd.Stdin = strings.NewReader(content)
 	out, err := cmd.Output()
 	if err != nil || len(out) == 0 {
@@ -302,7 +302,7 @@ func editorDiagnostics(cfg *Config, path, content string, runTools bool) ([]diag
 			note += " Ferramenta " + tool + " não encontrada neste computador."
 		} else {
 			ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
-			cmd := exec.CommandContext(ctx, tool, args...)
+			cmd := hiddenCmdContext(ctx, tool, args...)
 			cmd.Dir = cfg.projectDir()
 			outBytes, err := cmd.CombinedOutput()
 			cancel()
