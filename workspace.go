@@ -391,7 +391,7 @@ func registerWorkspaceRoutes(mux *http.ServeMux, s *server) {
 		// A aprovação é o clique de confirmação na UI (contrato da v0.6).
 		ctx, cancel := context.WithTimeout(r.Context(), 120*time.Second)
 		defer cancel()
-		cmd := exec.CommandContext(ctx, gitPath, "clone", "--", rawURL, target)
+		cmd := hiddenCmdContext(ctx, gitPath, "clone", "--", rawURL, target)
 		// Nunca travar esperando senha no terminal: se pedir login, falha
 		// rápido e a mensagem explica (sem cofre de senhas aqui).
 		cmd.Env = append(os.Environ(), "GIT_TERMINAL_PROMPT=0")

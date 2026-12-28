@@ -49,7 +49,7 @@ func openAppWindow(url string) error {
 	if err := os.MkdirAll(profile, 0o755); err != nil {
 		return err
 	}
-	cmd := exec.Command(browser,
+	cmd := hiddenCmd(browser,
 		"--app="+url,
 		"--class=FreeCode",
 		"--user-data-dir="+profile,

@@ -196,7 +196,7 @@
     watchRipple();
     stagger(document);
     window.fcV131 = {
-      version: "1.4.0", animationsOff: off, movePill: movePill,
+      version: "1.7.0", animationsOff: off, movePill: movePill,
       stagger: stagger, countUps: countUps, viewIn: viewIn
     };
   }

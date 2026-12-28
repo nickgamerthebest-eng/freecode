@@ -93,7 +93,7 @@ func openAppWindow(url string) error {
 	if err := os.MkdirAll(profile, 0o755); err != nil {
 		return err
 	}
-	cmd := exec.Command(browser,
+	cmd := hiddenCmd(browser,
 		"--app="+url,
 		"--user-data-dir="+profile,
 		"--window-size=1280,860",

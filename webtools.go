@@ -132,9 +132,9 @@ func parseDDG(body string) []searchResult {
 	return out
 }
 
-// webSearch: busca pública sem chave. Bing primeiro (responde de forma
-// consistente), DuckDuckGo Lite como reserva.
-func webSearch(query string) string {
+// webSearchResults: busca estruturada (v1.6 Pesquisa profunda reusa).
+// Devolve resultados + nota honesta quando caiu pra reserva.
+func webSearchResults(query string) ([]searchResult, string) {
 	var results []searchResult
 	if endpoint := os.Getenv("FREECODE_SEARCH_URL"); endpoint != "" {
 		// só pra testes (mock local)
@@ -156,6 +156,13 @@ func webSearch(query string) string {
 		results = wikiSearch(query)
 		note = " (motores de busca não responderam; resultados da Wikipédia/DuckDuckGo — cite as fontes)"
 	}
+	return results, note
+}
+
+// webSearch: busca pública sem chave. Bing primeiro (responde de forma
+// consistente), DuckDuckGo Lite como reserva.
+func webSearch(query string) string {
+	results, note := webSearchResults(query)
 	if len(results) == 0 {
 		return "A busca não devolveu resultados agora pra: " + query + ". Responda com o que sabe, avisando que não confirmou na web."
 	}
