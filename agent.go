@@ -262,7 +262,7 @@ func runAgent(cfgIn *Config, history []Message, userText string, opts agentOptio
 	}
 	sysPrompt += "\nConectores: use connector_list pra ver o que está conectado (Gmail, Drive, Notion, Telegram etc. em Configurações → Conectores), connector_read pra ler e connector_act pra agir (agir pede aprovação e permissão ler-e-agir). Cofre: vault_list/vault_use — o segredo nunca é mostrado a você."
 	if !opts.IsSubagent && cfg.Mode != "plan" {
-		sysPrompt += "\nVocê pode disparar subagentes em paralelo com a ferramenta spawn_subagents quando a tarefa tiver partes independentes (pesquisar, codificar, revisar/testar). Cada subagente tem papel e modelo próprios; escrita/comando continuam pedindo aprovação. Você também pode usar github_action (criar repo, commit, branch, push, PR) — sempre com aprovação do usuário."
+		sysPrompt += "\nVocê pode disparar subagentes em paralelo com a ferramenta spawn_subagents quando a tarefa tiver partes independentes (pesquisar, codificar, revisar, testar, documentar). Delegue de verdade: cada subagente roda em paralelo com contexto próprio e devolve só o resumo, sem poluir esta conversa. Cada subagente tem papel e modelo próprios; escrita/comando continuam pedindo aprovação. Você também pode usar github_action (criar repo, commit, branch, push, PR) — sempre com aprovação do usuário."
 	}
 	if opts.SystemExtra != "" {
 		sysPrompt += "\n" + opts.SystemExtra

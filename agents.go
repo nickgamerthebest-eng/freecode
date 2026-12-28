@@ -170,9 +170,39 @@ var teamRoles = []roleDef{
 			return "Teste e revise o que der desta tarefa, com evidência (sem editar arquivos): " + task
 		},
 	},
+	// v1.7: papéis de delegação do agente principal.
+	{
+		Role: "revisor", Name: "Revisor", Color: "#ffffff",
+		Tools:  []string{"list_files", "read_file", "web_search", "web_fetch"},
+		Prompt: "Você é o REVISOR: só leitura. Revise o código/diff indicado procurando bug, erro de lógica, segurança (segredo vazado, entrada sem validar), caso limite esquecido e código confuso. Aponte cada achado com arquivo:linha e gravidade (alta/média/baixa). Não edite nada.",
+		Task: func(task string) string {
+			return "Revise com arquivo:linha e gravidade (só leitura, sem editar): " + task
+		},
+	},
+	{
+		Role: "documentador", Name: "Documentador", Color: "#cccccc",
+		Tools:  []string{"list_files", "read_file", "write_file", "edit_file"},
+		Prompt: "Você é o DOCUMENTADOR: escreva/atualize documentação (README, comentários, guia) em português simples, só com o que o código realmente faz — leia antes, não invente recurso. Edição de arquivo pede aprovação como sempre.",
+		Task: func(task string) string {
+			return "Documente em português simples, lendo o código antes: " + task
+		},
+	},
+}
+
+// v17RoleAliases: verbos de delegação → papel (pesquisar/revisar/testar/documentar).
+var v17RoleAliases = map[string]string{
+	"pesquisar": "pesquisador", "pesquisa": "pesquisador",
+	"revisar": "revisor", "revisao": "revisor", "revisão": "revisor",
+	"testar": "testador", "teste": "testador",
+	"documentar": "documentador", "documentacao": "documentador", "documentação": "documentador",
+	"programar": "programador", "codificar": "programador",
+	"planejar": "lider", "design": "designer",
 }
 
 func roleByID(id string) *roleDef {
+	if alias, ok := v17RoleAliases[strings.ToLower(strings.TrimSpace(id))]; ok {
+		id = alias
+	}
 	for i := range teamRoles {
 		if teamRoles[i].Role == id || strings.EqualFold(teamRoles[i].Name, id) {
 			return &teamRoles[i]
@@ -551,7 +581,7 @@ func synthesizeTeam(cfg *Config, st *teamRunState, approve Approver, emit func(A
 
 func spawnSubagentsToolDef() ToolDef {
 	return toolDef("spawn_subagents",
-		"Dispara subagentes em paralelo (cada um com papel e modelo próprios) pra partes independentes da tarefa e devolve a síntese da equipe. Papéis: lider (planeja, só leitura), programador (constrói), designer (visual, só edita trechos de estilo), pesquisador (leitura+web), testador (testa, não edita). Escrita/comando dos subagentes continua pedindo aprovação.",
+		"Dispara subagentes em paralelo (cada um com papel e modelo próprios) pra partes independentes da tarefa e devolve a síntese da equipe. Papéis: lider (planeja, só leitura), programador (constrói), designer (visual, só edita trechos de estilo), pesquisador/pesquisar (leitura+web), revisor/revisar (só leitura, arquivo:linha), testador/testar (testa, não edita), documentador/documentar (README/comentários). Escrita/comando dos subagentes continua pedindo aprovação.",
 		map[string]any{
 			"task": map[string]any{"type": "string", "description": "Tarefa geral da equipe"},
 			"agents": map[string]any{
@@ -559,7 +589,7 @@ func spawnSubagentsToolDef() ToolDef {
 				"items": map[string]any{
 					"type": "object",
 					"properties": map[string]any{
-						"role": map[string]any{"type": "string", "description": "lider|programador|designer|pesquisador|testador"},
+						"role": map[string]any{"type": "string", "description": "lider|programador|designer|pesquisador|revisor|testador|documentador (ou pesquisar|revisar|testar|documentar)"},
 						"task": map[string]any{"type": "string", "description": "Parte específica deste agente"},
 					},
 					"required": []string{"role", "task"},
@@ -586,7 +616,7 @@ func runSpawnSubagentsTool(cfg *Config, args map[string]any, approve Approver, e
 		}
 	}
 	if len(specs) == 0 {
-		return "Erro: informe ao menos um agente com papel válido (lider, programador, designer, pesquisador, testador) e a parte dele."
+		return "Erro: informe ao menos um agente com papel válido (lider, programador, designer, pesquisador, revisor, testador, documentador) e a parte dele."
 	}
 	if cfg.Mode == "plan" {
 		return "Modo Plan ativo: subagentes não executam nada. Apresente o plano e peça /start."

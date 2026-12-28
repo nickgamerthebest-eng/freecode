@@ -1,4 +1,4 @@
-# FreeCode — v1.4.0-beta
+# FreeCode — v1.7.1-beta
 
 ![FreeCode](assets/logo-banner.png)
 
@@ -10,7 +10,126 @@ Build/Plan com `/start`, comandos slash, conversas na lateral, voz,
 MCP e modo CLI — visual só branco, preto e cinza, animações clean, ícones
 SVG e **setup sem login obrigatório** (conta local opcional na v0.7).
 
-**Novidades da v1.4.0-beta (Show de Agentes 🎭):** tela nova
+**Correções da v1.7.1-beta:** tela inicial reorganizada (grade alinhada,
+logo no tamanho certo, microfone sem sobrepor o enviar, chips sem
+corte) e **MCP não abre mais janelas de CMD no Windows** — todo
+comando filho roda escondido, uma instalação por vez, sem loop.
+
+**Novidades da v1.7 (Melhorar prompt, Subagentes, Pesquisa
+2.0, Modo Code e gaps ✨):** **Prompt Enhancer** — botão na caixa de
+mensagem ou `/melhorar`: ideia simples vira prompt completo
+(objetivo, contexto real do projeto, requisitos, restrições,
+formato de saída, critérios de pronto), com **antes/depois**,
+níveis rápido/detalhado e **você edita/aprova antes de enviar**;
+também na Fábrica de Shorts. Modelo free/Infinity quando responde,
+**template offline declarado** quando não. **Subagentes de
+verdade** (`/subagentes`): o principal delega pra subagentes
+**paralelos com contexto próprio** (pesquisar, revisar, testar,
+documentar, programar, planejar, design + **personalizado** com
+nome/instrução/modelo), painel mostrando cada um (espelha no Show
+de Agentes), só o **resumo volta** sem poluir a conversa, limite
+de paralelismo configurável (1-5), cancelar um ou todos e
+**aprovações nunca puladas**. **Pesquisa profunda 2.0**:
+pesquisadores paralelos, mais fontes (até 16 no profundo),
+**fontes que discordam** mostradas lado a lado e **citações
+clicáveis** no relatório. **Modo Code** (`/code`): editor de
+verdade preto/branco — árvore do projeto, abas, destaque de
+sintaxe, números de linha, busca no projeto, **autocomplete**
+(sugestões do código + próxima edição por IA free com limite
+declarado, Tab aceita), IA do lado pra explicar/corrigir/melhorar
+a seleção com **diff e aprovação**, e **escolher a pasta do
+projeto** (seletor do sistema quando der, caminho digitado senão,
+recentes, troca sem fechar — chat, memória, Fábrica e subagentes
+passam a usar a pasta nova). **Gaps**: `FREECODE.md` lido
+automaticamente + editor (`/projeto`), **repo map**, **hooks**
+antes/depois de editar/testar sempre com aprovação,
+**automações locais** (horário, arquivo mudou, build falhou;
+prompt vira missão do Agente 24h, comando espera aprovação na
+caixa), **revisão de diff** com arquivo:linha (`/revisao`),
+**sessões paralelas** sem misturar + exportar/importar arquivo
+(`/sessoes`), **diagnósticos** LSP quando o servidor da linguagem
+está instalado e básico declarado senão. Celular (APK
+0.9.14-beta): abas leves **Melhorar** (template offline no
+aparelho), **Subagentes**, **Code** e **Projeto** — rodar é no PC
+pareado, o celular acompanha e edita leve.
+
+**Antes, na v1.6.1-beta (Fábrica de Shorts com agentes externos
+🤖🎬):** a Fábrica de Shorts do PC ganhou a tela **Agentes
+conectados** — dá pra plugar os agentes de IA que você já tem
+instalados no PC (**Claude Code, Codex, OpenCode, Gemini CLI,
+Aider, Muse Code** ou um **personalizado**) pra trabalhar nas
+etapas do Short. O FreeCode **detecta quem está instalado e a
+versão**, mostra **guia de instalação** de quem falta e deixa
+**escolher o agente de cada etapa** (ideia, roteiro, cenas, revisão
+e título) ou deixar no **automático**. Antes de rodar qualquer
+comando de agente externo, ele **pede sua aprovação** mostrando o
+comando exato, com **timeout, botão cancelar e log** da execução.
+Parte honesta: agente externo usa a **sua conta/limite daquele
+serviço** (pode ser pago ou bater no limite dele) — se não tiver
+nenhum instalado, ou um falhar, a Fábrica cai pro **Infinity/free**
+do próprio FreeCode e **declara na tela** qual fonte escreveu cada
+etapa, sem fingir. Celular (APK 0.9.12-beta): a aba leve **Fábrica**
+ganha a seção **Agentes conectados**, mostrando o status dos
+agentes do PC pareado — os agentes **rodam no PC**, o celular só
+acompanha.
+
+**Antes, na v1.6.0-beta (Memória, Pesquisa, Seguro, Agente 24h e
+/Game):** cinco recursos novos, interface preto/branco/cinza.
+🧠 **Memória do projeto** (sidebar ou `/memoria`): lembra entre
+sessões — decisões, erros corrigidos, preferências, arquivos
+importantes e tentativas — por projeto **e** memória geral do
+usuário, com busca, editar/apagar e importar/exportar JSON. A IA usa
+automaticamente e cita `[memória: título]`; **segredo nunca é
+guardado** (chave/token/senha são bloqueados). 🔍 **Pesquisa
+profunda** (`/pesquisa`): pergunta → plano → busca em várias fontes →
+lê as páginas → **relatório com fontes citadas** salvo em
+`pesquisas/` no projeto, progresso ao vivo, cancelar e profundidade
+rápido/normal/profundo; sem fonte, declara que não achou.
+🛡️ **Modo Seguro** (`/seguro`): roda código/comando suspeito em
+pasta isolada, ambiente sem suas chaves, **rede desligada por
+padrão**, limite de tempo/memória e relatório do que tentou fazer —
+parte honesta: isolamento por pasta/processo **não é máquina
+virtual**. 🤖 **Agente 24h** (`/agente24`): missão longa rodando
+sozinha no daemon (continua com a janela fechada), fila,
+pausa/retoma/cancela, aviso ao terminar e **relatório final com
+diff**; aprovações **nunca são puladas** (espera você na caixa
+"Precisa de você") e limite free pausa a missão com aviso.
+🎮 **/Game** (`/game`): manda o jogo em **qualquer formato** —
+Roblox `.rbxl/.rbxlx`, web/HTML/JS, zip, Godot, Unity, GameMaker,
+exe/APK, pasta de código — e o FreeCode testa de verdade onde dá
+(parse, referências, sintaxe, servidor local) e declara honestamente
+o que foi só inspeção, com erros arquivo:linha e botão de corrigir
+com IA (aprovação/diff). Celular (APK 0.9.11-beta) ganha abas leves
+**Pesquisa, Seguro, Agente 24h e Game** pra acompanhar o PC pareado.
+
+**Antes, na v1.5.0-beta (Fábrica de Shorts 🎬):** a Fábrica de
+Shorts entrou no FreeCode, **toda em preto e branco** (sidebar, tela
+inicial ou `/fabrica`) — interface só preto/branco/cinza, o vídeo
+gerado sai colorido. **Criar**: os 5 modos das skills de vídeo
+(Historinha animada, Cartoon curto com twist, Minecraft parkour
+fato, Tutorial IA e Short livre) + **skills importadas** (pasta ou
+zip com `SKILL.md` vira modo novo, ativar/desativar/testar com
+prévia), tema, roteiro seu ou escrito pela **IA do FreeCode
+(Infinity/free primeiro**, fontes free diretas de reserva, template
+offline por último — fonte sempre declarada), 1 Short ou **3
+variações na fila**. **Meus Shorts**: progresso, prévia leve, baixar
+MP4 ou **pacote manual** (MP4 + thumbnail + título/descrição/tags),
+**compilar selecionados em vídeo longo** (técnica de somar horas) e
+publicar. **YouTube**: conectar pelo OAuth oficial do Google com
+credenciais do seu projeto (guardadas só neste PC), publicar ou
+**agendar** — ou pacote manual sem conectar. **Painel Minhas
+coisas**: Instala Aí, Historias Paranormais, Discord, GitHub e Vê Aí
+com dados públicos reais, fonte e hora; o que não der pra ler vira
+"não consegui conferir", sem número inventado. Dados em
+`~/.freecode/fabrica-shorts/`. Renderizar precisa do ffmpeg neste PC
+(cenas 2D por código, narração TTS quando der, legenda palavra por
+palavra, música sintetizada livre). O **Modo Vídeo antigo continua**
+(`/video`, editar vídeo existente), com botão dentro da Fábrica.
+Celular (APK 0.9.10-beta) ganha aba leve **Fábrica** (`/fabrica`):
+ideias, roteiros, painel leve e fila do PC pareado — renderizar é
+no PC, o celular não renderiza.
+
+**Antes, na v1.4.0-beta (Show de Agentes 🎭):** tela nova
 (sidebar, tela inicial ou `/show`) com um **palco 2D** — nada de 3D —
 onde **todas as IAs conectadas trabalham juntas**: personagens 2D nas
 mesas, balão mostrando o que cada IA está fazendo agora
@@ -614,11 +733,11 @@ com selo visível — Plan continua sem executar.
 
 ### Downloads
 
-- **Windows**: `FreeCode-v1.4.0-beta.zip` (exe + instalador)
-- **Mac Apple Silicon (M1/M2/M3/M4)**: `FreeCode-v1.4.0-beta-mac-arm64.zip`
-- **Mac Intel**: `FreeCode-v1.4.0-beta-mac-amd64.zip`
-- **Linux**: `FreeCode-v1.4.0-beta-linux-amd64.tar.gz` ou
-  `freecode_1.4.0-beta_amd64.deb`
+- **Windows**: `FreeCode-v1.7.1-beta.zip` (exe + instalador)
+- **Mac Apple Silicon (M1/M2/M3/M4)**: `FreeCode-v1.7.1-beta-mac-arm64.zip`
+- **Mac Intel**: `FreeCode-v1.7.1-beta-mac-amd64.zip`
+- **Linux**: `FreeCode-v1.7.1-beta-linux-amd64.tar.gz` ou
+  `freecode_1.7.1-beta_amd64.deb`
 - **Android**: `FreeCode-android-beta.apk`
 - **Terminal (Windows/Linux/Mac)**: `npm install -g freecode` ou
   `npx freecode` (Node 18+, sem Go)
@@ -649,12 +768,12 @@ o servidor local.
 
 Pacotes prontos em `dist/` (gerados por `linux/build-linux.sh`):
 
-- **`FreeCode-v1.0.0-beta-linux-amd64.tar.gz`** — portátil, qualquer distro.
+- **`FreeCode-v1.7.1-beta-linux-amd64.tar.gz`** — portátil, qualquer distro.
   Extrair e rodar `./freecode`, ou `./install.sh` pra instalar pro seu
   usuário **sem sudo** (binário em `~/.local/bin`, atalho **FreeCode** no
   menu e ícone). Desinstalar: `./uninstall.sh`.
-- **`freecode_1.0.0-beta_amd64.deb`** — Ubuntu/Debian:
-  `sudo apt install ./freecode_1.0.0-beta_amd64.deb`
+- **`freecode_1.7.1-beta_amd64.deb`** — Ubuntu/Debian:
+  `sudo apt install ./freecode_1.7.1-beta_amd64.deb`
   (desinstalar: `sudo apt remove freecode`).
 - Fedora/Arch: usar o tar.gz + `install.sh`. `.rpm`/AUR/AppImage são o
   próximo passo.
