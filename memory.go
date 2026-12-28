@@ -32,6 +32,9 @@ type memoryNote struct {
 	Links   []string `json:"links"`
 	Source  string   `json:"source"`
 	Created int64    `json:"created"`
+	// v1.6: tipo da memória (decisao|erro|preferencia|arquivo|tentativa|nota)
+	Kind    string `json:"kind,omitempty"`
+	Updated int64  `json:"updated,omitempty"`
 }
 
 type memoryStore struct {
@@ -81,9 +84,53 @@ func normalizeTags(tags []string) []string {
 	return out
 }
 
+// v1.6: memória NUNCA guarda segredo. Padrões fortes de chave/token/
+// senha são bloqueados em qualquer caminho (manual, agente, importação).
+var memorySecretRes = []*regexp.Regexp{
+	regexp.MustCompile(`(?i)\b(sk-[A-Za-z0-9_\-]{16,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9\-]{10,}|nvapi-[A-Za-z0-9_\-]{16,}|AIza[0-9A-Za-z_\-]{20,}|glpat-[A-Za-z0-9_\-]{16,})`),
+	regexp.MustCompile(`-----BEGIN [A-Z ]*PRIVATE KEY-----`),
+	regexp.MustCompile(`(?i)\b(api[_-]?key|access[_-]?token|auth[_-]?token|senha|password|passwd|secret)\s*[:=]\s*\S{6,}`),
+	regexp.MustCompile(`(?i)\bbearer\s+[A-Za-z0-9_\-\.]{24,}`),
+}
+
+func memorySecretFound(text string) bool {
+	for _, re := range memorySecretRes {
+		if re.MatchString(text) {
+			return true
+		}
+	}
+	return false
+}
+
+var errMemorySecret = fmt.Errorf("isso parece conter chave/token/senha — memória nunca guarda segredo. Apague o segredo do texto e tente de novo (chave vai em Configurações → API Keys)")
+
+func normalizeMemoryKind(kind string) string {
+	switch strings.ToLower(strings.TrimSpace(kind)) {
+	case "decisao", "decisão":
+		return "decisao"
+	case "erro":
+		return "erro"
+	case "preferencia", "preferência":
+		return "preferencia"
+	case "arquivo":
+		return "arquivo"
+	case "tentativa":
+		return "tentativa"
+	default:
+		return "nota"
+	}
+}
+
 // addMemoryNote grava a nota e liga automaticamente: tag compartilhada
 // ou menção ao título (nos dois sentidos). Devolve a nota gravada.
 func addMemoryNote(projectDir, title, body string, tags []string, source string) (memoryNote, error) {
+	return addMemoryNoteKind(projectDir, title, body, tags, source, "nota")
+}
+
+func addMemoryNoteKind(projectDir, title, body string, tags []string, source, kind string) (memoryNote, error) {
+	if memorySecretFound(title + "\n" + body) {
+		return memoryNote{}, errMemorySecret
+	}
 	title = strings.TrimSpace(title)
 	body = strings.TrimSpace(body)
 	if title == "" && body == "" {
@@ -103,6 +150,7 @@ func addMemoryNote(projectDir, title, body string, tags []string, source string)
 		Links:   []string{},
 		Source:  studioTruncate(source, 300),
 		Created: time.Now().Unix(),
+		Kind:    normalizeMemoryKind(kind),
 	}
 	memoryMu.Lock()
 	defer memoryMu.Unlock()
@@ -212,11 +260,25 @@ func memoryContext(cfg *Config, userText string) string {
 		return ""
 	}
 	type scored struct {
-		note  memoryNote
-		score int
+		note   memoryNote
+		score  int
+		escopo string
 	}
 	var hits []scored
+	// v1.6: memória do projeto + memória geral do usuário.
+	type escopedNote struct {
+		n      memoryNote
+		escopo string
+	}
+	var all []escopedNote
 	for _, n := range searchMemoryNotes(cfg.projectDir(), "") {
+		all = append(all, escopedNote{n, "projeto"})
+	}
+	for _, n := range searchMemoryNotes(memoryGlobalDir(), "") {
+		all = append(all, escopedNote{n, "geral"})
+	}
+	for _, en := range all {
+		n := en.n
 		title := studioNormalize(n.Title)
 		body := studioNormalize(n.Body)
 		tags := studioNormalize(strings.Join(n.Tags, " "))
@@ -233,7 +295,7 @@ func memoryContext(cfg *Config, userText string) string {
 			}
 		}
 		if score > 0 {
-			hits = append(hits, scored{n, score})
+			hits = append(hits, scored{n, score, en.escopo})
 		}
 	}
 	if len(hits) == 0 {
@@ -249,18 +311,23 @@ func memoryContext(cfg *Config, userText string) string {
 		hits = hits[:5]
 	}
 	var b strings.Builder
-	b.WriteString("\nMEMÓRIA DO PROJETO (notas relevantes registradas antes; use como contexto, pode estar desatualizado — confira no código quando importar):")
+	header := "\nMEMÓRIA (projeto + geral; decisões/erros/preferências registrados antes; use como contexto, pode estar desatualizado — confira no código quando importar. Quando usar uma memória na resposta, cite assim: [memória: título]. Nunca registre segredo/chave/senha na memória):"
+	b.WriteString(header)
 	for _, h := range hits {
-		line := fmt.Sprintf("\n- [%s] %s (fonte: %s)", h.note.Title, studioTruncate(strings.Join(strings.Fields(h.note.Body), " "), 260), h.note.Source)
-		if b.Len()+len(line) > 1500 {
+		kind := h.note.Kind
+		if kind == "" {
+			kind = "nota"
+		}
+		line := fmt.Sprintf("\n- [%s] (%s/%s) %s (fonte: %s)", h.note.Title, h.escopo, kind, studioTruncate(strings.Join(strings.Fields(h.note.Body), " "), 260), h.note.Source)
+		if b.Len()+len(line) > 1800 {
 			break
 		}
 		b.WriteString(line)
 	}
-	if b.Len() <= len("\nMEMÓRIA DO PROJETO (notas relevantes registradas antes; use como contexto, pode estar desatualizado — confira no código quando importar):") {
+	if b.Len() <= len(header) {
 		return ""
 	}
-	return studioTruncate(b.String(), 1500)
+	return studioTruncate(b.String(), 1800)
 }
 
 /* Ferramentas do agente */
@@ -271,10 +338,12 @@ func memoryToolDefs() []ToolDef {
 		toolDef("memory_search", "Consulta a memória do projeto (notas registradas antes: decisões, fatos, preferências). Use antes de perguntar de novo algo que já pode ter sido decidido.", map[string]any{
 			"query": map[string]any{"type": "string", "description": "Texto ou tag pra procurar (vazio = notas recentes)"},
 		}, nil),
-		toolDef("memory_add", "Registra uma nota na memória do projeto (decisão tomada, fato importante, preferência do usuário) pra lembrar nas próximas conversas. Não registre segredo/chave/senha.", map[string]any{
-			"title": str,
-			"body":  str,
-			"tags":  map[string]any{"type": "array", "items": str, "description": "Tags curtas pra achar depois"},
+		toolDef("memory_add", "Registra na memória (decisão tomada, erro corrigido, preferência do usuário, arquivo importante, tentativa que falhou) pra lembrar nas próximas conversas. kind: decisao|erro|preferencia|arquivo|tentativa|nota. escopo: projeto (padrão) ou geral (vale pra todos os projetos). Não registre segredo/chave/senha — é bloqueado.", map[string]any{
+			"title":  str,
+			"body":   str,
+			"kind":   str,
+			"escopo": str,
+			"tags":   map[string]any{"type": "array", "items": str, "description": "Tags curtas pra achar depois"},
 		}, []string{"title", "body"}),
 	}
 }
@@ -293,8 +362,9 @@ func runMemoryTool(cfg *Config, name string, args map[string]any) string {
 	switch name {
 	case "memory_search":
 		notes := searchMemoryNotes(cfg.projectDir(), get("query"))
+		notes = append(notes, searchMemoryNotes(memoryGlobalDir(), get("query"))...)
 		if len(notes) == 0 {
-			return "Nenhuma nota na memória do projeto pra essa busca."
+			return "Nenhuma nota na memória (projeto + geral) pra essa busca."
 		}
 		if len(notes) > 10 {
 			notes = notes[:10]
@@ -320,11 +390,15 @@ func runMemoryTool(cfg *Config, name string, args map[string]any) string {
 		case string:
 			tags = strings.Split(raw, ",")
 		}
-		note, err := addMemoryNote(cfg.projectDir(), get("title"), get("body"), tags, "agente")
+		dir, escopo := cfg.projectDir(), "projeto"
+		if get("escopo") == "geral" {
+			dir, escopo = memoryGlobalDir(), "geral"
+		}
+		note, err := addMemoryNoteKind(dir, get("title"), get("body"), tags, "agente", get("kind"))
 		if err != nil {
 			return "Erro ao registrar na memória: " + err.Error()
 		}
-		return fmt.Sprintf("Nota registrada na memória do projeto: \"%s\" (id %s, %d ligação(ões) automática(s)).", note.Title, note.ID, len(note.Links))
+		return fmt.Sprintf("Memória registrada (%s/%s): \"%s\" (id %s, %d ligação(ões) automática(s)).", escopo, note.Kind, note.Title, note.ID, len(note.Links))
 	}
 	return "Ferramenta de memória desconhecida: " + name
 }

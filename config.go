@@ -9,7 +9,7 @@ import (
 	"sync"
 )
 
-const Version = "v1.4.0-beta"
+const Version = "v1.7.1-beta"
 
 type ProviderCfg struct {
 	BaseURL string `json:"baseURL"`

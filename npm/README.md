@@ -2,7 +2,11 @@
 
 **Agente de código com IA grátis** — no terminal e numa janela própria no PC.
 25 modelos free sem chave de API, IDE, Empresa 3D, Projeto v2 multi-modelo,
-Modo Call, conectores, loja de skills e muito mais. Em português.
+Modo Call, conectores, loja de skills e muito mais. Na v1.6.1, a
+Fábrica de Shorts conecta agentes externos instalados no PC (Claude
+Code, Codex, OpenCode, Gemini CLI, Aider, Muse Code ou
+personalizado) por etapa do Short, com aprovação antes de rodar
+comando e fallback Infinity/free declarado. Em português.
 
 ## Instalar (npm, sem Go)
 
@@ -22,7 +26,7 @@ npx freecode
 
 Na **primeira vez**, o comando baixa o binário oficial (~5 MB) da release no
 GitHub, confere o **SHA-256** contra o checksum embutido neste pacote e guarda
-em `~/.freecode/bin/v1.4.0-beta/`. Nas próximas vezes ele reaproveita esse
+em `~/.freecode/bin/v1.7.1-beta/`. Nas próximas vezes ele reaproveita esse
 cache e abre direto, sem baixar de novo. Seus dados (config, chaves,
 conversas) ficam em `~/.freecode/`, igual nas outras instalações.
 
@@ -90,5 +94,5 @@ freecode cli      # terminal agent
 
 On first run it downloads the official ~5 MB binary from the GitHub release,
 verifies its SHA-256 against a checksum embedded in this package, and caches
-it in `~/.freecode/bin/v1.4.0-beta/`. Windows x64, Linux x64 and macOS (Apple Silicon + Intel). MIT licensed.
+it in `~/.freecode/bin/v1.7.1-beta/`. Windows x64, Linux x64 and macOS (Apple Silicon + Intel). MIT licensed.
 Source: https://github.com/nickgamerthebest-eng/freecode

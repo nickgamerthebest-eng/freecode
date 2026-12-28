@@ -581,7 +581,7 @@ func loadIsolatedMeta(workDir string) (isolatedMeta, bool) {
 func gitInDir(dir string, args ...string) (string, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, "git", args...)
+	cmd := hiddenCmdContext(ctx, "git", args...)
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "GIT_TERMINAL_PROMPT=0")
 	out, err := cmd.CombinedOutput()
@@ -885,7 +885,7 @@ var adbLookPath = exec.LookPath
 func runADB(args ...string) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
-	return exec.CommandContext(ctx, "adb", args...).CombinedOutput()
+	return hiddenCmdContext(ctx, "adb", args...).CombinedOutput()
 }
 
 type androidDevice struct {
@@ -954,7 +954,7 @@ func androidScreenshot(serial string) (string, error) {
 	args = append(args, "exec-out", "screencap", "-p")
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
-	out, err := exec.CommandContext(ctx, "adb", args...).Output()
+	out, err := hiddenCmdContext(ctx, "adb", args...).Output()
 	if err != nil {
 		return "", fmt.Errorf("não consegui tirar o screenshot: %w", err)
 	}
@@ -990,7 +990,7 @@ type vpsDeployRequest struct {
 var vpsRunner = func(name string, args ...string) (string, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 	defer cancel()
-	out, err := exec.CommandContext(ctx, name, args...).CombinedOutput()
+	out, err := hiddenCmdContext(ctx, name, args...).CombinedOutput()
 	return truncate(strings.TrimSpace(string(out)), 4000), err
 }
 

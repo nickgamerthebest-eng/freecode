@@ -1322,7 +1322,7 @@ func connDoAction(cfg *Config, id, action string, args map[string]any, fields ma
 }
 
 func connRunCmd(timeout time.Duration, name string, args ...string) (string, error) {
-	cmd := exec.Command(name, args...)
+	cmd := hiddenCmd(name, args...)
 	done := make(chan error, 1)
 	var buf bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &buf, &buf

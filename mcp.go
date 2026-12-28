@@ -32,10 +32,12 @@ type mcpTool struct {
 }
 
 var (
-	mcpClients   = map[string]*mcpClient{} // rodando e inicializado
-	mcpStarting  = map[string]*mcpClient{} // subindo (initialize/tools/list)
-	mcpErrors    = map[string]string{}     // último erro de subida, por nome
-	mcpGen       = map[string]int{}        // geração: stop invalida subida em andamento
+	mcpClients   = map[string]*mcpClient{}    // rodando e inicializado
+	mcpStarting  = map[string]*mcpClient{}    // subindo (initialize/tools/list)
+	mcpErrors    = map[string]string{}        // último erro de subida, por nome
+	mcpGen       = map[string]int{}           // geração: stop invalida subida em andamento
+	mcpInflight  = map[string]chan struct{}{} // single-flight: 1 subida por servidor
+	mcpFailAt    = map[string]time.Time{}     // cooldown pós-falha: não respawna em loop
 	mcpClientsMu sync.Mutex
 )
 
@@ -59,8 +61,8 @@ func (c *mcpClient) alive() bool {
 }
 
 func (c *mcpClient) kill() {
-	if c != nil && c.cmd != nil && c.cmd.Process != nil {
-		_ = c.cmd.Process.Kill()
+	if c != nil && c.cmd != nil {
+		_ = killTree(c.cmd) // árvore toda: filho órfão = janela de CMD aberta
 	}
 }
 
@@ -142,12 +144,47 @@ func setMCPError(name string, gen int, err error) {
 	}
 	if err == nil {
 		delete(mcpErrors, name)
+		delete(mcpFailAt, name)
 	} else {
 		mcpErrors[name] = err.Error()
+		mcpFailAt[name] = time.Now()
 	}
 }
 
+// mcpFailCooldown: depois de falhar, espera antes de tentar subir de
+// novo — sem isso, status/poll chamando em loop abria processo atrás
+// de processo (os "infinitos CMD" no Windows).
+var mcpFailCooldown = 20 * time.Second
+
 func getMCPClient(cfg MCPServerCfg) (*mcpClient, error) {
+	// single-flight: quem chegar durante a subida espera e reusa.
+	for {
+		mcpClientsMu.Lock()
+		if ch, ok := mcpInflight[cfg.Name]; ok {
+			mcpClientsMu.Unlock()
+			<-ch
+			continue
+		}
+		if c, ok := mcpClients[cfg.Name]; ok && c.alive() && sameMCPConfig(c.cfg, cfg) {
+			mcpClientsMu.Unlock()
+			return c, nil
+		}
+		if t, ok := mcpFailAt[cfg.Name]; ok && time.Since(t) < mcpFailCooldown {
+			errText := mcpErrors[cfg.Name]
+			mcpClientsMu.Unlock()
+			return nil, fmt.Errorf("MCP %q falhou há pouco (%s); aguarde alguns segundos e tente de novo", cfg.Name, errText)
+		}
+		ch := make(chan struct{})
+		mcpInflight[cfg.Name] = ch
+		mcpClientsMu.Unlock()
+		defer func() {
+			mcpClientsMu.Lock()
+			delete(mcpInflight, cfg.Name)
+			mcpClientsMu.Unlock()
+			close(ch)
+		}()
+		break
+	}
 	mcpClientsMu.Lock()
 	if c, ok := mcpClients[cfg.Name]; ok {
 		if c.alive() && sameMCPConfig(c.cfg, cfg) {
@@ -162,7 +199,7 @@ func getMCPClient(cfg MCPServerCfg) (*mcpClient, error) {
 	mcpClientsMu.Unlock()
 
 	c := &mcpClient{cfg: cfg, nextID: 1, done: make(chan struct{}), timeout: mcpStartTimeout}
-	cmd := exec.Command(cfg.Command, cfg.Args...)
+	cmd := hiddenCmd(cfg.Command, cfg.Args...)
 	if len(cfg.Env) > 0 {
 		// Env da cfg por cima do ambiente atual (ex.: token do servidor).
 		cmd.Env = os.Environ()

@@ -1,26 +1,26 @@
 {
-  "versao": "v1.4.0-beta",
-  "geradoEm": "2026-12-27T20:58:34.609Z",
+  "versao": "v1.7.1-beta",
+  "geradoEm": "2026-12-28T00:05:57.160Z",
   "arquivos": {
-    "FreeCode-v1.4.0-beta.zip": {
-      "sha256": "d45aace34a703bc8d71bdcc355840d708b9c64bf71e2f9e4793b08acd4351356",
-      "tamanho": 5878548,
-      "origem": "FreeCode-v1.4.0-beta.zip"
+    "FreeCode-v1.7.1-beta.zip": {
+      "sha256": "ec7d679b9e827dd604e9067a2113a1e418ad8a3461f4b5586dd3d140b45708ac",
+      "tamanho": 6305802,
+      "origem": "FreeCode-v1.7.1-beta.zip"
     },
-    "FreeCode-v1.4.0-beta-linux-amd64.tar.gz": {
-      "sha256": "5fe16e6ba55147c24ec410c4bef52196a2d32b6feefaa6498f143d13c18ac477",
-      "tamanho": 5306439,
-      "origem": "FreeCode-v1.4.0-beta-linux-amd64.tar.gz"
+    "FreeCode-v1.7.1-beta-linux-amd64.tar.gz": {
+      "sha256": "b43fac847109ac29f50247276130427d1d125ec908b950100014ea51843f91da",
+      "tamanho": 5781335,
+      "origem": "FreeCode-v1.7.1-beta-linux-amd64.tar.gz"
     },
-    "FreeCode-v1.4.0-beta-mac-arm64.zip": {
-      "sha256": "8269181d4823955c2707ccbc32afdf863c7880c90d923d4c8638586f0cdcef49",
-      "tamanho": 5163148,
-      "origem": "FreeCode-v1.4.0-beta-mac-arm64.zip"
+    "FreeCode-v1.7.1-beta-mac-arm64.zip": {
+      "sha256": "41dfef388d60630b01399f8e8f2737b71d6ec420de8b91c7d3c077ec17283693",
+      "tamanho": 5615382,
+      "origem": "FreeCode-v1.7.1-beta-mac-arm64.zip"
     },
-    "FreeCode-v1.4.0-beta-mac-amd64.zip": {
-      "sha256": "0e0616f12bf433dbc6e26e41ea0e1487c185057ca09e8bdbc968fa3ee4610799",
-      "tamanho": 5438952,
-      "origem": "FreeCode-v1.4.0-beta-mac-amd64.zip"
+    "FreeCode-v1.7.1-beta-mac-amd64.zip": {
+      "sha256": "70211cb4fb3bc48c200c1d0d873969df4d3d759b53cad4e5010632f00295669f",
+      "tamanho": 5917856,
+      "origem": "FreeCode-v1.7.1-beta-mac-amd64.zip"
     }
   }
 }

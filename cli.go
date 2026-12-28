@@ -30,6 +30,10 @@ var slashCommands = []struct{ Name, Desc string }{
 	{"/skill", "ativar skill: /skill [nome|off]"},
 	{"/skills", "listar skills (embutidas e suas)"},
 	{"/rules", "regras do projeto (FREECODE.md/AGENTS.md)"},
+	{"/melhorar", "melhorar prompt: /melhorar <ideia> (antes/depois, você aprova)"},
+	{"/subagentes", "subagentes paralelos: /subagentes <tarefa> (pesquisar/revisar/testar/documentar)"},
+	{"/code", "Modo Code (editor) fica na janela do app; aqui mostra a pasta do projeto"},
+	{"/projeto", "pasta do projeto, recentes e repo map: /projeto [caminho]"},
 	{"/compact", "compactar a conversa longa"},
 	{"/usage", "contador de uso e tokens"},
 	{"/undo", "desfazer o último lote de alterações (checkpoint)"},
@@ -289,6 +293,35 @@ func runCLI(cfg *Config) {
 					fmt.Println("  Regras ativas:", strings.Join(names, ", "))
 					fmt.Println(text)
 				}
+			case "/melhorar":
+				ideia := strings.TrimSpace(strings.TrimPrefix(line, parts[0]))
+				if ideia == "" {
+					fmt.Println("  Uso: /melhorar <ideia simples> — devolvo o prompt completo pra você editar/aprovar.")
+				} else {
+					depois, fonte := v17MelhorarComIA(cfg, ideia, "detalhado", "chat", v17ContextoProjeto(cfg))
+					if depois == "" {
+						depois = v17PromptTemplateOffline(ideia, "detalhado", "chat", v17ContextoProjeto(cfg))
+						fonte = "template offline (IA free não respondeu)"
+					}
+					fmt.Println("  Antes:", ideia)
+					fmt.Println("  Fonte:", fonte)
+					fmt.Println(depois)
+					fmt.Println("  (edite e cole como próxima mensagem se aprovar — nada foi enviado)")
+				}
+			case "/code":
+				fmt.Println("  Modo Code (editor de verdade) fica na janela do app: /code lá.")
+				fmt.Println("  Pasta do projeto atual:", cfg.projectDir())
+			case "/projeto":
+				caminho := strings.TrimSpace(strings.TrimPrefix(line, parts[0]))
+				if caminho == "" {
+					fmt.Println("  Projeto atual:", cfg.projectDir())
+					fmt.Println("  Recentes:", strings.Join(v17RecentesLoad(), " | "))
+					fmt.Println(v17GerarRepoMap(cfg).Markdown)
+				} else if abs, err := v17TrocarProjeto(&server{cfg: cfg, pending: map[string]chan bool{}}, caminho); err != nil {
+					fmt.Println("  Não troquei:", err)
+				} else {
+					fmt.Println("  Projeto trocado pra:", abs)
+				}
 			case "/compact":
 				if compacted, ok := compactHistory(history); ok {
 					history = compacted
@@ -314,7 +347,7 @@ func runCLI(cfg *Config) {
 				line = "Rode os testes do projeto com o comando `" + cmd + "` usando run_command. Se falhar, leia o erro, corrija o código e rode de novo, repetindo até passar ou até o limite de voltas. No fim, resuma o resultado real dos testes."
 				// cai pro fluxo normal de envio abaixo
 				goto send
-			case "/agents", "/empresa":
+			case "/agents", "/empresa", "/subagentes":
 				task := strings.TrimSpace(strings.TrimPrefix(line, parts[0]))
 				if task == "" {
 					st := getCurrentTeam()

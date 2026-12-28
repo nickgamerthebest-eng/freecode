@@ -390,6 +390,7 @@ func (s *server) routes() http.Handler {
 			Model       string   `json:"model"`
 			Attachments []string `json:"attachments"`
 			Images      []string `json:"images"`
+			SessionID   string   `json:"sessionId"` // v1.7 sessões paralelas
 		}
 		if json.NewDecoder(r.Body).Decode(&in) != nil || in.Message == "" {
 			http.Error(w, "mensagem vazia", 400)
@@ -430,6 +431,11 @@ func (s *server) routes() http.Handler {
 			s.historyMu.Lock()
 			plan := s.lastPlan
 			s.historyMu.Unlock()
+			if in.SessionID != "" {
+				if sess, ok := v17SessaoGet(in.SessionID); ok && sess.Plano != "" {
+					plan = sess.Plano
+				}
+			}
 			if plan == "" {
 				emit(AgentEvent{Type: "info", Text: "Ainda não há plano pra executar. Troque pro modo Plan, peça o plano e depois digite /start."})
 				return
@@ -454,9 +460,18 @@ func (s *server) routes() http.Handler {
 			return
 		}
 
+		// v1.7: sessão paralela usa o histórico dela, sem misturar.
+		var sessaoParalela *v17Sessao
 		s.historyMu.Lock()
 		history := s.history
 		s.historyMu.Unlock()
+		if in.SessionID != "" {
+			if sess, ok := v17SessaoGet(in.SessionID); ok {
+				cp := sess
+				sessaoParalela = &cp
+				history = sess.Mensagens
+			}
+		}
 
 		planText := ""
 		captureEmit := func(ev AgentEvent) {
@@ -470,12 +485,20 @@ func (s *server) routes() http.Handler {
 			emit(AgentEvent{Type: "error", Text: err.Error()})
 			return
 		}
-		s.historyMu.Lock()
-		s.history = newHistory
-		if planText != "" {
-			s.lastPlan = planText
+		if sessaoParalela != nil {
+			sessaoParalela.Mensagens = newHistory
+			if planText != "" {
+				sessaoParalela.Plano = planText
+			}
+			v17SessaoSalvar(*sessaoParalela)
+		} else {
+			s.historyMu.Lock()
+			s.history = newHistory
+			if planText != "" {
+				s.lastPlan = planText
+			}
+			s.historyMu.Unlock()
 		}
-		s.historyMu.Unlock()
 	})
 
 	// Restaurar uma conversa salva na lateral (sessões)
@@ -813,11 +836,11 @@ func (s *server) routes() http.Handler {
 		var cmd *exec.Cmd
 		switch runtime.GOOS {
 		case "windows":
-			cmd = exec.Command("rundll32", "url.dll,FileProtocolHandler", abs)
+			cmd = hiddenCmd("rundll32", "url.dll,FileProtocolHandler", abs)
 		case "darwin":
-			cmd = exec.Command("open", abs)
+			cmd = hiddenCmd("open", abs)
 		default:
-			cmd = exec.Command("xdg-open", abs)
+			cmd = hiddenCmd("xdg-open", abs)
 		}
 		if err := cmd.Start(); err != nil {
 			writeJSON(w, map[string]any{"ok": false, "error": err.Error()})
@@ -847,6 +870,9 @@ func (s *server) routes() http.Handler {
 	registerV12Routes(mux, s) // v1.2: Infinity (estado, conectar/desconectar chave)
 	registerV13Routes(mux, s) // v1.3: Modo Jogo (Roblox Studio + Blender fácil)
 	registerV14Routes(mux, s) // v1.4: Show de Agentes (palco 2D, equipe/debate/corrida)
+	registerV15Routes(mux, s) // v1.5: Fábrica de Shorts (preto e branco, /api/fabrica/*)
+	registerV16Routes(mux, s) // v1.6: Memória, Pesquisa, Seguro, Agente 24h, /Game
+	registerV17Routes(mux, s) // v1.7: Melhorar, Subagentes, Pesquisa 2.0, Modo Code, gaps
 
 	mux.HandleFunc("/api/reset", func(w http.ResponseWriter, r *http.Request) {
 		s.historyMu.Lock()
@@ -863,11 +889,11 @@ func openBrowser(url string) {
 	var cmd *exec.Cmd
 	switch runtime.GOOS {
 	case "windows":
-		cmd = exec.Command("rundll32", "url.dll,FileProtocolHandler", url)
+		cmd = hiddenCmd("rundll32", "url.dll,FileProtocolHandler", url)
 	case "darwin":
-		cmd = exec.Command("open", url)
+		cmd = hiddenCmd("open", url)
 	default:
-		cmd = exec.Command("xdg-open", url)
+		cmd = hiddenCmd("xdg-open", url)
 	}
 	_ = cmd.Start()
 }

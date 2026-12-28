@@ -100,7 +100,7 @@ func githubDisconnect(cfg *Config) {
 /* ---- git local ---- */
 
 func gitCmd(cfg *Config, args ...string) (string, error) {
-	cmd := exec.Command("git", args...)
+	cmd := hiddenCmd("git", args...)
 	cmd.Dir = cfg.projectDir()
 	cmd.Env = append(os.Environ(), "GIT_TERMINAL_PROMPT=0")
 	out, err := cmd.CombinedOutput()
@@ -411,7 +411,7 @@ func ifNonEmpty(prefix, s string) string {
 
 // gitPush com token via GIT_ASKPASS temporário (nunca na URL/args/log).
 func gitPush(cfg *Config, branch string) (string, error) {
-	cmd := exec.Command("git", "push", "-u", "origin", branch)
+	cmd := hiddenCmd("git", "push", "-u", "origin", branch)
 	cmd.Dir = cfg.projectDir()
 	env := append(os.Environ(), "GIT_TERMINAL_PROMPT=0")
 	remote := gitRemote(cfg)

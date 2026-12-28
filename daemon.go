@@ -139,19 +139,19 @@ func notifySystem(title, body string) {
 				`$toast = [Windows.UI.Notifications.ToastNotification]::new($xml); `+
 				`[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('{1AC14E77-02E7-4E5D-B744-2BA7F11A8C4C}\WindowsPowerShell\v1.0\powershell.exe').Show($toast)`,
 			esc(title), esc(body))
-		cmd = exec.CommandContext(ctx, "powershell", "-NoProfile", "-WindowStyle", "Hidden", "-Command", script)
+		cmd = hiddenCmdContext(ctx, "powershell", "-NoProfile", "-WindowStyle", "Hidden", "-Command", script)
 	case "darwin":
 		esc := func(s string) string {
 			return strings.ReplaceAll(strings.ReplaceAll(s, `\`, `\\`), `"`, `\"`)
 		}
-		cmd = exec.CommandContext(ctx, "osascript", "-e",
+		cmd = hiddenCmdContext(ctx, "osascript", "-e",
 			fmt.Sprintf(`display notification "%s" with title "%s"`, esc(body), esc(title)))
 	default:
 		path, err := exec.LookPath("notify-send")
 		if err != nil {
 			return
 		}
-		cmd = exec.CommandContext(ctx, path, title, body)
+		cmd = hiddenCmdContext(ctx, path, title, body)
 	}
 	cmd.Stdout = nil
 	cmd.Stderr = nil
@@ -183,6 +183,9 @@ type daemonRuntime struct {
 var daemonJobRunner = runDaemonJobReal
 
 func runDaemonJobReal(ctx context.Context, d *daemonRuntime, job daemonJob) (string, error) {
+	if job.Kind == "agente24" {
+		return runAgente24Job(ctx, d, job)
+	}
 	if job.Kind == "projeto2" {
 		approve := func(req ApprovalRequest) bool {
 			return inboxWaitApproval(ctx, d.srv, "daemon", inboxApprovalTimeout, req)
@@ -491,7 +494,7 @@ func (d *daemonRuntime) handler() http.Handler {
 		if !studioDecode(w, r, &in) {
 			return
 		}
-		if in.Kind == "projeto2" && in.RefID != "" {
+		if (in.Kind == "projeto2" || in.Kind == "agente24") && in.RefID != "" {
 			title := strings.TrimSpace(in.Title)
 			if title == "" {
 				title = "Projeto v2"
@@ -641,7 +644,7 @@ func startDaemon() error {
 		strings.HasSuffix(strings.ToLower(filepath.Base(exe)), ".test.exe") {
 		return fmt.Errorf("daemon não inicia a partir do binário de teste")
 	}
-	cmd := exec.Command(exe, "daemon")
+	cmd := hiddenCmd(exe, "daemon")
 	cmd.Env = os.Environ()
 	cmd.Stdin = nil
 	cmd.Stdout = nil

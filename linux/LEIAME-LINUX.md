@@ -3,12 +3,16 @@
 Agente de código com IA grátis: 25 modelos free sem chave, Empresa 3D,
 Projeto v2 multi-modelo, Modo Call, IDE, conectores e loja de skills.
 Tudo que tem no Windows e no celular, agora no Linux também.
+Na v1.6.1, a Fábrica de Shorts conecta agentes externos instalados
+no PC (Claude Code, Codex, OpenCode, Gemini CLI, Aider, Muse Code
+ou personalizado) por etapa do Short, com aprovação antes de rodar
+comando e fallback Infinity/free declarado.
 
 ## Jeito rápido (sem instalar nada)
 
 ```bash
-tar xzf FreeCode-v1.4.0-beta-linux-amd64.tar.gz
-cd FreeCode-v1.4.0-beta-linux-amd64
+tar xzf FreeCode-v1.7.1-beta-linux-amd64.tar.gz
+cd FreeCode-v1.7.1-beta-linux-amd64
 ./freecode
 ```
 
@@ -42,13 +46,13 @@ freecode
 
 Ou sem instalar: `npx freecode`. Na primeira vez o comando baixa o binário
 oficial (~5 MB) da release no GitHub, confere o SHA-256 e guarda em
-`~/.freecode/bin/v1.4.0-beta/`; depois reaproveita o cache.
+`~/.freecode/bin/v1.7.1-beta/`; depois reaproveita o cache.
 `freecode --atualizar` baixa de novo.
 
 ## Ubuntu / Debian (.deb)
 
 ```bash
-sudo apt install ./freecode_1.4.0-beta_amd64.deb
+sudo apt install ./freecode_1.7.1-beta_amd64.deb
 ```
 
 Instala em `/usr/local/bin/freecode` com atalho no menu e ícone.
