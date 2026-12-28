@@ -129,6 +129,16 @@ const I18N = {
       "/inbox": "caixa Precisa de você", "/conectores": "conectores (Gmail, Drive, Notion…)",
       "/banco": "banco de dados do projeto", "/apps": "aplicativos embutidos",
       "/conta": "conta local, segundo plano e cofre", "/paleta": "paleta de comandos (Ctrl+P)",
+      "/pesquisa": "pesquisa profunda com fontes (v1.6)", "/seguro": "rodar comando isolado, sem rede (v1.6)",
+      "/agente24": "agente 24h: missão em segundo plano (v1.6)",
+      "/game": "testar seu jogo: erros com arquivo e linha (v1.6, /game caminho opcional)",
+      "/melhorar": "melhorar prompt: ideia simples vira prompt completo (v1.7)",
+      "/code": "Modo Code: editor de verdade + escolher pasta (v1.7)",
+      "/subagentes": "subagentes em paralelo: pesquisar/revisar/testar/documentar (v1.7)",
+      "/projeto": "pasta do projeto, FREECODE.md e repo map (v1.7)",
+      "/hooks": "hooks e automações locais (v1.7)",
+      "/revisao": "revisão de código do diff, arquivo:linha (v1.7)",
+      "/sessoes": "sessões paralelas e exportar conversa (v1.7)",
     },
   },
 };
@@ -150,7 +160,7 @@ I18N.es = { ...I18N.pt,
   planTitle: "Plan (nada ejecutado aún)", startBtn: "Empezar (/start)", secInfo: "Información",
 };
 
-const SLASH = ["/help","/start","/plan","/build","/spec","/publicar","/backup","/visual","/celular","/agents","/empresa","/github","/projetos","/ide","/assistentes","/equipes","/canvas","/memoria","/tarefas","/navegador","/goal","/stop","/grill-me","/modo","/inbox","/conectores","/banco","/apps","/conta","/paleta","/skill","/skills","/model","/models","/provider","/effort","/mode","/mcp","/mcps","/jogo","/video","/show","/apoiadores","/voice","/settings","/rules","/compact","/usage","/undo","/test","/clear","/reset","/exit"];
+const SLASH = ["/help","/start","/plan","/build","/spec","/publicar","/backup","/visual","/celular","/agents","/empresa","/github","/projetos","/ide","/assistentes","/equipes","/canvas","/memoria","/tarefas","/navegador","/goal","/stop","/grill-me","/modo","/inbox","/conectores","/banco","/apps","/conta","/paleta","/skill","/skills","/model","/models","/provider","/effort","/mode","/mcp","/mcps","/jogo","/video","/show","/apoiadores","/fabrica","/fabrica-agentes","/pesquisa","/seguro","/agente24","/game","/melhorar","/code","/subagentes","/projeto","/hooks","/revisao","/sessoes","/voice","/settings","/rules","/compact","/usage","/undo","/test","/clear","/reset","/exit"];
 
 let state = null;
 let setupLang = "pt";
@@ -1090,7 +1100,7 @@ function showApproval(ev, container) {
    lista), guarda contra hover fantasma após setas, mousedown seleciona. */
 let ac = { kind: null, items: [], sel: 0, sig: "" };
 let slashHoverGuardUntil = 0;
-const SLASH_NEEDS_ARG = new Set(["/model", "/provider", "/effort", "/mode", "/voice", "/skill", "/goal", "/grill-me", "/modo"]);
+const SLASH_NEEDS_ARG = new Set(["/model", "/provider", "/effort", "/mode", "/voice", "/skill", "/goal", "/grill-me", "/modo", "/melhorar"]);
 function slashMatches() {
   const v = $("input").value;
   if (!v.startsWith("/") || v.includes(" ") || v.includes("\n")) return [];
@@ -1250,7 +1260,21 @@ async function handleSlash(text) {
     case "/mcps": window.fcV11?.open(); break;
     case "/jogo": window.fcV13?.open(); break;
     case "/video": window.fcV13?.openVideo(); break;
-    case "/show","/apoiadores": window.fcV14?.open(); break;
+    case "/show": window.fcV14?.open(); break;
+    case "/apoiadores": window.fcApoiadores?.open(); break;
+    case "/fabrica": window.fcV15?.open(); break;
+    case "/fabrica-agentes": window.fcV15?.open("agentes"); break;
+    case "/pesquisa": window.fcV16?.open("pesquisa", arg); break;
+    case "/seguro": window.fcV16?.open("seguro"); break;
+    case "/agente24": window.fcV16?.open("agente24"); break;
+    case "/game": window.fcV16?.open("game", arg); break;
+    case "/melhorar": window.fcV17?.melhorar(arg, "chat", null); break;
+    case "/code": window.fcV17?.openCode(arg || undefined); break;
+    case "/subagentes": window.fcV17?.open("subagentes"); break;
+    case "/projeto": window.fcV17?.open("projeto"); break;
+    case "/hooks": window.fcV17?.open("hooks"); break;
+    case "/revisao": window.fcV17?.open("revisao"); break;
+    case "/sessoes": window.fcV17?.open("sessoes"); break;
     case "/skills": {
       const list = (state.skills || []).map((sk) =>
         `${state.activeSkill === sk.name ? "✓" : "·"} \`${sk.name}\` — ${sk.desc} (${sk.source})`).join("\n");
